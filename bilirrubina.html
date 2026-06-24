@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NeoCalc IESS — Calculadora de Hiperbilirrubinemia Neonatal según Curvas NICE CG98.">
+    <title>NeoCalc IESS — Hiperbilirrubinemia</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Custom Styles for Bilirubin Calculator */
+        .unit-toggle-group {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--input-bg);
+            margin-top: 4px;
+        }
+        .unit-btn {
+            flex: 1;
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .unit-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        .calc-datetime-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 10px;
+            padding: 10px;
+            background: var(--primary-light);
+            border-radius: var(--radius-sm);
+            border: 1px dashed var(--border-color);
+        }
+        .btn-calc-hours {
+            grid-column: 1 / -1;
+            padding: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+        .btn-calc-hours:hover {
+            background: var(--primary-hover);
+        }
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+        .checkbox-row input {
+            margin-top: 3px;
+        }
+        .badge-container {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+        }
+        .status-badge-lg {
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            width: 100%;
+            box-shadow: var(--card-shadow);
+        }
+        .status-badge-lg.safe {
+            background-color: var(--success-light);
+            color: var(--success);
+            border: 2px solid var(--success);
+        }
+        .status-badge-lg.monitor {
+            background-color: var(--warning-light);
+            color: var(--warning);
+            border: 2px solid var(--warning);
+        }
+        .status-badge-lg.photo {
+            background-color: var(--primary-light);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+        .status-badge-lg.danger {
+            background-color: var(--danger-light);
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+        .recommendation-box {
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            border-left: 4px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+        .recommendation-box.safe { border-left-color: var(--success); }
+        .recommendation-box.monitor { border-left-color: var(--warning); }
+        .recommendation-box.photo { border-left-color: var(--primary); }
+        .recommendation-box.danger { border-left-color: var(--danger); }
+        
+        .recommendation-title {
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+        .recommendation-box.danger .recommendation-title { color: var(--danger); }
+        .recommendation-box.photo .recommendation-title { color: var(--primary); }
+        .recommendation-box.monitor .recommendation-title { color: var(--warning); }
+        .recommendation-box.safe .recommendation-title { color: var(--success); }
+
+        .svg-chart-card {
+            padding: 10px;
+        }
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) {
+            .chart-wrapper {
+                height: 240px;
+            }
+            .bili-details-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .calc-datetime-container {
+                grid-template-columns: 1fr;
+            }
+            .legend-flex {
+                gap: 10px;
+                font-size: 0.72rem;
+            }
+        }
+        @media (max-width: 400px) {
+            .chart-wrapper {
+                height: 210px;
+            }
+        }
+        .svg-chart {
+            width: 100%;
+            height: 100%;
+        }
+        .grid-line {
+            stroke: var(--border-color);
+            stroke-dasharray: 4,4;
+            opacity: 0.35;
+        }
+        .axis-line {
+            stroke: var(--text-primary);
+            stroke-width: 1.5;
+        }
+        .axis-label {
+            font-size: 9px;
+            fill: var(--text-secondary);
+            font-family: inherit;
+        }
+        .curve-photo {
+            stroke: var(--primary);
+            stroke-width: 3;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .curve-exchange {
+            stroke: var(--danger);
+            stroke-width: 3;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .patient-dot {
+            transition: transform 0.1s ease;
+            cursor: grab;
+        }
+        .patient-dot:active {
+            cursor: grabbing;
+        }
+        .svg-chart.dragging {
+            cursor: grabbing;
+        }
+        .svg-chart.dragging .patient-dot,
+        .svg-chart.dragging .patient-dot-outer,
+        .svg-chart.dragging .patient-dot-pulse {
+            transition: none !important;
+        }
+        .patient-dot-outer {
+            fill: none;
+            stroke-width: 2;
+        }
+        .patient-dot-inner {
+            stroke: white;
+            stroke-width: 1.5;
+        }
+        .legend-flex {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.78rem;
+        }
+        .legend-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+        .legend-line {
+            width: 20px;
+            height: 3px;
+            border-radius: 1.5px;
+        }
+        .line-photo { background-color: var(--primary); }
+        .line-exchange { background-color: var(--danger); }
+        .line-patient { width: 8px; height: 8px; border-radius: 50%; }
+        
+        .bili-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .detail-item span:first-child {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .detail-item span:last-child {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-brand-container">
+            <a href="index.html" class="theme-btn header-back-btn" aria-label="Volver al inicio">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </a>
+            <div>
+                <h1 class="header-title-inner">NeoCalc IESS</h1>
+                <p class="header-subtitle-inner">Hiperbilirrubinemia Neonatal (Curvas NICE CG98)</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <main class="app-container">
+        
+        <!-- Input Column -->
+        <section class="input-column">
+            
+            <!-- Patient Parameters Card (GA, PNA, Bilirubin) -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>Datos del Paciente</span>
+                </h2>
+                
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label for="egSelect">Edad Gestacional (EG)</label>
+                        <select id="egSelect" class="calc-input">
+                            <option value="23">23 Semanas</option>
+                            <option value="24">24 Semanas</option>
+                            <option value="25">25 Semanas</option>
+                            <option value="26">26 Semanas</option>
+                            <option value="27">27 Semanas</option>
+                            <option value="28">28 Semanas</option>
+                            <option value="29">29 Semanas</option>
+                            <option value="30">30 Semanas</option>
+                            <option value="31">31 Semanas</option>
+                            <option value="32">32 Semanas</option>
+                            <option value="33">33 Semanas</option>
+                            <option value="34">34 Semanas</option>
+                            <option value="35">35 Semanas</option>
+                            <option value="36">36 Semanas</option>
+                            <option value="37">37 Semanas</option>
+                            <option value="38" selected>38 Semanas o más</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="epnHours">Edad Posnatal (EPN)</label>
+                        <div class="input-row">
+                            <input type="number" id="epnHours" class="calc-input" min="0" max="336" value="48">
+                            <span class="input-unit">horas</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Date / Time calculator -->
+                <div class="input-group" style="margin-top: 15px;">
+                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Calculador de Horas (Opcional)</span>
+                    <div class="calc-datetime-container">
+                        <!-- Nacimiento -->
+                        <div class="input-group">
+                            <label for="birthDate" style="font-size: 0.75rem;">Fecha Nacimiento</label>
+                            <input type="date" id="birthDate" class="calc-input" style="font-size: 0.78rem;">
+                        </div>
+                        <div class="input-group">
+                            <label for="birthTime" style="font-size: 0.75rem;">Hora Nacimiento</label>
+                            <input type="time" id="birthTime" class="calc-input" value="06:00" style="font-size: 0.78rem;">
+                        </div>
+                        
+                        <!-- Muestra -->
+                        <div class="input-group">
+                            <label for="sampleDate" style="font-size: 0.75rem;">Fecha Muestra</label>
+                            <input type="date" id="sampleDate" class="calc-input" style="font-size: 0.78rem;">
+                        </div>
+                        <div class="input-group">
+                            <label for="sampleTime" style="font-size: 0.75rem;">Hora Muestra</label>
+                            <input type="time" id="sampleTime" class="calc-input" value="06:00" style="font-size: 0.78rem;">
+                        </div>
+
+                        <button type="button" id="btnCalculateHours" class="btn-calc-hours">Calcular y Cargar Horas</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bilirubin Measurement Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                    <span>Medición de Bilirrubina</span>
+                </h2>
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label for="bilirubinVal">Bilirrubina Total</label>
+                        <input type="number" id="bilirubinVal" class="calc-input" min="0" step="0.01" value="12.0">
+                    </div>
+                    <div class="input-group">
+                        <label>Unidad de Entrada</label>
+                        <div class="unit-toggle-group">
+                            <button type="button" id="unitMgDl" class="unit-btn active">mg/dL</button>
+                            <button type="button" id="unitUmolL" class="unit-btn">µmol/L</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Risk Factors Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span>Factores de Riesgo Clínico (NICE 1.2.1)</span>
+                </h2>
+                <div class="checkbox-group">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="riskVisible24" value="1">
+                        <span>Ictericia visible en las primeras 24 horas de vida</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="riskSibling" value="1">
+                        <span>Hermano con antecedentes de ictericia que requirió fototerapia</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="riskFeeding" value="1">
+                        <span>Lactancia materna exclusiva</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="riskHemolysis" value="1">
+                        <span>Enfermedad hemolítica sospechada/confirmada (incompatibilidad Rh/ABO, déficit de G6PD)</span>
+                    </label>
+                </div>
+                <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px;border-top:1px solid var(--border-color);padding-top:8px;">
+                    <strong>NICE 1.4.1:</strong> Para decidir intervalo de control (18h vs 24h) cuando la bilirrubina está a &lt;50 µmol/L del umbral, solo se consideran: lactancia materna exclusiva y antecedente hermano con fototerapia.
+                </p>
+            </div>
+
+        </section>
+        
+        <!-- Result Column -->
+        <section class="result-column">
+            
+            <!-- Risk Level & Recommendation Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    <span>Recomendación e Interpretación</span>
+                </h2>
+
+                <div class="badge-container">
+                    <div id="riskLevelBadge" class="status-badge-lg safe">
+                        Normal / Bajo Riesgo
+                    </div>
+                </div>
+
+                <div id="recommendationText" class="recommendation-box safe">
+                    <div class="recommendation-title" id="recommendationTitle">Evaluación Segura</div>
+                    <span id="recommendationDesc">Nivel de bilirrubina normal para las horas de vida del paciente. Continuar con monitoreo clínico habitual.</span>
+                </div>
+
+                <div class="bili-details-grid">
+                    <div class="detail-item">
+                        <span>Valor Paciente:</span>
+                        <span id="patientBiliDisplay">12.0 mg/dL (205.2 µmol/L)</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Umbral Fototerapia:</span>
+                        <span id="photoThresholdDisplay">--</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Umbral Exanguino:</span>
+                        <span id="exchangeThresholdDisplay">--</span>
+                    </div>
+                    <div class="detail-item">
+                        <span>Próximo Control:</span>
+                        <span id="nextControlDisplay">Monitoreo habitual</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Chart Card -->
+            <div class="card svg-chart-card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+                    <span>Curva de Tratamiento NICE</span>
+                </h2>
+
+                <div class="chart-wrapper">
+                    <svg class="svg-chart" id="niceChart" viewBox="0 0 600 320">
+                        <!-- Chart content rendered dynamically by JS -->
+                    </svg>
+                </div>
+
+                <div class="legend-flex">
+                    <div class="legend-indicator">
+                        <div class="legend-line line-photo"></div>
+                        <span>Fototerapia</span>
+                    </div>
+                    <div class="legend-indicator">
+                        <div class="legend-line line-exchange"></div>
+                        <span>Exanguinotransfusión</span>
+                    </div>
+                    <div class="legend-indicator">
+                        <div class="legend-line line-patient" id="legendPatientDotColor" style="background-color: var(--success);"></div>
+                        <span>Paciente</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        
+    </main>
+
+    <footer>
+        <p>NeoCalc IESS v1.1.0 — Basado en NICE CG98 (actualizado oct 2023)</p>
+    </footer>
+
+    <script src="bilirrubina.js"></script>
+</body>
+</html>

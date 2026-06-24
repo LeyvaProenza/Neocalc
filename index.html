@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="NeoCalc IESS Hub — Portal de herramientas de precisión y cálculo clínico en neonatología y pediatría.">
+    <title>NeoCalc IESS — Hub Clínico</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>
+                <svg viewBox="0 0 24 24" class="logo-svg-hub"
+                    style="fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; width: 24px; height: 24px;">
+                    <rect x="4" y="2" width="16" height="20" rx="2" />
+                    <rect x="7" y="5" width="10" height="4" rx="0.5" />
+                    <circle cx="8.5" cy="12" r="0.8" fill="currentColor" />
+                    <circle cx="12" cy="12" r="0.8" fill="currentColor" />
+                    <circle cx="15.5" cy="12" r="0.8" fill="currentColor" />
+                    <circle cx="8.5" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="12" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="15.5" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="8.5" cy="19" r="0.8" fill="currentColor" />
+                    <line x1="11" y1="19" x2="16" y2="19" style="stroke: currentColor; stroke-width: 1.8;" />
+                </svg>
+                NeoCalc IESS
+            </h1>
+            <p>Portal de Herramientas Clínicas en Neonatología</p>
+        </div>
+        <div class="header-controls">
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <main class="main-grow">
+        <section class="portal-hero">
+            <h2>NeoCalc IESS — Hub Clínico</h2>
+            <p>Seleccione una de las siguientes herramientas de precisión para iniciar sus cálculos clínicos.</p>
+        </section>
+
+        <!-- Banner de Orientación Clínica -->
+        <section class="orientation-section">
+            <div class="info-box orientation-box">
+                <div class="orientation-icon">👶</div>
+                <div>
+                    <h4 class="orientation-title">Orientación Clínica y Seguridad Neonatal</h4>
+                    <p class="orientation-desc">
+                        Esta suite de herramientas de precisión está desarrollada exclusivamente para el soporte y
+                        dosificación en <strong>pacientes neonatales y pediátricos críticos</strong>. Los cálculos de
+                        nutrición parenteral, doble mezcla de glucosa y antibioterapia se basan estrictamente en
+                        consensos y guías de referencia internacional actualizadas, tales como <strong>ASPEN</strong>,
+                        <strong>ESPGHAN</strong> y <strong>NeoFax</strong>.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section class="portal-grid">
+
+            <!-- NPT Calculator -->
+            <a href="nutricion.html" class="portal-card">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <path
+                            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+                    </svg>
+                </div>
+                <h3>Nutrición Parenteral</h3>
+                <p>Cálculo completo para formulación de NPT Neonatal, balance de líquidos, macronutrientes, osmolaridad
+                    y solubilidad Ca/P.</p>
+            </a>
+
+            <!-- Glucose Calculator -->
+            <a href="glucosa.html" class="portal-card">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                    </svg>
+                </div>
+                <h3>Mezclas de Glucosa</h3>
+                <p>Cálculo y doble mezcla de glucosa mediante algoritmo de bracketing o prioridad de stock de dextrosas.
+                </p>
+            </a>
+
+            <!-- Continuous Infusions Calculator -->
+            <a href="infusiones.html" class="portal-card">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <path d="M10 3H6v1h4V3zm10 11H4v2h16v-2zm-3-8H7v2h10V6zm4 14H3v1h18v-1z" />
+                    </svg>
+                </div>
+                <h3>Infusiones Continuas</h3>
+                <p>Matriz interactiva para sedación, vasoactivos y anticonvulsivantes bajo estándares de Ecuador. Incluye calculadora individual de precisión.</p>
+                <span class="status-badge warning">⚠️ Requiere Validación</span>
+            </a>
+
+            <!-- Hyperbilirubinemia Calculator -->
+            <a href="bilirrubina.html" class="portal-card">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </div>
+                <h3>Hiperbilirrubinemia (NICE)</h3>
+                <p>Evaluación de riesgo de ictericia neonatal y umbrales de fototerapia / exanguinotransfusión según curvas NICE.</p>
+            </a>
+
+            <!-- Scores en Neonatología -->
+            <a href="scores.html" class="portal-card">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 11l3 3L22 4"/>
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                </div>
+                <h3>Scores en Neonatología</h3>
+                <p>Calculadora unificada de escalas neonatales esenciales: APGAR, Silverman-Andersen, Downes (Ecuador), dolor (NIPS) y abstinencia.</p>
+            </a>
+
+            <!-- Antibiotics Calculator -->
+            <a href="antibioticos.html" class="portal-card">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z" />
+                    </svg>
+                </div>
+                <h3>Antibióticos Neonatales</h3>
+                <p>Ajuste preciso de dosis e intervalos posológicos según Edad Gestacional, Edad Posnatal y Peso,
+                    siguiendo guías neonatales.</p>
+                <span class="status-badge warning">⚠️ Usar con precaución y validar</span>
+            </a>
+
+            <!-- Ballard Test (Edad Gestacional) -->
+            <a href="ballard.html" class="portal-card">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                        <polyline points="10 9 9 9 8 9"/>
+                    </svg>
+                </div>
+                <h3>Edad Gestacional (Ballard)</h3>
+                <p>Estimación de la edad gestacional del recién nacido basada en criterios físicos y neuromusculares (New Ballard Score).</p>
+            </a>
+
+            <!-- Medication Calculator -->
+            <a href="medicamentos.html" class="portal-card">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                        <path
+                            d="M4.5 10.5C3.67 10.5 3 11.17 3 12s.67 1.5 1.5 1.5h15c.83 0 1.5-.67 1.5-1.5s-.67-1.5-1.5-1.5h-15z M10.5 4.5C10.5 3.67 11.17 3 12 3s1.5.67 1.5 1.5v15c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5v-15z" />
+                    </svg>
+                </div>
+                <h3>Cálculo de Medicamentos</h3>
+                <p>Dosificación general por peso en mg/kg con ajuste automático según presentación farmacéutica (gotas,
+                    suspensión, solución inyectable).</p>
+            </a>
+
+            <!-- Hoja de Paro -->
+            <a href="#" class="portal-card disabled">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
+                </div>
+                <h3>Hoja de Paro</h3>
+                <p>Cálculo rápido y preciso por peso para reanimación cardiopulmonar pediátrica y neonatal (Adrenalina,
+                    Atropina, Bicarbonato y desfibrilación).</p>
+                <span class="status-badge warning badge-dev">⚠️ En Desarrollo</span>
+            </a>
+
+            <!-- Manejo de Shock -->
+            <a href="#" class="portal-card disabled">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z" />
+                    </svg>
+                </div>
+                <h3>Manejo de Shock</h3>
+                <p>Algoritmo de soporte hemodinámico neonatal y pediátrico para la reanimación con fluidos y ajuste de
+                    inotrópicos / vasoactivos.</p>
+                <span class="status-badge warning badge-dev">⚠️ En Desarrollo</span>
+            </a>
+
+            <!-- Manejo de Sepsis -->
+            <a href="#" class="portal-card disabled">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                    </svg>
+                </div>
+                <h3>Manejo de Sepsis</h3>
+                <p>Guía clínica de estratificación de riesgo y tratamiento antibiótico empírico para sepsis temprana y
+                    tardía en neonatología.</p>
+                <span class="status-badge warning badge-dev">⚠️ En Desarrollo</span>
+            </a>
+
+            <!-- Hoja de Tensión Arterial -->
+            <a href="#" class="portal-card disabled">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 12l3-3" />
+                        <path d="M12 7v1" />
+                        <path d="M7 12h1" />
+                        <path d="M16 12h1" />
+                    </svg>
+                </div>
+                <h3>Hoja de Tensión Arterial</h3>
+                <p>Registro y clasificación de la presión arterial neonatal y pediátrica según percentiles de edad
+                    gestacional, posnatal y talla.</p>
+                <span class="status-badge warning badge-dev">⚠️ En Desarrollo</span>
+            </a>
+
+            <!-- Manejo Dinámico de Vasoactivos -->
+            <a href="#" class="portal-card disabled">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="4" y1="21" x2="4" y2="14" />
+                        <line x1="4" y1="10" x2="4" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="12" />
+                        <line x1="12" y1="8" x2="12" y2="3" />
+                        <line x1="20" y1="21" x2="20" y2="16" />
+                        <line x1="20" y1="12" x2="20" y2="3" />
+                        <circle cx="4" cy="12" r="2" />
+                        <circle cx="12" cy="10" r="2" />
+                        <circle cx="20" cy="14" r="2" />
+                    </svg>
+                </div>
+                <h3>Manejo Dinámico de Vasoactivos</h3>
+                <p>Titulación dinámica y cálculo de velocidad de infusión (mL/h) para el soporte inotrópico y vasopresor
+                    en tiempo real.</p>
+                <span class="status-badge warning badge-dev">⚠️ En Desarrollo</span>
+            </a>
+
+            <!-- Manejo Ventilatorio -->
+            <a href="#" class="portal-card disabled">
+                <div class="portal-card-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5c-3-2-7 1-7 6s2 9 7 9M12 5c3-2 7 1 7 6s-2 9-7 9M12 5v15" />
+                    </svg>
+                </div>
+                <h3>Manejo Ventilatorio</h3>
+                <p>Parámetros de ventilación mecánica (invasiva y no invasiva), cálculo de índices de oxigenación y
+                    destete ventilatorio.</p>
+                <span class="status-badge warning badge-dev">⚠️ En Desarrollo</span>
+            </a>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>NeoCalc IESS v1.0.0</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            // Theme initialization and toggle
+            const themeBtn = document.getElementById("themeToggle");
+            const savedTheme = localStorage.getItem("neoCalcTheme") || "light";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+            if (themeBtn) {
+                themeBtn.innerHTML = savedTheme === "dark" ? "☀️" : "🌙";
+            }
+
+            if (themeBtn) {
+                themeBtn.addEventListener("click", () => {
+                    const currentTheme = document.documentElement.getAttribute("data-theme");
+                    const newTheme = currentTheme === "dark" ? "light" : "dark";
+                    document.documentElement.setAttribute("data-theme", newTheme);
+                    localStorage.setItem("neoCalcTheme", newTheme);
+                    themeBtn.innerHTML = newTheme === "dark" ? "☀️" : "🌙";
+                });
+            }
+
+            // Disable navigation on disabled portal cards
+            document.querySelectorAll(".portal-card.disabled").forEach(card => {
+                card.addEventListener("click", (e) => {
+                    e.preventDefault();
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

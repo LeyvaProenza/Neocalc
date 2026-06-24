@@ -1,0 +1,2301 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap');
+
+html {
+    font-size: 13.5px;
+}
+
+@media (max-width: 480px) {
+    html {
+        font-size: 12.5px;
+    }
+}
+
+:root {
+    /* Premium Slate/Medical Color Palette */
+    --bg-primary: #f1f5f9;
+    --bg-secondary: #ffffff;
+    --bg-card: rgba(255, 255, 255, 0.85);
+    
+    --primary: #0284c7;
+    --primary-hover: #0369a1;
+    --primary-light: rgba(2, 132, 199, 0.06);
+    
+    --success: #10b981;
+    --success-light: rgba(16, 185, 129, 0.06);
+    --warning: #f59e0b;
+    --warning-light: rgba(245, 158, 11, 0.06);
+    --danger: #ef4444;
+    --danger-light: rgba(239, 68, 68, 0.06);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    
+    --border-color: #cbd5e1;
+    --input-bg: #f8fafc;
+    --input-focus-border: #38bdf8;
+    
+    --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
+    --glass-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.04);
+    --glass-border: rgba(255, 255, 255, 0.7);
+    
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 20px;
+    
+    --transition: all 0.2s ease-in-out;
+}
+
+[data-theme="dark"] {
+    --bg-primary: #0b0f19;
+    --bg-secondary: #121824;
+    --bg-card: rgba(18, 24, 36, 0.8);
+    
+    --primary: #38bdf8;
+    --primary-hover: #7dd3fc;
+    --primary-light: rgba(56, 189, 248, 0.08);
+    
+    --success: #34d399;
+    --success-light: rgba(52, 211, 153, 0.08);
+    --warning: #fbbf24;
+    --warning-light: rgba(251, 191, 36, 0.08);
+    --danger: #f87171;
+    --danger-light: rgba(248, 113, 113, 0.08);
+    
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    
+    --border-color: #1e293b;
+    --input-bg: #090d16;
+    --input-focus-border: #38bdf8;
+    
+    --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3), 0 2px 6px -1px rgba(0, 0, 0, 0.2);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.03);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: var(--transition);
+    overflow-x: hidden;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    background: radial-gradient(circle at 50% -20%, rgba(2, 132, 199, 0.07) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+[data-theme="dark"] body::before {
+    background: radial-gradient(circle at 50% -20%, rgba(56, 189, 248, 0.09) 0%, transparent 60%);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* Header Styling */
+header {
+    background: var(--bg-secondary);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.6rem 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.01);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition);
+    min-height: 52px;
+}
+
+[data-theme="dark"] header {
+    background: rgba(9, 13, 22, 0.85);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+header h1 {
+    font-size: 1.2rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-primary);
+}
+
+header h1 svg {
+    width: 22px;
+    height: 22px;
+    color: var(--primary);
+    fill: currentColor;
+}
+
+header p {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    margin-top: 1px;
+    font-weight: 500;
+}
+
+@media (max-width: 480px) {
+    header h1, .header-title-inner {
+        font-size: 1rem !important;
+    }
+    .header-subtitle-inner {
+        display: none;
+    }
+    header {
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+.header-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Circles for Buttons */
+.theme-btn, .header-back-btn {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition);
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.theme-btn:hover, .header-back-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary);
+    transform: scale(1.05);
+}
+
+.header-brand-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-title-inner {
+    font-size: 1.35rem;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+}
+
+.header-subtitle-inner {
+    margin: 0;
+    font-size: 0.78rem;
+    opacity: 0.85;
+}
+
+/* Portal/Hub Styling */
+.portal-hero {
+    text-align: center;
+    padding: 2.5rem 1.5rem 1.5rem 1.5rem;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.portal-hero h2 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 0.6rem;
+    background: linear-gradient(135deg, var(--primary) 0%, #0d9488 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.8px;
+}
+
+.portal-hero p {
+    font-size: 0.98rem;
+    color: var(--text-secondary);
+    line-height: 1.45;
+}
+
+.orientation-section {
+    max-width: 1200px;
+    margin: 0 auto 1.25rem auto;
+    padding: 0 1.5rem;
+}
+
+.orientation-box {
+    margin: 0;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-radius: var(--radius-md);
+    border-left: 4px solid var(--primary);
+    background: var(--bg-card);
+    box-shadow: var(--card-shadow);
+}
+
+.orientation-icon {
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+}
+
+.orientation-title {
+    margin: 0 0 4px 0;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.orientation-desc {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+}
+
+.portal-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.2rem;
+    max-width: 1200px;
+    margin: 0 auto 2.5rem auto;
+    padding: 0 1.5rem;
+}
+
+.portal-card {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    padding: 1.4rem;
+    height: 100%;
+    position: relative;
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--card-shadow);
+    transition: var(--transition);
+    cursor: pointer;
+}
+
+.portal-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 30px -10px rgba(2, 132, 199, 0.12);
+    border-color: var(--primary);
+}
+
+[data-theme="dark"] .portal-card:hover {
+    box-shadow: 0 15px 30px -10px rgba(56, 189, 248, 0.2);
+}
+
+.portal-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    transition: var(--transition);
+}
+
+.portal-card:hover .portal-card-icon {
+    transform: scale(1.08) rotate(3deg);
+    background: var(--primary);
+    color: white;
+}
+
+.portal-card h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.portal-card:hover h3 {
+    color: var(--primary);
+}
+
+.portal-card p {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+    flex-grow: 1;
+    margin-bottom: 1rem;
+}
+
+.portal-card.disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.portal-card.disabled:hover {
+    transform: none;
+    box-shadow: var(--card-shadow);
+    border-color: var(--glass-border);
+}
+
+.portal-card.disabled:hover .portal-card-icon {
+    transform: none;
+    background: var(--primary-light);
+    color: var(--primary);
+}
+
+.status-badge {
+    padding: 2px 6px;
+    border-radius: 12px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+}
+
+.status-badge.safe {
+    background-color: var(--success-light);
+    color: var(--success);
+}
+.status-badge.warning {
+    background-color: var(--warning-light);
+    color: var(--warning);
+}
+.status-badge.danger {
+    background-color: var(--danger-light);
+    color: var(--danger);
+}
+
+/* Layout for Calculator Workspace */
+.app-container {
+    max-width: 1550px;
+    margin: 0.8rem auto;
+    padding: 0 1.2rem;
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr; /* 47.5% - 52.5% split favoring results */
+    gap: 1.2rem;
+    flex-grow: 1;
+}
+
+.app-container-glucose {
+    grid-template-columns: 360px 1fr;
+}
+
+@media (max-width: 1024px) {
+    .app-container, .app-container-glucose {
+        grid-template-columns: 1fr;
+        padding: 0 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .app-container {
+        padding: 0 0.6rem;
+        margin: 0.5rem auto;
+        gap: 0.7rem;
+    }
+    .input-column, .result-column {
+        gap: 0.7rem;
+    }
+    .card {
+        padding: 0.85rem;
+        gap: 0.6rem;
+    }
+}
+
+.input-column, .result-column {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* Cards & Styling */
+.card {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--card-shadow);
+    padding: 1.2rem;
+    transition: var(--transition);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.card:hover {
+    border-color: rgba(2, 132, 199, 0.2);
+    box-shadow: 0 8px 30px -10px rgba(15, 23, 42, 0.07);
+}
+
+[data-theme="dark"] .card:hover {
+    border-color: rgba(56, 189, 248, 0.2);
+    box-shadow: 0 8px 30px -10px rgba(0, 0, 0, 0.4);
+}
+
+.card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--primary);
+    letter-spacing: -0.2px;
+}
+
+.card-title svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+}
+
+/* Grid Forms */
+.form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+}
+
+.form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.8rem;
+}
+
+.form-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.8rem;
+}
+
+.form-grid-margin {
+    margin-top: 0.2rem;
+}
+
+@media (max-width: 600px) {
+    .form-grid-3, .form-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.6rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .form-grid-3, .form-grid-2, .form-grid-4 {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.input-group label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    letter-spacing: 0.1px;
+}
+
+.input-group input, .input-group select {
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 500;
+    outline: none;
+    transition: var(--transition);
+    width: 100%;
+}
+
+.input-group input:focus, .input-group select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    background-color: var(--bg-secondary);
+}
+
+.input-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+}
+
+.input-row input {
+    flex: 1;
+}
+
+.input-row .input-unit {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    min-width: 48px;
+    text-align: left;
+}
+
+input[type=number]::-webkit-inner-spin-button, 
+input[type=number]::-webkit-outer-spin-button { 
+    -webkit-appearance: none; 
+    margin: 0; 
+}
+input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+.section-subtitle {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-top: 0.2rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.section-subtitle::before {
+    content: '';
+    display: inline-block;
+    width: 3px;
+    height: 10px;
+    background: var(--primary);
+    border-radius: 1.5px;
+}
+
+/* Infusion rates display */
+.infusion-rates-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .infusion-rates-container {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+}
+
+.rate-box {
+    background: var(--primary-light);
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 0.8rem;
+    border-left: 3px solid var(--primary);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.rate-box.lipids {
+    background: var(--warning-light);
+    border-left-color: var(--warning);
+}
+
+.rate-box.total {
+    background: var(--success-light);
+    border-left-color: var(--success);
+}
+
+.rate-box-title {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.rate-box-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-primary);
+}
+
+.rate-box-unit {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+/* Tables */
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+table.recipe-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.82rem;
+}
+
+table.recipe-table th {
+    background-color: var(--input-bg);
+    color: var(--text-secondary);
+    font-weight: 600;
+    padding: 5px 8px;
+    border-bottom: 2px solid var(--border-color);
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.5px;
+}
+
+table.recipe-table td {
+    padding: 5px 8px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+table.recipe-table tr:last-child td {
+    border-bottom: none;
+}
+
+table.recipe-table tr.total-row {
+    background-color: var(--primary-light);
+    font-weight: 700;
+}
+
+table.recipe-table tr.total-row td {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.88rem;
+}
+
+table.recipe-table tr.lipid-row {
+    background-color: rgba(245, 158, 11, 0.02);
+}
+
+/* Nutrition layout specifics */
+.nutrition-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 0.8rem;
+}
+
+@media (max-width: 768px) {
+    .nutrition-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.calorie-summary-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    justify-content: center;
+}
+
+.cal-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 6px;
+    background: var(--input-bg);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+.cal-item span:first-child {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.cal-item span:last-child {
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.cal-item.main {
+    background: var(--success-light);
+    border-color: transparent;
+}
+
+.cal-item.main span:first-child {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.cal-item.main span:last-child {
+    color: var(--success);
+    font-size: 0.95rem;
+}
+
+.chart-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.chart-legend {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.68rem;
+    font-weight: 600;
+}
+
+.legend-color {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+.color-hc { background-color: #38bdf8; }
+.color-lipids { background-color: #fbbf24; }
+.color-proteins { background-color: #f87171; }
+
+/* Alerts and Osmolarity progress bars */
+.alerts-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.metric-bar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.metric-bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.metric-bar-title {
+    color: var(--text-primary);
+}
+
+.metric-bar-val {
+    color: var(--primary);
+}
+
+.progress-track {
+    width: 100%;
+    height: 8px;
+    background-color: var(--border-color);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 4px;
+    transition: width 0.4s ease-in-out;
+}
+
+.progress-fill.safe {
+    background-color: var(--success);
+}
+.progress-fill.warning {
+    background-color: var(--warning);
+}
+.progress-fill.danger {
+    background-color: var(--danger);
+}
+
+.alert-message {
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    border-left: 3px solid transparent;
+    line-height: 1.35;
+}
+
+.alert-message svg {
+    width: 12px;
+    height: 12px;
+    margin-top: 2px;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
+.alert-message.safe {
+    background-color: var(--success-light);
+    border-left-color: var(--success);
+    color: var(--success);
+}
+.alert-message.warning {
+    background-color: var(--warning-light);
+    border-left-color: var(--warning);
+    color: var(--warning);
+}
+.alert-message.danger {
+    background-color: var(--danger-light);
+    border-left-color: var(--danger);
+    color: var(--danger);
+}
+
+/* Actions Panel */
+.actions-panel {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 0.2rem;
+}
+
+.btn {
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: var(--transition);
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: var(--primary-hover);
+    transform: translateY(-1px);
+}
+
+.btn-secondary {
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+}
+
+.btn-secondary:hover {
+    background-color: var(--border-color);
+}
+
+.btn-sm {
+    padding: 4px 10px !important;
+    font-size: 0.75rem !important;
+}
+
+/* Clinical notes (Recommendations) — COMPACT */
+.micro-recs {
+    margin-top: 0.8rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.76rem;
+    line-height: 1.35;
+}
+
+.micro-recs-title {
+    margin: 0 0 4px 0;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.micro-recs-title svg {
+    color: var(--primary);
+}
+
+.micro-recs-list {
+    margin: 0;
+    padding-left: 14px;
+    color: var(--text-secondary);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 10px;
+    font-size: 0.76rem;
+}
+
+@media (max-width: 768px) {
+    .micro-recs-list {
+        grid-template-columns: 1fr;
+        gap: 2px 0;
+    }
+}
+
+.info-box {
+    background: var(--primary-light);
+    border-left: 3px solid var(--primary);
+    padding: 0.6rem 0.8rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.76rem;
+    line-height: 1.35;
+    color: var(--text-primary);
+}
+
+.info-box h4 {
+    font-weight: 700;
+    margin-bottom: 2px;
+    font-size: 0.82rem;
+}
+
+/* Adequacy Grid */
+.adequacy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+@media (max-width: 768px) {
+    .adequacy-grid {
+        grid-template-columns: 1fr;
+    }
+    .adequacy-card.span-2 {
+        grid-column: span 1;
+    }
+}
+
+.adequacy-card {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    padding: 8px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.adequacy-card.span-2 {
+    grid-column: span 2;
+}
+
+.adequacy-card-label {
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.adequacy-card-value {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.active-dose-display {
+    font-size: 1.75rem; /* COMPACT results display */
+    font-weight: 800;
+    color: var(--primary);
+    text-align: center;
+    margin: 0.5rem 0;
+}
+
+.active-dose-display span:last-child {
+    font-size: 1.05rem;
+    font-weight: 500;
+}
+
+.formula-display {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 8px;
+    font-family: monospace;
+    font-size: 0.74rem;
+    overflow-x: auto;
+    color: var(--text-secondary);
+    margin-top: 6px;
+}
+
+/* Glucose mixing page specific sliders & methods */
+.slider-group {
+    margin-top: 0.5rem;
+    background-color: var(--input-bg);
+    padding: 0.8rem 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.slider-group label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.slider-group label strong {
+    color: var(--primary);
+    font-size: 0.88rem;
+}
+
+.calc-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border-color);
+    outline: none;
+    transition: var(--transition);
+    margin: 6px 0 2px 0;
+}
+
+.calc-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--primary);
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    transition: var(--transition);
+    border: 2px solid var(--bg-secondary);
+}
+
+.calc-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+    background: var(--primary-hover);
+}
+
+.methods-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+@media (max-width: 768px) {
+    .methods-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.method-card {
+    border: 2px solid var(--border-color);
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: var(--radius-md);
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.8rem;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+}
+
+[data-theme="dark"] .method-card {
+    background: rgba(30, 41, 59, 0.2);
+}
+
+.method-card:hover {
+    border-color: var(--text-secondary);
+}
+
+.method-card.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 10px var(--primary-light);
+    background: var(--bg-card);
+}
+
+.method-card.active::after {
+    content: "✓";
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: var(--primary);
+    color: white;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+.method-badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 10px;
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.method-badge.standard {
+    background-color: var(--primary-light);
+    color: var(--primary);
+}
+
+.method-badge.priority {
+    background-color: var(--success-light);
+    color: var(--success);
+}
+
+.method-desc {
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+    margin-bottom: 0.5rem;
+}
+
+/* Glucose mixer graphic visual display */
+.visual-diagram-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.2rem;
+}
+
+.diagram-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    width: 100%;
+    max-width: 500px;
+    height: 180px;
+    margin-top: 0.8rem;
+    position: relative;
+    background: var(--input-bg);
+    border-radius: var(--radius-md);
+    padding: 15px;
+    border: 2px dashed var(--border-color);
+    box-sizing: border-box;
+    gap: 12px;
+}
+
+.diagram-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+    flex: 1;
+    transition: opacity 0.2s ease;
+}
+
+.diagram-bottle {
+    width: 36px;
+    height: 90px;
+    border: 2px solid var(--text-secondary);
+    border-radius: 6px 6px 12px 12px;
+    position: relative;
+    overflow: visible;
+    background: rgba(255,255,255,0.03);
+    display: flex;
+    align-items: flex-end;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.diagram-bottle::before {
+    content: '';
+    width: 14px;
+    height: 10px;
+    border: 2px solid var(--text-secondary);
+    border-bottom: none;
+    border-radius: 4px 4px 0 0;
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.bottle-liquid {
+    width: 100%;
+    height: 0%;
+    transition: height 0.4s ease-out;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.7) 0%, rgba(2, 132, 199, 0.95) 100%);
+    position: relative;
+    border-radius: 0 0 10px 10px;
+}
+
+.bottle-liquid::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+}
+
+.diagram-item.water .bottle-liquid {
+    background: linear-gradient(180deg, rgba(148, 163, 184, 0.5) 0%, rgba(71, 85, 105, 0.85) 100%);
+}
+
+.diagram-item.dx5 .bottle-liquid {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.6) 0%, rgba(2, 132, 199, 0.9) 100%);
+}
+
+.diagram-item.dx10 .bottle-liquid {
+    background: linear-gradient(180deg, rgba(251, 191, 36, 0.6) 0%, rgba(217, 119, 6, 0.9) 100%);
+}
+
+.diagram-item.dx50 .bottle-liquid {
+    background: linear-gradient(180deg, rgba(248, 113, 113, 0.6) 0%, rgba(220, 38, 38, 0.9) 100%);
+}
+
+.diagram-label {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.diagram-value {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    background-color: var(--bg-secondary);
+    padding: 1px 6px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+}
+
+.diagram-desc {
+    margin-top: 8px;
+    font-size: 0.74rem;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+/* Priority list UI */
+.priority-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    background: var(--input-bg);
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-color);
+    font-size: 0.78rem;
+    font-weight: 700;
+    transition: var(--transition);
+}
+
+.priority-item.excluded-style {
+    border-color: var(--danger-light);
+    background: rgba(220, 38, 38, 0.02);
+}
+
+.priority-item span {
+    font-size: 0.78rem;
+}
+
+.priority-item.excluded-style span {
+    opacity: 0.5;
+}
+
+.priority-badge {
+    background: var(--primary);
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 800;
+}
+
+.excluded-badge {
+    background-color: var(--warning-light);
+    color: var(--warning);
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.arrow-btn {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.7rem;
+    transition: var(--transition);
+}
+
+.arrow-btn:hover:not(:disabled) {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.arrow-btn:disabled {
+    opacity: 0.2;
+    cursor: not-allowed;
+}
+
+/* Toast */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background-color: var(--text-primary);
+    color: var(--bg-secondary);
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.8rem;
+    box-shadow: var(--card-shadow);
+    z-index: 100;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: var(--transition);
+    pointer-events: none;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Layout helper and spacings */
+.main-grow { flex-grow: 1; }
+.flex-grow { flex-grow: 1; }
+.flex-col-gap-10 { display: flex; flex-direction: column; gap: 8px; }
+.flex-col-gap-8 { display: flex; flex-direction: column; gap: 6px; }
+.flex-align-center-gap-10 { display: flex; align-items: center; gap: 8px; }
+.flex-gap-6 { display: flex; gap: 4px; }
+.flex-gap-10 { display: flex; gap: 8px; }
+.text-right { text-align: right; }
+.align-self-start { align-self: flex-start; }
+.margin-top-15 { margin-top: 12px; }
+.margin-top-10 { margin-top: 8px; }
+.margin-top-0 { margin-top: 0 !important; }
+.border-top-pad-15 { border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 8px; }
+.justify-between-font-9 { display: flex; justify-content: space-between; font-size: 0.82rem; }
+.justify-between-font-9 span { color: var(--text-secondary); font-weight: 500; }
+.recipe-subtitle-p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.8rem; font-weight: 600; }
+.color-primary { color: var(--primary); }
+.bold-text { font-weight: 700; }
+.recipe-table tr.error-row { background-color: var(--danger-light); }
+.recipe-table tr.error-row td { color: var(--danger); font-weight: 800; text-align: center; padding: 8px; }
+.recipe-table td.recipe-volume { text-align: right; font-weight: 700; color: var(--primary); }
+.recipe-table tr.total-row td:last-child { text-align: right; }
+.badge-inline { font-size: 0.6rem; padding: 1px 4px; }
+
+/* Footers */
+footer {
+    text-align: center;
+    padding: 1rem;
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border-color);
+    margin-top: auto;
+    background-color: var(--bg-secondary);
+}
+
+/* Screen Styles for Recipe Bag Preparation Card Extra Elements */
+.print-rates-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 1rem;
+}
+
+.print-rate-item {
+    background: var(--input-bg);
+    border: 1px solid var(--border-color);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: var(--transition);
+}
+
+.print-rate-item:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+}
+
+.print-rate-item span {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+}
+
+.print-rate-item strong {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--primary);
+}
+
+.print-rate-item small {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.recipe-footer-metrics {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 1rem;
+    padding: 12px;
+    background-color: var(--input-bg);
+    border-radius: var(--radius-sm);
+    border: 1px dashed var(--border-color);
+}
+
+.recipe-footer-metrics > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    text-align: center;
+    gap: 2px;
+}
+
+.recipe-footer-metrics span {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.recipe-footer-metrics strong {
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    font-weight: 700;
+}
+
+.print-summary-container {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    margin-top: 1.2rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.print-summary-item {
+    background: var(--primary-light);
+    border: 1px solid rgba(2, 132, 199, 0.12);
+    border-radius: var(--radius-sm);
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+    transition: var(--transition);
+}
+
+.print-summary-item:hover {
+    background: rgba(2, 132, 199, 0.1);
+    transform: translateY(-1px);
+}
+
+.print-summary-item span {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    line-height: 1.2;
+}
+
+.print-summary-item strong {
+    font-size: 0.95rem;
+    color: var(--primary);
+    font-weight: 800;
+}
+
+@media (max-width: 768px) {
+    .print-rates-container {
+        flex-direction: column;
+        gap: 8px;
+    }
+    .recipe-footer-metrics {
+        flex-direction: column;
+        gap: 8px;
+        align-items: flex-start;
+    }
+    .recipe-footer-metrics > div {
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        text-align: left;
+    }
+    .print-summary-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .print-summary-item:last-child {
+        grid-column: span 2;
+    }
+}
+
+/* Pestañas (Tabs) para Infusiones */
+.infusion-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 1rem auto 0.5rem auto;
+    max-width: 1550px;
+    padding: 0 1.2rem;
+    flex-wrap: wrap;
+}
+
+.inf-tab-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.inf-tab-btn:hover {
+    background: var(--primary-light);
+    color: var(--primary);
+    border-color: var(--primary);
+}
+
+.inf-tab-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2);
+}
+
+@media (max-width: 480px) {
+    .infusion-tabs {
+        padding: 0 0.6rem;
+        gap: 6px;
+    }
+    .inf-tab-btn {
+        padding: 6px 12px;
+        font-size: 0.78rem;
+    }
+}
+
+/* Patient Header Unificado */
+.patient-unified-card {
+    max-width: 1550px;
+    margin: 0.5rem auto 1rem auto;
+    padding: 0 1.2rem;
+}
+
+.patient-unified-card .card-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 1rem;
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .patient-unified-card .card-content {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+@media (max-width: 480px) {
+    .patient-unified-card .card-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+.cell-label-mobile {
+    display: none;
+}
+
+/* Matriz View Styles */
+.matrix-container {
+    max-width: 1550px;
+    margin: 0 auto 2rem auto;
+    padding: 0 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.matrix-table-wrapper {
+    background: var(--bg-card);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--card-shadow);
+    overflow-x: auto;
+    padding: 1.2rem;
+}
+
+.matrix-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    text-align: left;
+}
+
+.matrix-table th {
+    background-color: var(--input-bg);
+    color: var(--text-secondary);
+    font-weight: 700;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--border-color);
+    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+}
+
+.matrix-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-primary);
+    vertical-align: middle;
+}
+
+.matrix-table tbody tr:hover {
+    background-color: var(--primary-light);
+}
+
+.matrix-table .highlight-row {
+    background-color: rgba(245, 158, 11, 0.03);
+}
+
+.matrix-table input.table-input {
+    width: 75px;
+    padding: 4px 6px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    background: var(--input-bg);
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: center;
+    transition: var(--transition);
+}
+
+.matrix-table input.table-input:focus {
+    border-color: var(--primary);
+    background: var(--bg-secondary);
+    outline: none;
+}
+
+/* Insulin Section Styles */
+.insulin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+}
+
+@media (max-width: 900px) {
+    .insulin-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.insulin-box {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 1.2rem;
+    background: rgba(2, 132, 199, 0.02);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.insulin-box.potassium {
+    background: rgba(16, 185, 129, 0.02);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.insulin-box.potassium .insulin-header {
+    color: var(--success);
+}
+
+.insulin-header {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.4rem;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 0.4rem;
+}
+
+.insulin-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
+.insulin-tanteo {
+    margin-top: 10px;
+    background: var(--bg-secondary);
+    border: 1px dashed var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+}
+
+.insulin-result-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    background: var(--primary-light);
+    padding: 6px 12px;
+    border-radius: 6px;
+    display: inline-block;
+    margin-top: 10px;
+}
+
+.insulin-box.potassium .insulin-result-label {
+    background: var(--success-light);
+}
+
+.insulin-prep-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 4px 0;
+}
+
+.prep-step {
+    display: flex;
+    gap: 10px;
+    align-items: start;
+    font-size: 0.82rem;
+    line-height: 1.4;
+}
+
+.step-num {
+    background: var(--primary);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.step-num.success {
+    background: var(--success);
+}
+
+.info-tag {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-light);
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+
+.info-tag.success {
+    color: var(--success);
+    background: var(--success-light);
+}
+
+.tanteo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 12px;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    margin-top: 4px;
+}
+
+@media (max-width: 480px) {
+    .tanteo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.safety-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    font-size: 0.82rem;
+    line-height: 1.45;
+}
+
+@media screen and (max-width: 600px) {
+    .safety-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Action block below matrix */
+.matrix-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    padding: 1.2rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--glass-border);
+}
+
+/* Mobile responsive styles for matrix table */
+@media screen and (max-width: 768px) {
+    .cell-label-mobile {
+        display: inline-block;
+        font-size: 0.72rem;
+        color: var(--text-secondary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-right: 8px;
+    }
+    
+    .matrix-table-wrapper {
+        padding: 0.5rem;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+    
+    .matrix-table {
+        display: block;
+        width: 100%;
+    }
+    
+    .matrix-table thead {
+        display: none !important;
+    }
+    
+    .matrix-table tbody {
+        display: block;
+        width: 100%;
+    }
+    
+    .matrix-table tr.drug-row {
+        display: flex !important;
+        flex-direction: column !important;
+        background: var(--bg-card) !important;
+        border: 1px solid var(--glass-border) !important;
+        border-radius: var(--radius-md) !important;
+        margin-bottom: 1.2rem !important;
+        padding: 0 !important;
+        box-shadow: var(--card-shadow) !important;
+        overflow: hidden;
+    }
+    
+    .matrix-table tr.drug-row td {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding: 10px 14px !important;
+        border-bottom: 1px solid var(--border-color) !important;
+        text-align: right !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+    }
+    
+    .matrix-table tr.drug-row td:last-child {
+        border-bottom: none !important;
+    }
+    
+    .matrix-table tr.drug-row td.cell-drug {
+        display: block !important;
+        text-align: left !important;
+        background: var(--primary-light) !important;
+        border-bottom: 2px solid var(--border-color) !important;
+        padding: 12px 14px !important;
+    }
+    
+    .matrix-table tr.drug-row td.cell-drug .cell-value {
+        font-size: 1.05rem;
+        color: var(--primary);
+        font-weight: 700;
+        display: block;
+    }
+    
+    .matrix-table tr.drug-row td.cell-drug .drug-note-text {
+        margin-top: 6px;
+    }
+    
+    .matrix-table tr.category-row {
+        display: block !important;
+        background: transparent !important;
+        border: none !important;
+        margin-top: 1.5rem !important;
+        margin-bottom: 0.5rem !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+    }
+    
+    .matrix-table tr.category-row td {
+        display: block !important;
+        font-size: 0.95rem !important;
+        font-weight: 800 !important;
+        color: var(--primary) !important;
+        border-bottom: 2px solid var(--primary) !important;
+        padding: 6px 4px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        text-align: left !important;
+    }
+    
+    .matrix-table tr.drug-row td.cell-dose {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        background: rgba(2, 132, 199, 0.02) !important;
+    }
+    
+    .matrix-table tr.drug-row td.cell-dose .cell-action-container {
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        width: 100% !important;
+    }
+    
+    .matrix-table tr.drug-row td.cell-dose .cell-label-mobile {
+        align-self: flex-start !important;
+    }
+
+    .matrix-footer {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+        align-items: center;
+    }
+}
+
+/* PRINT & PDF SETTINGS */
+@media print {
+    @page {
+        size: letter portrait;
+        margin: 8mm;
+    }
+    
+    html, body {
+        height: auto;
+        background-color: #ffffff;
+        color: #000000;
+        font-size: 8.5pt !important;
+        overflow: visible;
+    }
+    
+    header, .theme-btn, .presets-container, .search-container, .actions-panel, .input-column, footer, .patient-actions, #toast, .infusion-tabs, .matrix-footer {
+        display: none !important;
+    }
+    
+    /* Show active view appropriately */
+    body.show-individual-calc #matrixView {
+        display: none !important;
+    }
+    
+    body.show-matrix-calc #individualView {
+        display: none !important;
+    }
+    
+    body.show-matrix-calc .matrix-container {
+        display: flex !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    
+    body.show-matrix-calc .matrix-table-wrapper {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+    }
+    
+    body.show-matrix-calc .matrix-table {
+        font-size: 8pt !important;
+    }
+    
+    body.show-matrix-calc .matrix-table th {
+        background-color: #f1f5f9 !important;
+        color: #000000 !important;
+        border-bottom: 1.5px solid #000000 !important;
+        padding: 5px 8px !important;
+    }
+    
+    body.show-matrix-calc .matrix-table td {
+        border-bottom: 1px solid #cbd5e1 !important;
+        color: #000000 !important;
+        padding: 5px 8px !important;
+    }
+    
+    body.show-matrix-calc .insulin-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+    }
+    
+    body.show-matrix-calc .insulin-box {
+        border: 1px solid #cbd5e1 !important;
+        background: transparent !important;
+        padding: 10px !important;
+    }
+
+    body.show-matrix-calc .printable-card {
+        display: block !important;
+        border: 1px solid #cbd5e1 !important;
+        background: transparent !important;
+        padding: 10px !important;
+        margin-top: 10px !important;
+    }
+
+    input, select {
+        border: none !important;
+        background: transparent !important;
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        color: #000000 !important;
+        padding: 0 !important;
+        font-weight: bold !important;
+        font-size: 8.5pt !important;
+        width: auto !important;
+        text-align: left !important;
+    }
+
+    input.table-input {
+        text-align: center !important;
+        font-weight: bold !important;
+    }
+    
+    .app-container {
+        display: block !important;
+        grid-template-columns: 1fr;
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+    }
+    
+    .result-column {
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 6px !important;
+    }
+    
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .card:not(#printSection) {
+        display: none !important;
+    }
+    
+    .card-title {
+        font-size: 9.5pt !important;
+        margin-bottom: 6px !important;
+        padding-bottom: 2px !important;
+        color: #000000 !important;
+        border-bottom: 1.5px solid #000000 !important;
+    }
+    
+    .card-title svg {
+        display: none !important;
+    }
+    
+    .table-container {
+        border: 1px solid #000000 !important;
+        border-radius: 4px !important;
+    }
+
+    table.recipe-table {
+        font-size: 8.2pt !important;
+    }
+    
+    table.recipe-table th {
+        background-color: #f1f5f9 !important;
+        color: #000000 !important;
+        border-bottom: 1.5px solid #000000 !important;
+        padding: 3px 6px !important;
+    }
+    
+    table.recipe-table td {
+        border-bottom: 1px solid #cbd5e1 !important;
+        color: #000000 !important;
+        padding: 3px 6px !important;
+    }
+    
+    table.recipe-table tr.total-row {
+        background-color: #f1f5f9 !important;
+        border-top: 1.5px solid #000000 !important;
+        border-bottom: 1.5px solid #000000 !important;
+    }
+    
+    table.recipe-table tr.total-row td {
+        color: #000000 !important;
+        font-weight: bold !important;
+    }
+    
+    .recipe-table tr.lipid-row {
+        background-color: transparent !important;
+    }
+
+    .infusion-rates-container {
+        gap: 6px !important;
+        margin-bottom: 8px !important;
+    }
+
+    .rate-box {
+        border: 1px solid #000000 !important;
+        background: transparent !important;
+        color: #000000 !important;
+        padding: 4px !important;
+    }
+    
+    .rate-box-title {
+        font-size: 7.2pt !important;
+    }
+
+    .rate-box-value {
+        font-size: 10.5pt !important;
+        color: #000000 !important;
+    }
+    
+    .rate-box-unit {
+        font-size: 7.2pt !important;
+    }
+
+    .print-rates-container, .print-summary-container {
+        border-color: #000000 !important;
+        color: #000000 !important;
+    }
+    
+    .print-rates-container div, .print-summary-container div,
+    .print-rates-container span, .print-summary-container span,
+    .print-rates-container strong, .print-summary-container strong {
+        color: #000000 !important;
+    }
+
+    .method-card:not(.active) {
+        display: none !important;
+    }
+    
+    .methods-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+    
+    .method-card.active {
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+    
+    .method-card.active::after {
+        display: none !important;
+    }
+}

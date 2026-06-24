@@ -1,0 +1,11 @@
+{
+  "name": "neocalc-iess",
+  "version": "1.0.0",
+  "description": "Portal de herramientas clínicas de precisión para neonatología y pediatría",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["neonatologia", "pediatria", "clinico", "calculadora", "iess"],
+  "license": "MIT"
+}

@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Calculadora de Nutrición Parenteral Neonatal interactiva en tiempo real para médicos y farmacéuticos. Basado en guías clínicas y recetas de preparación.">
+    <title>Calculadora de Nutrición Parenteral Neonatal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="header-brand-container">
+            <a href="index.html" class="theme-btn header-back-btn" aria-label="Volver al inicio">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
+                </svg>
+            </a>
+            <div>
+                <h1 class="header-title-inner">
+                    NeoCalc IESS
+                </h1>
+                <p class="header-subtitle-inner">Calculadora de Nutrición Parenteral en Neonatología</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <main class="app-container">
+
+        <!-- Input Column -->
+        <section class="input-column">
+
+            <!-- Patient Metadata Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+                    </svg>
+                    <span data-translate="titlePatientData">Datos del Paciente</span>
+                </h2>
+                <div class="form-grid-3">
+                    <div class="input-group">
+                        <label for="pacienteNombre" data-translate="lblPatientName">Nombre Completo</label>
+                        <input type="text" id="pacienteNombre" class="calc-input"
+                            data-translate-placeholder="patientNamePlaceholder" placeholder="Nombre del neonato">
+                    </div>
+                    <div class="input-group">
+                        <label for="pacienteEdad" data-translate="lblPatientAge">Edad / Días</label>
+                        <input type="text" id="pacienteEdad" class="calc-input"
+                            data-translate-placeholder="patientAgePlaceholder" placeholder="Ej: 3 DIAS">
+                    </div>
+                    <div class="input-group">
+                        <label for="pacienteFecha" data-translate="lblPatientDate">Fecha de Registro</label>
+                        <input type="date" id="pacienteFecha" class="calc-input">
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Parameters Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+                    </svg>
+                    <span data-translate="titleNutritionalReq">Requerimientos Nutricionales</span>
+                </h2>
+
+                <div class="form-grid-4">
+                    <div class="input-group">
+                        <label for="peso" data-translate="lblWeight">Peso de Cálculo</label>
+                        <div class="input-row">
+                            <input type="number" id="peso" class="calc-input" step="0.001" value="1.5"
+                                placeholder="0.000">
+                            <span class="input-unit">kg</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="liqTot" data-translate="lblTotalFluids">Líquidos Totales</label>
+                        <div class="input-row">
+                            <input type="number" id="liqTot" class="calc-input" step="1" value="160" placeholder="110">
+                            <span class="input-unit">mL/k/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="pctDa" data-translate="lblPctDa">% Dextrosa (D/A)</label>
+                        <div class="input-row">
+                            <input type="number" id="pctDa" class="calc-input" step="0.1" value="10" placeholder="8">
+                            <span class="input-unit">%</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="vig" data-translate="lblVig">VIG (Flujo Glucosa)</label>
+                        <div class="input-row">
+                            <input type="number" id="vig" class="calc-input" step="0.1" value="6.0" placeholder="6">
+                            <span class="input-unit">mg/k/min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="section-subtitle" data-translate="subTitleMacronutrients">Macronutrientes</h3>
+                <div class="form-grid-3">
+                    <div class="input-group">
+                        <label for="aaTarget" data-translate="lblProtein">Proteínas / AA</label>
+                        <div class="input-row">
+                            <input type="number" id="aaTarget" class="calc-input" step="0.1" value="3"
+                                placeholder="1.5">
+                            <span class="input-unit">g/kg/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="aaConc" data-translate="lblAaConc">Concentración AA</label>
+                        <select id="aaConc" class="calc-input">
+                            <option value="10" data-translate="optAminoplasmal10">Aminoplasmal 10%</option>
+                            <option value="15" selected data-translate="optAminoplasmal15">Aminoplasmal 15%</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="lipids" data-translate="lblLipids">Lípidos</label>
+                        <div class="input-row">
+                            <input type="number" id="lipids" class="calc-input" step="0.1" value="3" placeholder="1">
+                            <span class="input-unit">g/kg/d</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grid-3 form-grid-margin">
+                    <div class="input-group">
+                        <label for="lipConc" data-translate="lblLipConc">Concentración Lípidos</label>
+                        <select id="lipConc" class="calc-input">
+                            <option value="20" selected data-translate="optLipofundin20">Lipofundin 20%</option>
+                            <option value="10" data-translate="optLipofundin10">Lipofundin 10%</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="surplus" data-translate="lblSurplus">Excedente NPT (Purga)</label>
+                        <div class="input-row">
+                            <input type="number" id="surplus" class="calc-input" value="40" step="5" placeholder="40">
+                            <span class="input-unit">mL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="section-subtitle" data-translate="subTitleEnteral">Aportes Enterales (Fuera de NPT)</h3>
+                <div class="form-grid-3">
+                    <div class="input-group">
+                        <label for="lm" data-translate="lblLm">Leche Materna (LM)</label>
+                        <div class="input-row">
+                            <input type="number" id="lm" class="calc-input" step="1" value="0" placeholder="0">
+                            <span class="input-unit">mL/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="formula" data-translate="lblFormula">Fórmula Láctea</label>
+                        <div class="input-row">
+                            <input type="number" id="formula" class="calc-input" step="1" value="0" placeholder="0">
+                            <span class="input-unit">mL/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="formulaCalOz" data-translate="lblFormulaCal">Calorías Fórmula</label>
+                        <div class="input-row">
+                            <input type="number" id="formulaCalOz" class="calc-input" step="1" value="24"
+                                placeholder="20">
+                            <span class="input-unit">cal/oz</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grid-3 form-grid-margin">
+                    <div class="input-group">
+                        <label for="otros" data-translate="lblOtherFluids">Otros Líquidos / Medicinas</label>
+                        <div class="input-row">
+                            <input type="number" id="otros" class="calc-input" step="0.1" value="10.4"
+                                placeholder="10.5">
+                            <span class="input-unit">mL/d</span>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="section-subtitle" data-translate="subTitleElectrolytes">Electrólitos y Micronutrientes</h3>
+                <div class="form-grid-3">
+                    <div class="input-group">
+                        <label for="na" data-translate="lblNa">Sodio (NaCl)</label>
+                        <div class="input-row">
+                            <input type="number" id="na" class="calc-input" step="0.1" value="3.0" placeholder="3">
+                            <span class="input-unit">mEq/k/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="acNa" data-translate="lblAcNa">Acetato de Sodio</label>
+                        <div class="input-row">
+                            <input type="number" id="acNa" class="calc-input" step="0.1" value="0.0" placeholder="0">
+                            <span class="input-unit">mEq/k/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="kcl" data-translate="lblK">Potasio (KCl)</label>
+                        <div class="input-row">
+                            <input type="number" id="kcl" class="calc-input" step="0.1" value="2.0" placeholder="2">
+                            <span class="input-unit">mEq/k/d</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grid-3 form-grid-margin">
+                    <div class="input-group">
+                        <label for="kpo4" data-translate="lblP">Fosfato Potasio (KPO4)</label>
+                        <div class="input-row">
+                            <input type="number" id="kpo4" class="calc-input" step="0.1" value="0.0" placeholder="0">
+                            <span class="input-unit">mEq/k/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="ca" data-translate="lblCa">Calcio (Gluconato 10%)</label>
+                        <div class="input-row">
+                            <input type="number" id="ca" class="calc-input" step="1" value="200" placeholder="200">
+                            <span class="input-unit">mg/k/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="mg" data-translate="lblMg">Magnesio (Sulfato)</label>
+                        <div class="input-row">
+                            <input type="number" id="mg" class="calc-input" step="1" value="40" placeholder="40">
+                            <span class="input-unit">mg/k/d</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-grid-2 form-grid-margin">
+                    <div class="input-group">
+                        <label for="mvc" data-translate="lblMvi">Vitaminas (MVC Pediatric)</label>
+                        <div class="input-row">
+                            <input type="number" id="mvc" class="calc-input" step="1" value="1000" placeholder="1000">
+                            <span class="input-unit">UI/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="mte4" data-translate="lblMte4">Oligoelementos (MTE-4)</label>
+                        <div class="input-row">
+                            <input type="number" id="mte4" class="calc-input" step="1" value="400" placeholder="400">
+                            <span class="input-unit">ug/k/d</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Micronutrient Recommendations Section -->
+                <div class="micronutrient-recommendations micro-recs">
+                    <h4 class="micro-recs-title">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                        </svg>
+                        <span data-translate="titleMicroRecs">Recomendaciones Clínicas (Dosis Guía)</span>
+                    </h4>
+                    <ul class="micro-recs-list">
+                        <li data-translate="recCalcio"><strong>Calcio:</strong> 100 - 400 mg/kg/día</li>
+                        <li data-translate="recMagnesio"><strong>Magnesio:</strong> 30 - 60 mg/kg/día</li>
+                        <li data-translate="recVitaminas"><strong>Vitaminas:</strong> 1000 - 1500 UI/día (según Vit. A)
+                        </li>
+                        <li data-translate="recOligo"><strong>Oligoelementos:</strong> &lt;3kg: 400 ug/kg/d; &gt;3kg:
+                            100 ug/kg/d</li>
+                    </ul>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Result Column -->
+        <section class="result-column">
+
+            <!-- Infusion Rates Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M15.91 13.39c-2.63 0-5.26-.01-7.89 0-.32 0-.61-.09-.85-.31-.69-.64-1.39-1.28-2.07-1.94-.23-.23-.21-.49.02-.72 2.92-2.92 5.84-5.83 8.76-8.75.29-.29.58-.29.87 0 2.91 2.91 5.82 5.82 8.73 8.73.23.23.23.51-.01.75-.68.66-1.38 1.3-2.08 1.94-.24.23-.53.33-.86.33-1.54.02-3.09.02-4.63.02v2.42c1.78.36 3.1 1.88 3.1 3.73 0 2.1-1.7 3.8-3.8 3.8s-3.8-1.7-3.8-3.8c0-1.85 1.32-3.37 3.1-3.73v-2.42zm.09 5.26c.7 0 1.25-.56 1.25-1.25s-.56-1.25-1.25-1.25-1.25.56-1.25 1.25.55 1.25 1.25 1.25z" />
+                    </svg>
+                    <span data-translate="titleInfusionRates">Velocidades de Infusión</span>
+                </h2>
+                <div class="infusion-rates-container">
+                    <div class="rate-box">
+                        <div class="rate-box-title" data-translate="lblRateNpt">NPT Base</div>
+                        <div class="rate-box-value"><span id="rateNpt">0.00</span></div>
+                        <div class="rate-box-unit">mL/h</div>
+                    </div>
+                    <div class="rate-box lipids">
+                        <div class="rate-box-title" data-translate="lblRateLipids">Lípidos</div>
+                        <div class="rate-box-value"><span id="rateLipids">0.00</span></div>
+                        <div class="rate-box-unit">mL/h</div>
+                    </div>
+                    <div class="rate-box total">
+                        <div class="rate-box-title" data-translate="lblRateTotal">Total IV</div>
+                        <div class="rate-box-value"><span id="rateTotal">0.00</span></div>
+                        <div class="rate-box-unit">mL/h</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Nutritional Breakdown Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                    </svg>
+                    <span data-translate="titleNutrition">Aporte Nutricional Completo</span>
+                </h2>
+
+                <div class="nutrition-grid">
+
+                    <div class="calorie-summary-box">
+                        <div class="cal-item main">
+                            <span data-translate="lblTotalEnergy">Energía Total</span>
+                            <span id="valTotalCal">0.00 kcal/d</span>
+                        </div>
+                        <div class="cal-item">
+                            <span data-translate="lblCalPerWeight">Calorías por Peso</span>
+                            <span id="valCalKgD">0.00 kcal/kg/d</span>
+                        </div>
+                        <div class="cal-item">
+                            <span data-translate="lblNpcN">Relación NPC:N</span>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span id="valNpcN">0.00</span>
+                                <span id="badgeNpcN" class="status-badge badge-inline" style="display: none;">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chart-container">
+                        <!-- Custom Dynamic SVG Donut Chart -->
+                        <svg width="100" height="100" viewBox="0 0 100 100" id="donutChart">
+                            <circle cx="50" cy="50" r="40" fill="transparent" stroke="var(--border-color)"
+                                stroke-width="12" />
+
+                            <!-- Dextrose (HC) arc -->
+                            <circle id="circleHc" cx="50" cy="50" r="40" fill="transparent" stroke="#38bdf8"
+                                stroke-width="12" stroke-dasharray="0 251.32" stroke-dashoffset="0"
+                                transform="rotate(-90 50 50)" />
+
+                            <!-- Lipids arc -->
+                            <circle id="circleLip" cx="50" cy="50" r="40" fill="transparent" stroke="#fbbf24"
+                                stroke-width="12" stroke-dasharray="0 251.32" stroke-dashoffset="0"
+                                transform="rotate(-90 50 50)" />
+
+                            <!-- Proteins arc -->
+                            <circle id="circleProt" cx="50" cy="50" r="40" fill="transparent" stroke="#f87171"
+                                stroke-width="12" stroke-dasharray="0 251.32" stroke-dashoffset="0"
+                                transform="rotate(-90 50 50)" />
+
+                            <text x="50" y="54" text-anchor="middle" font-weight="700" fill="var(--text-primary)"
+                                font-size="10" data-translate="lblMacros">Macros</text>
+                        </svg>
+
+                        <div class="chart-legend">
+                            <div class="legend-item">
+                                <div class="legend-color color-hc"></div>
+                                <span><span data-translate="lblCho">HC:</span> <strong id="pctHc">0%</strong></span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color color-lipids"></div>
+                                <span><span data-translate="lblLip">Lip:</span> <strong id="pctLip">0%</strong></span>
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color color-proteins"></div>
+                                <span><span data-translate="lblProt">Prot:</span> <strong
+                                        id="pctProt">0%</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Safety Alerts Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
+                    </svg>
+                    <span data-translate="titleSafety">Validación Clínica y Alertas de Seguridad</span>
+                </h2>
+
+                <div class="alerts-container">
+                    <h3 class="section-subtitle" style="margin-top: 0;" data-translate="lblSafetySubtitle">Seguridad y
+                        Solubilidad</h3>
+
+                    <!-- Osmolarity Check -->
+                    <div class="metric-bar-group">
+                        <div class="metric-bar-header">
+                            <span class="metric-bar-title" data-translate="lblOsmolarityTitle">Osmolaridad de Mezcla
+                                (Vía de Infusión)</span>
+                            <span class="metric-bar-val" id="valOsmolarity">0 mOsm/L</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill safe" id="osmFill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="alert-message safe" id="osmAlert" style="margin-bottom: 5px;">
+                        <svg viewBox="0 0 20 20">
+                            <path
+                                d="M10 2a8 8 0 100 16 8 8 0 000-16zm3.707 6.707l-4 4a1 1 0 01-1.414 0l-2-2a1 1 0 111.414-1.414L9 10.586l3.293-3.293a1 1 0 111.414 1.414z" />
+                        </svg>
+                        <div data-translate="lblLoadingOsmVal">Cargando validación de vía de infusión...</div>
+                    </div>
+
+                    <!-- Solubility Check -->
+                    <div class="metric-bar-group">
+                        <div class="metric-bar-header">
+                            <span class="metric-bar-title" data-translate="lblSolubilityTitle">Índice Solubilidad
+                                Calcio-Fósforo ([Ca] + [P])</span>
+                            <span class="metric-bar-val" id="valSolubility">0 mEq/L</span>
+                        </div>
+                        <div class="progress-track">
+                            <div class="progress-fill safe" id="solFill" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <div class="alert-message safe" id="solAlert" style="margin-bottom: 5px;">
+                        <svg viewBox="0 0 20 20">
+                            <path
+                                d="M10 2a8 8 0 100 16 8 8 0 000-16zm3.707 6.707l-4 4a1 1 0 01-1.414 0l-2-2a1 1 0 111.414-1.414L9 10.586l3.293-3.293a1 1 0 111.414 1.414z" />
+                        </svg>
+                        <div data-translate="lblLoadingSolVal">Cargando validación de solubilidad...</div>
+                    </div>
+
+                    <h3 class="section-subtitle" data-translate="lblAdequacySubtitle">Adecuación Nutricional (Guías
+                        Clínicas ASPEN/ESPGHAN)</h3>
+                    <div class="adequacy-grid">
+                        <div class="adequacy-card">
+                            <span class="adequacy-card-label" data-translate="lblAdeqProtein">Proteínas (AA)</span>
+                            <div id="adeqProtein" class="adequacy-card-value">
+                                <span>-</span>
+                                <span class="status-badge" data-translate="lblLoading">Cargando...</span>
+                            </div>
+                        </div>
+                        <div class="adequacy-card">
+                            <span class="adequacy-card-label" data-translate="lblAdeqLipids">Lípidos</span>
+                            <div id="adeqLipid" class="adequacy-card-value">
+                                <span>-</span>
+                                <span class="status-badge" data-translate="lblLoading">Cargando...</span>
+                            </div>
+                        </div>
+                        <div class="adequacy-card">
+                            <span class="adequacy-card-label" data-translate="lblAdeqGIR">Aporte Glucosa (GIR)</span>
+                            <div id="adeqGlucose" class="adequacy-card-value">
+                                <span>-</span>
+                                <span class="status-badge" data-translate="lblLoading">Cargando...</span>
+                            </div>
+                        </div>
+                        <div class="adequacy-card">
+                            <span class="adequacy-card-label" data-translate="lblAdeqCal">Calorías Totales</span>
+                            <div id="adeqEnergy" class="adequacy-card-value">
+                                <span>-</span>
+                                <span class="status-badge" data-translate="lblLoading">Cargando...</span>
+                            </div>
+                        </div>
+                        <div class="adequacy-card span-2">
+                            <span class="adequacy-card-label" data-translate="lblNpcN">Relación NPC:N</span>
+                            <div id="adeqNpcN" class="adequacy-card-value">
+                                <span>-</span>
+                                <span class="status-badge" data-translate="lblLoading">Cargando...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recipe Bag Preparation Card -->
+            <div class="card" id="printSection">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                    </svg>
+                    <span data-translate="titleRecipe">Receta de Preparación (Fórmula de Farmacia)</span>
+                </h2>
+
+                <p class="patient-summary-label">
+                    <span data-translate="lblPatientWord">Paciente:</span> <span id="summaryName"
+                        class="patient-summary-name">LIAM LLAGSHA</span>
+                </p>
+
+                <div class="print-rates-container">
+                    <div class="print-rate-item">
+                        <span data-translate="lblRateNpt">NPT Base:</span>
+                        <strong id="printRateNpt">0.00</strong> <small>mL/h</small>
+                    </div>
+                    <div class="print-rate-item">
+                        <span data-translate="lblRateLipids">Lípidos:</span>
+                        <strong id="printRateLipids">0.00</strong> <small>mL/h</small>
+                    </div>
+                    <div class="print-rate-item">
+                        <span data-translate="lblRateTotal">Total IV:</span>
+                        <strong id="printRateTotal">0.00</strong> <small>mL/h</small>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="recipe-table">
+                        <thead>
+                            <tr>
+                                <th data-translate="lblComponent">Componente</th>
+                                <th class="text-right" data-translate="lblAmount">Cantidad / Volumen</th>
+                                <th data-translate="lblUnit">Unidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="lipid-row">
+                                <td id="lblLipids">Lipofundin 20%</td>
+                                <td id="valLipids" class="text-right">0.00</td>
+                                <td data-translate="lblSeparateInfusion">mL (Infusión Separada)</td>
+                            </tr>
+                            <tr>
+                                <td id="lblDaLow">D/A al 5%</td>
+                                <td id="valDaLow" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td id="lblDaHigh">D/A al 10%</td>
+                                <td id="valDaHigh" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td id="lblAa">Aminoplasmal 15%</td>
+                                <td id="valAa" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblNaRow">NaCl 20% (Na)</td>
+                                <td id="valNa" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblAcNaRow">Acetato de Sodio (Ac Na)</td>
+                                <td id="valAcNa" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblKclRow">KCl (Potasio)</td>
+                                <td id="valKcl" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblKpo4Row">KPO4 (Fósforo)</td>
+                                <td id="valKpo4" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblCaRow">Gluconato de Calcio 10% (Ca)</td>
+                                <td id="valCa" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblMgRow">Sulfato de Magnesio 20% (Mg)</td>
+                                <td id="valMg" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblMvcRow">MVI Pediatric (MVC)</td>
+                                <td id="valMvc" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblMte4Row">Oligoelementos (MTE4)</td>
+                                <td id="valMte4" class="text-right">0.00</td>
+                                <td data-translate="lblInBag">mL (En la Bolsa)</td>
+                            </tr>
+                            <tr>
+                                <td data-translate="lblHeparRow">Heparina Sódica</td>
+                                <td id="valHeparin" class="text-right">0.00</td>
+                                <td data-translate="lblInBagUI">UI (En la Bolsa)</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td data-translate="lblTotalVolumeBag">Volumen Total en Bolsa (NPT)</td>
+                                <td id="valTotalPrepared" class="text-right">0.00</td>
+                                <td data-translate="lblInBagTotal">mL (Incluye Excedente)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="recipe-footer-metrics">
+                    <div><span data-translate="lblOtherNonNpt">Otros fluidos no NPT:</span> <strong
+                            id="metricTotNoNpt">0.00 mL</strong></div>
+                    <div><span data-translate="lblRealNptVol">Volumen Real NPT:</span> <strong id="metricVr">0.00
+                            mL</strong></div>
+                    <div><span data-translate="lblConst">Constante:</span> <strong id="metricConstante">0.0000</strong>
+                    </div>
+                </div>
+
+                <div class="print-summary-container">
+                    <div class="print-summary-item">
+                        <span data-translate="lblProtein">Proteínas (AA)</span>
+                        <strong id="printSummaryAA">0.00 g/kg/d</strong>
+                    </div>
+                    <div class="print-summary-item">
+                        <span data-translate="lblLipids">Lípidos</span>
+                        <strong id="printSummaryLipids">0.00 g/kg/d</strong>
+                    </div>
+                    <div class="print-summary-item">
+                        <span data-translate="lblAdeqGIR">Aporte Glucosa (GIR)</span>
+                        <strong id="printSummaryGIR">0.00 mg/kg/min</strong>
+                    </div>
+                    <div class="print-summary-item">
+                        <span data-translate="lblCalPerWeight">Calorías Totales</span>
+                        <strong id="printSummaryCal">0.00 kcal/kg/d</strong>
+                    </div>
+                    <div class="print-summary-item">
+                        <span data-translate="lblNpcN">Relación NPC:N</span>
+                        <strong id="printSummaryNpcN">0.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Panel -->
+            <div class="actions-panel">
+                <button class="btn btn-secondary" onclick="calculate()" data-translate="btnRecalculate">
+                    🔄 Recalcular
+                </button>
+                <button class="btn btn-secondary" id="btnCopyRecipe">
+                    📋 <span data-translate="btnCopy">Copiar Receta</span>
+                </button>
+                <button class="btn btn-primary" onclick="printRecipe()">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                        <path
+                            d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z" />
+                    </svg>
+                    <span data-translate="btnPrint">Imprimir Receta / PDF</span>
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>NeoCalc IESS v1.0.0</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

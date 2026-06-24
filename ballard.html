@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+
+<html data-theme="light" lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="NeoCalc IESS — Calculadora del Test de Ballard para estimación de edad gestacional." name="description"/>
+<title>NeoCalc IESS — Test de Ballard</title>
+<link href="styles.css" rel="stylesheet"/>
+<style>
+        /* Custom styles for Visual Ballard Calculator */
+        .gender-toggle-group {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--input-bg);
+            margin-top: 4px;
+        }
+        .gender-btn {
+            flex: 1;
+            padding: 8px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .gender-btn.active.male {
+            background: #0284c7;
+            color: white;
+        }
+        .gender-btn.active.female {
+            background: #db2777;
+            color: white;
+        }
+        .badge-container {
+            margin: 15px 0;
+            display: flex;
+            justify-content: center;
+        }
+        .status-badge-lg {
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 700;
+            text-align: center;
+            width: 100%;
+            box-shadow: var(--card-shadow);
+        }
+        .status-badge-lg.term {
+            background-color: var(--success-light);
+            color: var(--success);
+            border: 2px solid var(--success);
+        }
+        .status-badge-lg.preterm-mod {
+            background-color: var(--warning-light);
+            color: var(--warning);
+            border: 2px solid var(--warning);
+        }
+        .status-badge-lg.preterm-ext {
+            background-color: var(--danger-light);
+            color: var(--danger);
+            border: 2px solid var(--danger);
+        }
+        .status-badge-lg.postterm {
+            background-color: rgba(99, 102, 241, 0.08);
+            color: #6366f1;
+            border: 2px solid #6366f1;
+        }
+        .score-display-card {
+            background: var(--primary-light);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            border: 1px dashed var(--border-color);
+            margin-bottom: 15px;
+        }
+        .score-val {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin: 5px 0;
+            line-height: 1;
+        }
+        .score-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+        .detail-group-title {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .detail-group-title svg {
+            width: 20px;
+            height: 20px;
+            fill: var(--primary);
+        }
+        .ballard-details-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .detail-item span:first-child {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .detail-item span:last-child {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        /* Interactive Grid Layout for Ballard options */
+        .ballard-criterion-card {
+            margin-bottom: 20px;
+            padding: 16px;
+        }
+        .criterion-label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+            gap: 8px;
+            margin: 8px 0 12px 0;
+        }
+        .options-grid.physical-grid {
+            grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+        }
+        .option-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--text-primary);
+            min-height: 100px;
+        }
+        .option-btn:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 2px var(--input-focus-border);
+        }
+        .ballard-svg {
+            width: 44px;
+            height: 44px;
+            stroke: var(--text-secondary);
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: var(--transition);
+        }
+        .option-btn:hover .ballard-svg,
+        .option-btn.selected .ballard-svg {
+            stroke: var(--primary);
+        }
+        .option-score {
+            font-size: 0.78rem;
+            font-weight: 700;
+            margin-top: 6px;
+            background: var(--bg-primary);
+            color: var(--text-secondary);
+            padding: 1px 6px;
+            border-radius: 10px;
+            min-width: 22px;
+            text-align: center;
+            transition: var(--transition);
+        }
+        .option-btn.selected .option-score {
+            background: var(--primary);
+            color: white;
+        }
+        .option-desc {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            min-height: 36px;
+            padding: 8px 10px;
+            background: var(--input-bg);
+            border-radius: 6px;
+            border-left: 3px solid var(--border-color);
+            line-height: 1.35;
+            transition: var(--transition);
+        }
+        .option-text {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            line-height: 1.3;
+            text-align: center;
+            padding: 4px 2px;
+            word-break: break-word;
+        }
+        .option-btn.selected .option-text {
+            color: var(--primary);
+        }
+        .ballard-criterion-card.answered .option-desc {
+            border-left-color: var(--primary);
+            color: var(--text-secondary);
+        }
+    
+        .ballard-img {
+            height: 60px;
+            width: auto;
+            max-width: 100%;
+            object-fit: contain;
+            transition: var(--transition);
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.08));
+        }
+        .option-btn:hover .ballard-img,
+        .option-btn.selected .ballard-img {
+            filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.35));
+        }
+        [data-theme="dark"] .ballard-img {
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+        }
+        [data-theme="dark"] .option-btn:hover .ballard-img,
+        [data-theme="dark"] .option-btn.selected .ballard-img {
+            filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.5));
+        }
+        [data-theme="dark"] .ballard-img .b,
+        [data-theme="dark"] .ballard-img .bf { stroke: #e2e8f0; fill: #e2e8f0; }
+        [data-theme="dark"] .ballard-img .f { stroke: #94a3b8; }
+        [data-theme="dark"] .ballard-img .r { stroke: #64748b; }
+    </style>
+</head>
+<body>
+<header>
+<div class="header-brand-container">
+<a aria-label="Volver al inicio" class="theme-btn header-back-btn" href="index.html">
+<svg fill="currentColor" height="20" viewbox="0 0 24 24" width="20">
+<path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"></path>
+</svg>
+</a>
+<div>
+<h1 class="header-title-inner">NeoCalc IESS</h1>
+<p class="header-subtitle-inner">Test de Ballard (Estimación de Edad Gestacional)</p>
+</div>
+</div>
+<div class="header-controls">
+<button aria-label="Cambiar tema" class="theme-btn" id="themeToggle">🌙</button>
+</div>
+</header>
+<main class="app-container">
+<!-- Input Column -->
+<section class="input-column">
+<!-- Patient / Sex selection -->
+<div class="card">
+<h2 class="card-title">
+<svg fill="currentColor" viewbox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"></path></svg>
+<span>Datos del Neonato</span>
+</h2>
+<div class="form-grid-2">
+<div class="input-group">
+<label>Sexo del Paciente</label>
+<div class="gender-toggle-group">
+<button class="gender-btn active male" id="genderMale" type="button">Masculino</button>
+<button class="gender-btn female" id="genderFemale" type="button">Femenino</button>
+</div>
+</div>
+</div>
+</div>
+<!-- --- SECTION 1: Neuromuscular Maturity --- -->
+<div class="card">
+<h3 class="detail-group-title">
+<svg viewbox="0 0 24 24"><path d="M19 15v4H5v-4h14m1-2H4c-.55 0-1 .45-1 1v6c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-6c0-.55-.45-1-1-1zM7 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm10 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-6h2v6zm0-8h-2V7h2v2z"></path></svg>
+<span>Madurez Neuromuscular</span>
+</h3>
+</div>
+<!-- 1. Postura -->
+<div class="card ballard-criterion-card" id="posturaCard">
+<div class="criterion-label">1. Postura</div>
+<div class="options-grid" data-criterion="postura">
+<button class="option-btn" data-value="0" type="button">
+<img alt="postura 0" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/postura_0.svg"/>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<img alt="postura 1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/postura_1.svg"/>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<img alt="postura 2" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/postura_2.svg"/>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<img alt="postura 3" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/postura_3.svg"/>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<img alt="postura 4" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/postura_4.svg"/>
+<span class="option-score">4</span>
+</button>
+</div>
+<div class="option-desc" id="posturaDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 2. Ventana Cuadrada -->
+<div class="card ballard-criterion-card" id="ventanaCard">
+<div class="criterion-label">2. Ventana Cuadrada (Muñeca)</div>
+<div class="options-grid" data-criterion="ventana">
+<button class="option-btn" data-value="-1" type="button">
+<img alt="ventana -1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/ventana_minus1.svg"/>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<img alt="ventana 0" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/ventana_0.svg"/>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<img alt="ventana 1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/ventana_1.svg"/>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<img alt="ventana 2" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/ventana_2.svg"/>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<img alt="ventana 3" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/ventana_3.svg"/>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<img alt="ventana 4" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/ventana_4.svg"/>
+<span class="option-score">4</span>
+</button>
+</div>
+<div class="option-desc" id="ventanaDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 3. Retroceso del Brazo -->
+<div class="card ballard-criterion-card" id="retrocesoCard">
+<div class="criterion-label">3. Retroceso del Arm</div>
+<div class="options-grid" data-criterion="retroceso">
+<button class="option-btn" data-value="0" type="button">
+<img alt="retroceso 0" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/retroceso_0.svg"/>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<img alt="retroceso 1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/retroceso_1.svg"/>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<img alt="retroceso 2" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/retroceso_2.svg"/>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<img alt="retroceso 3" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/retroceso_3.svg"/>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<img alt="retroceso 4" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/retroceso_4.svg"/>
+<span class="option-score">4</span>
+</button>
+</div>
+<div class="option-desc" id="retrocesoDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 4. Ángulo Poplíteo -->
+<div class="card ballard-criterion-card" id="popliteoCard">
+<div class="criterion-label">4. Ángulo Poplíteo</div>
+<div class="options-grid" data-criterion="popliteo">
+<button class="option-btn" data-value="-1" type="button">
+<img alt="popliteo -1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/popliteo_minus1.svg"/>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<img alt="popliteo 0" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/popliteo_0.svg"/>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<img alt="popliteo 1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/popliteo_1.svg"/>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<img alt="popliteo 2" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/popliteo_2.svg"/>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<img alt="popliteo 3" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/popliteo_3.svg"/>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<img alt="popliteo 4" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/popliteo_4.svg"/>
+<span class="option-score">4</span>
+</button>
+<button class="option-btn" data-value="5" type="button">
+<img alt="popliteo 5" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/popliteo_5.svg"/>
+<span class="option-score">5</span>
+</button>
+</div>
+<div class="option-desc" id="popliteoDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 5. Signo de la Bufanda -->
+<div class="card ballard-criterion-card" id="bufandaCard">
+<div class="criterion-label">5. Signo de la Bufanda</div>
+<div class="options-grid" data-criterion="bufanda">
+<button class="option-btn" data-value="-1" type="button">
+<img alt="bufanda -1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/bufanda_minus1.svg"/>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<img alt="bufanda 0" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/bufanda_0.svg"/>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<img alt="bufanda 1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/bufanda_1.svg"/>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<img alt="bufanda 2" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/bufanda_2.svg"/>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<img alt="bufanda 3" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/bufanda_3.svg"/>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<img alt="bufanda 4" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/bufanda_4.svg"/>
+<span class="option-score">4</span>
+</button>
+</div>
+<div class="option-desc" id="bufandaDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 6. Talón a Oreja -->
+<div class="card ballard-criterion-card" id="talonCard">
+<div class="criterion-label">6. Talón a Oreja</div>
+<div class="options-grid" data-criterion="talon">
+<button class="option-btn" data-value="-1" type="button">
+<img alt="talon -1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/talon_minus1.svg"/>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<img alt="talon 0" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/talon_0.svg"/>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<img alt="talon 1" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/talon_1.svg"/>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<img alt="talon 2" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/talon_2.svg"/>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<img alt="talon 3" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/talon_3.svg"/>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<img alt="talon 4" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/talon_4.svg"/>
+<span class="option-score">4</span>
+</button>
+</div>
+<div class="option-desc" id="talonDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+</section>
+<!-- Result Column -->
+<section class="result-column">
+<!-- Result Panel -->
+<div class="card" style="position: sticky; top: 80px; z-index: 10;">
+<h2 class="card-title">
+<svg fill="currentColor" viewbox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path></svg>
+<span>Madurez Estimada</span>
+</h2>
+<div class="score-display-card">
+<span class="score-label">Puntaje Total Ballard</span>
+<div class="score-val" id="totalScoreVal">0</div>
+<span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);">Suma de madurez neuromuscular y física</span>
+</div>
+<div class="badge-container">
+<div class="status-badge-lg term" id="maturityBadge">
+                        Cargando...
+                    </div>
+</div>
+<div class="ballard-details-grid">
+<div class="detail-item">
+<span>Edad Gestacional (Semanas):</span>
+<span id="gestationalAgeWeeks">--</span>
+</div>
+<div class="detail-item">
+<span>Clasificación del Paciente:</span>
+<span id="maturityClassification">--</span>
+</div>
+<div class="detail-item">
+<span>Puntos Neuromusculares:</span>
+<span id="neuromuscularScoreDisplay">0 / 24</span>
+</div>
+<div class="detail-item">
+<span>Puntos Físicos:</span>
+<span id="physicalScoreDisplay">0 / 24</span>
+</div>
+</div>
+</div>
+<!-- === VISUAL ANALYTICS CARD === -->
+<div class="card" id="ballardChartCard" style="margin-top: 16px;">
+<h2 class="card-title">
+<svg fill="currentColor" viewbox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"></path></svg>
+<span>Análisis Visual de Madurez</span>
+</h2>
+<!-- SCORE BARS -->
+<div style="margin-bottom: 18px;">
+<!-- Neuromuscular bar -->
+<div style="margin-bottom: 10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+<span style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">Neuromuscular</span>
+<span id="nmBarLabel" style="font-size:0.78rem; font-weight:700; color:var(--primary);">0 / 24</span>
+</div>
+<div style="height:12px; background:var(--border-color); border-radius:99px; overflow:hidden;">
+<div id="nmBar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--primary), var(--primary-hover)); border-radius:99px; transition: width 0.5s cubic-bezier(.4,0,.2,1);"></div>
+</div>
+</div>
+<!-- Physical bar -->
+<div style="margin-bottom: 10px;">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+<span style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">Física</span>
+<span id="physBarLabel" style="font-size:0.78rem; font-weight:700; color:var(--primary);">0 / 24</span>
+</div>
+<div style="height:12px; background:var(--border-color); border-radius:99px; overflow:hidden;">
+<div id="physBar" style="height:100%; width:0%; background:linear-gradient(90deg, #8b5cf6, #7c3aed); border-radius:99px; transition: width 0.5s cubic-bezier(.4,0,.2,1);"></div>
+</div>
+</div>
+<!-- Total bar -->
+<div>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+<span style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">Total</span>
+<span id="totalBarLabel" style="font-size:0.78rem; font-weight:700; color:var(--text-primary);">0 / 50</span>
+</div>
+<div style="height:14px; background:var(--border-color); border-radius:99px; overflow:hidden;">
+<div id="totalBar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--success), #059669); border-radius:99px; transition: width 0.5s cubic-bezier(.4,0,.2,1);"></div>
+</div>
+</div>
+</div>
+<!-- GESTATIONAL AGE TIMELINE -->
+<div style="margin-bottom: 20px;">
+<div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em; margin-bottom: 10px;">Línea de Tiempo — Edad Gestacional</div>
+<svg id="gaTimelineSvg" style="width:100%; display:block;" viewBox="0 0 320 72" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="trackGrad" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0%" stop-color="#6b7280" stop-opacity="0.3"/>
+<stop offset="15%" stop-color="#ef4444" stop-opacity="0.7"/>
+<stop offset="31%" stop-color="#f97316" stop-opacity="0.7"/>
+<stop offset="50%" stop-color="#eab308" stop-opacity="0.7"/>
+<stop offset="77%" stop-color="#22c55e" stop-opacity="0.8"/>
+<stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.6"/>
+</linearGradient>
+</defs>
+<!-- Zones: 20-24 gray, 24-28 red, 28-32 orange, 32-37 yellow, 37-42 green, 42-46 purple -->
+<!-- Total range 20-46 = 26 weeks, track width 280px starting at x=20 -->
+<rect fill="#6b7280" height="14" opacity="0.35" rx="3" width="43.1" x="20" y="24"></rect>
+<rect fill="#ef4444" height="14" opacity="0.70" width="43.1" x="63.1" y="24"></rect>
+<rect fill="#f97316" height="14" opacity="0.70" width="43.1" x="106.2" y="24"></rect>
+<rect fill="#eab308" height="14" opacity="0.75" width="53.8" x="149.2" y="24"></rect>
+<rect fill="#22c55e" height="14" opacity="0.80" rx="3" width="53.8" x="203.1" y="24"></rect>
+<rect fill="#8b5cf6" height="14" opacity="0.70" width="43.1" x="256.9" y="24"></rect>
+<!-- End cap -->
+<rect fill="#8b5cf6" height="14" opacity="0.35" rx="3" width="2" x="300" y="24"></rect>
+<rect fill="#6b7280" height="14" opacity="0.35" rx="3" width="2" x="20" y="24"></rect>
+<!-- Week tick labels -->
+<text fill="currentColor" font-size="7.5" opacity="0.5" text-anchor="middle" x="20" y="56">20</text>
+<text fill="#ef4444" font-size="7.5" font-weight="600" opacity="0.8" text-anchor="middle" x="63.1" y="56">24</text>
+<text fill="#f97316" font-size="7.5" font-weight="600" opacity="0.8" text-anchor="middle" x="106.2" y="56">28</text>
+<text fill="#a16207" font-size="7.5" font-weight="600" opacity="0.8" text-anchor="middle" x="149.2" y="56">32</text>
+<text fill="#15803d" font-size="7.5" font-weight="600" opacity="0.8" text-anchor="middle" x="203.1" y="56">37</text>
+<text fill="#7c3aed" font-size="7.5" font-weight="600" opacity="0.8" text-anchor="middle" x="256.9" y="56">42</text>
+<text fill="currentColor" font-size="7.5" opacity="0.5" text-anchor="middle" x="300" y="56">46+</text>
+<!-- Tick lines -->
+<line opacity="0.3" stroke="currentColor" stroke-width="1" x1="20" x2="20" y1="38" y2="42"></line>
+<line opacity="0.3" stroke="currentColor" stroke-width="1" x1="63.1" x2="63.1" y1="38" y2="42"></line>
+<line opacity="0.3" stroke="currentColor" stroke-width="1" x1="106.2" x2="106.2" y1="38" y2="42"></line>
+<line opacity="0.3" stroke="currentColor" stroke-width="1" x1="149.2" x2="149.2" y1="38" y2="42"></line>
+<line opacity="0.3" stroke="currentColor" stroke-width="1" x1="203.1" x2="203.1" y1="38" y2="42"></line>
+<line opacity="0.3" stroke="currentColor" stroke-width="1" x1="256.9" x2="256.9" y1="38" y2="42"></line>
+<line opacity="0.3" stroke="currentColor" stroke-width="1" x1="300" x2="300" y1="38" y2="42"></line>
+<!-- Legend labels above track -->
+<text fill="#ef4444" font-size="6" font-weight="700" opacity="0.9" text-anchor="middle" x="85" y="15">Ext</text>
+<text fill="#f97316" font-size="6" font-weight="700" opacity="0.9" text-anchor="middle" x="128" y="15">Muy P.</text>
+<text fill="#a16207" font-size="6" font-weight="700" opacity="0.9" text-anchor="middle" x="176" y="15">Mod.</text>
+<text fill="#15803d" font-size="6" font-weight="700" opacity="0.9" text-anchor="middle" x="230" y="15">Término</text>
+<text fill="#7c3aed" font-size="6" font-weight="700" opacity="0.9" text-anchor="middle" x="278" y="15">Post</text>
+<!-- Needle (dynamic) — updated by JS -->
+<g id="gaNeedle" style="transition: transform 0.5s cubic-bezier(.4,0,.2,1);">
+<line id="gaNeedleLine" stroke="currentColor" stroke-linecap="round" stroke-width="2.5" x1="63.1" x2="63.1" y1="16" y2="42"></line>
+<circle cx="63.1" cy="32" fill="white" id="gaNeedleDot" r="5" stroke="currentColor" stroke-width="2.5"></circle>
+<text fill="currentColor" font-size="8" font-weight="800" id="gaNeedleLabel" text-anchor="middle" x="63.1" y="10">24s</text>
+</g>
+</svg>
+</div>
+<!-- RADAR CHART (12-spoke spider) -->
+<div>
+<div style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em; margin-bottom: 10px;">Perfil de Criterios (Radar)</div>
+<svg id="radarChartSvg" style="width:100%; max-width:280px; display:block; margin:0 auto;" viewbox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+<!-- Web rings (5 levels): generated by JS -->
+<g id="radarWebRings"></g>
+<!-- Spoke lines: generated by JS -->
+<g id="radarSpokes"></g>
+<!-- Score polygon -->
+<polygon fill="var(--primary)" fill-opacity="0.18" id="radarPolygon" points="140,140" stroke="var(--primary)" stroke-linejoin="round" stroke-width="2"></polygon>
+<!-- Spoke dots -->
+<g id="radarDots"></g>
+<!-- Spoke labels -->
+<g id="radarLabels"></g>
+</svg>
+<!-- Legend -->
+<div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:8px;">
+<div style="display:flex; align-items:center; gap:4px; font-size:0.68rem; color:var(--text-secondary);">
+<div style="width:12px; height:4px; background:var(--primary); border-radius:99px; opacity:0.7;"></div><span>Neuromuscular</span>
+</div>
+<div style="display:flex; align-items:center; gap:4px; font-size:0.68rem; color:var(--text-secondary);">
+<div style="width:12px; height:4px; background:#8b5cf6; border-radius:99px; opacity:0.7;"></div><span>Físico</span>
+</div>
+</div>
+</div>
+</div>
+<!-- === END VISUAL ANALYTICS CARD === -->
+<!-- --- SECTION 2: Physical Maturity --- -->
+<div class="card" style="margin-top: 20px;">
+<h3 class="detail-group-title">
+<svg viewbox="0 0 24 24"><path d="M12 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"></path></svg>
+<span>Madurez Física</span>
+</h3>
+</div>
+<!-- 1. Piel -->
+<div class="card ballard-criterion-card" id="pielCard">
+<div class="criterion-label">1. Piel</div>
+<div class="options-grid physical-grid" data-criterion="piel">
+<button class="option-btn" data-value="-1" type="button">
+<span class="option-text">Pegajosa, friable, transparente</span>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<span class="option-text">Gelatinosa, roja, translúcida</span>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<span class="option-text">Lisa, rosada, venas visibles</span>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<span class="option-text">Descamación superficial y/o erupción, pocas venas</span>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<span class="option-text">Pálida, grietas raras, venas poco visibles</span>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<span class="option-text">Apergaminada, grietas profundas, no hay venas</span>
+<span class="option-score">4</span>
+</button>
+<button class="option-btn" data-value="5" type="button">
+<span class="option-text">Gruesa, agrietada, muy arrugada</span>
+<span class="option-score">5</span>
+</button>
+</div>
+</div>
+<!-- 2. Lanugo -->
+<div class="card ballard-criterion-card" id="lanugoCard">
+<div class="criterion-label">2. Lanugo</div>
+<div class="options-grid physical-grid" data-criterion="lanugo">
+<button class="option-btn" data-value="-1" type="button">
+<span class="option-text">Ausente</span>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<span class="option-text">Escaso</span>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<span class="option-text">Abundante</span>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<span class="option-text">Enrarecimiento (disminuye)</span>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<span class="option-text">Áreas calvas (sin vello)</span>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<span class="option-text">Mayormente sin pelo</span>
+<span class="option-score">4</span>
+</button>
+</div>
+</div>
+<div class="option-desc" id="lanugoDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 3. Superficie Plantar -->
+<div class="card ballard-criterion-card" id="plantarCard">
+<div class="criterion-label">3. Superficie Plantar</div>
+<div class="options-grid physical-grid" data-criterion="plantar">
+<button class="option-btn" data-value="-2" type="button">
+<span class="option-text">&lt; 40 mm, sin pliegues</span>
+<span class="option-score">-2</span>
+</button>
+<button class="option-btn" data-value="-1" type="button">
+<span class="option-text">40–50 mm, sin pliegues</span>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<span class="option-text">&gt; 50 mm, sin pliegues</span>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<span class="option-text">Marcas rojas tenues (mitad anterior)</span>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<span class="option-text">Surcos transversos anteriores (1/3)</span>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<span class="option-text">Surcos en 2/3 anteriores</span>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<span class="option-text">Surcos en toda la planta</span>
+<span class="option-score">4</span>
+</button>
+</div>
+</div>
+<div class="option-desc" id="plantarDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 4. Mama -->
+<div class="card ballard-criterion-card" id="mamaCard">
+<div class="criterion-label">4. Mama (Glándula Mamaria)</div>
+<div class="options-grid physical-grid" data-criterion="mama">
+<button class="option-btn" data-value="-1" type="button">
+<span class="option-text">Tejido imperceptible, no palpable</span>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<span class="option-text">Areola plana, sin botón mamario</span>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<span class="option-text">Areola punteada, botón 1–2 mm</span>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<span class="option-text">Areola sobreelevada, botón 3–4 mm</span>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<span class="option-text">Areola completa, botón 5–10 mm</span>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<span class="option-text">Areola sobreelevada, botón &gt; 10 mm</span>
+<span class="option-score">4</span>
+</button>
+</div>
+</div>
+<div class="option-desc" id="mamaDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 5. Ojo / Oreja -->
+<div class="card ballard-criterion-card" id="ojoOrejaCard">
+<div class="criterion-label">5. Ojo / Oreja</div>
+<div class="options-grid physical-grid" data-criterion="ojoOreja">
+<button class="option-btn" data-value="-2" type="button">
+<span class="option-text">Párpados fusionados flojamente</span>
+<span class="option-score">-2</span>
+</button>
+<button class="option-btn" data-value="-1" type="button">
+<span class="option-text">Párpados fusionados firmemente</span>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<span class="option-text">Párpados abiertos, pabellón plano, se dobla</span>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<span class="option-text">Pabellón ligeramente curvado, blando, retroceso lento</span>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<span class="option-text">Pabellón bien curvado, blando, retroceso fácil</span>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<span class="option-text">Pabellón formado y firme, retroceso instantáneo</span>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<span class="option-text">Cartílago grueso, oreja rígida</span>
+<span class="option-score">4</span>
+</button>
+</div>
+</div>
+<div class="option-desc" id="ojoOrejaDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 6. Genitales Masculinos -->
+<div class="card ballard-criterion-card" id="genitalesMContainer">
+<div class="criterion-label">6. Genitales (Masculinos)</div>
+<div class="options-grid physical-grid" data-criterion="genitalesM">
+<button class="option-btn" data-value="-1" type="button">
+<span class="option-text">Escroto plano, liso, vacío</span>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<span class="option-text">Escroto vacío, pocas arrugas</span>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<span class="option-text">Test. en canal superior, pocas arrugas</span>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<span class="option-text">Test. descendiendo, arrugas escasas</span>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<span class="option-text">Test. abajo en escroto, buenas rugosidades</span>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<span class="option-text">Test. péndulos, arrugas profundas</span>
+<span class="option-score">4</span>
+</button>
+</div>
+</div>
+<div class="option-desc" id="genitalesMDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+<!-- 6. Genitales Femeninos -->
+<div class="card ballard-criterion-card" id="genitalesFContainer" style="display: none;">
+<div class="criterion-label">6. Genitales (Femeninos)</div>
+<div class="options-grid physical-grid" data-criterion="genitalesF">
+<button class="option-btn" data-value="-1" type="button">
+<span class="option-text">Clítoris prominente, labios planos</span>
+<span class="option-score">-1</span>
+</button>
+<button class="option-btn" data-value="0" type="button">
+<span class="option-text">Clítoris prominente, labios menores pequeños</span>
+<span class="option-score">0</span>
+</button>
+<button class="option-btn" data-value="1" type="button">
+<span class="option-text">Clítoris prominente, labios menores prominentes</span>
+<span class="option-score">1</span>
+</button>
+<button class="option-btn" data-value="2" type="button">
+<span class="option-text">Labios mayores y menores igualmente prominentes</span>
+<span class="option-score">2</span>
+</button>
+<button class="option-btn" data-value="3" type="button">
+<span class="option-text">Labios mayores grandes, labios menores pequeños</span>
+<span class="option-score">3</span>
+</button>
+<button class="option-btn" data-value="4" type="button">
+<span class="option-text">Labios mayores cubren clítoris y labios menores</span>
+<span class="option-score">4</span>
+</button>
+</div>
+</div>
+<div class="option-desc" id="genitalesFDesc">Selecciona una opción para ver la descripción.</div>
+</div>
+</section>
+</main>
+<footer>
+<p>NeoCalc IESS v1.0.0 — Basado en New Ballard Score (Estimación de Edad Gestacional Neonatal)</p>
+</footer>
+<script src="ballard.js"></script>
+</body>
+</html>
