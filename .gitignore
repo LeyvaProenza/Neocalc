@@ -28,10 +28,4 @@ dist-ssr
 __pycache__/
 *.pyc
 
-# Build / Deploy copy
-DEPLOY/
-
-# Assets
-ARCHIVOS/
-*.pptx
 extras/
