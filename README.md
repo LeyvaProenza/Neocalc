@@ -32,3 +32,13 @@ Luego abrir `http://localhost:8000` en el navegador.
 
 - HTML5, CSS3, JavaScript vanilla
 - Node.js (servidor HTTP integrado)
+
+## Contribución
+
+1. Haz un fork del repositorio
+2. Crea una rama para tu cambio: `git checkout -b mi-cambio`
+3. Realiza tus modificaciones y haz commit
+4. Sube tu rama: `git push origin mi-cambio`
+5. Abre un Pull Request en GitHub
+
+Las herramientas clínicas deben basarse en guías y consensos internacionales actualizados (ASPEN, ESPGHAN, NeoFax, NICE). Incluye referencias bibliográficas cuando añadas nuevos cálculos o escalas.
