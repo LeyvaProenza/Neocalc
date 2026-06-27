@@ -565,7 +565,7 @@ const DRUG_TABLES = {
         notes: "<strong>Nota:</strong> Administrar en bolo IV lento en 2–5 minutos. Para mantenimiento: infusión continua 10–50 mcg/kg/min (ver Infusiones Continuas). Anticonvulsivante de tercera línea. Monitorear niveles (rango terapéutico: 2–6 mcg/mL)."
     },
 
-paracetamol: {
+    paracetamol: {
         title: "Paracetamol \u2014 NeoFax 2026",
         headers: ["Indicaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
         rows: [
