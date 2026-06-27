@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<circle cx="60" cy="22" r="10" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<ellipse cx="60" cy="52" rx="15" ry="20" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+<line x1="45" y1="48" x2="22.01866670643066" y2="67.28362829059617" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="75" y1="48" x2="97.98133329356934" y2="67.28362829059617" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="50" y1="72" x2="27.06374275990823" y2="88.06014021782929" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="70" y1="72" x2="92.93625724009178" y2="88.06014021782929" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+<text x="60" y="112" font-size="6.5" font-family="sans-serif" font-weight="normal" fill="#475569" text-anchor="middle">Flexión moderada
+muslos abducidos</text>
+</svg>
