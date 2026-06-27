@@ -87,7 +87,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- State and UI Sinks ---
     let currentUnit = 'mg/dL'; // mg/dL or umol/L
-    let isDragging = false;
 
     const egSelect = document.getElementById("egSelect");
     const epnHours = document.getElementById("epnHours");
@@ -558,94 +557,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         niceChart.innerHTML = svgContent;
-    }
-
-    // --- Draggable Patient Dot Logic (No Tooltips) ---
-    niceChart.addEventListener("mousedown", (e) => {
-        if (e.target && (e.target.classList.contains("patient-dot") || e.target.classList.contains("patient-dot-pulse") || e.target.classList.contains("patient-dot-outer"))) {
-            isDragging = true;
-            niceChart.classList.add("dragging");
-            e.preventDefault();
-        }
-    });
-
-    niceChart.addEventListener("touchstart", (e) => {
-        if (e.target && (e.target.classList.contains("patient-dot") || e.target.classList.contains("patient-dot-pulse") || e.target.classList.contains("patient-dot-outer"))) {
-            isDragging = true;
-            niceChart.classList.add("dragging");
-            e.preventDefault();
-        }
-    }, { passive: false });
-
-    window.addEventListener("mousemove", (e) => {
-        if (!isDragging) return;
-        handleDragMove(e.clientX, e.clientY);
-    });
-
-    window.addEventListener("touchmove", (e) => {
-        if (!isDragging) return;
-        if (e.touches.length > 0) {
-            handleDragMove(e.touches[0].clientX, e.touches[0].clientY);
-        }
-    }, { passive: false });
-
-    window.addEventListener("mouseup", () => {
-        if (isDragging) {
-            isDragging = false;
-            niceChart.classList.remove("dragging");
-        }
-    });
-
-    window.addEventListener("touchend", () => {
-        if (isDragging) {
-            isDragging = false;
-            niceChart.classList.remove("dragging");
-        }
-    });
-
-    function handleDragMove(clientX, clientY) {
-        const rect = niceChart.getBoundingClientRect();
-        
-        // Coordinates relative to SVG element
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
-        
-        // Convert to SVG scale (0 to 600, 0 to 320)
-        const svgX = (x / rect.width) * 600;
-        const svgY = (y / rect.height) * 320;
-        
-        // Grid geometry parameters
-        const paddingLeft = 65;
-        const paddingRight = 35;
-        const paddingTop = 25;
-        const paddingBottom = 45;
-
-        const width = 500;
-        const height = 250;
-
-        const maxHours = 336;
-        const maxBili = 500;
-
-        // Convert X to hours and bound it
-        let hours = ((svgX - paddingLeft) / width) * maxHours;
-        hours = Math.max(0, Math.min(maxHours, hours));
-        
-        // Convert Y to bilirubin in umol/L and bound it
-        let calculatedBiliUmol = (1 - (svgY - paddingTop) / height) * maxBili;
-        calculatedBiliUmol = Math.max(0, Math.min(maxBili, calculatedBiliUmol));
-
-        // Update inputs: round hours to nearest hour
-        epnHours.value = Math.round(hours);
-        
-        if (currentUnit === 'mg/dL') {
-            const valMgDl = calculatedBiliUmol / 17.1;
-            bilirubinVal.value = valMgDl.toFixed(1);
-        } else {
-            bilirubinVal.value = Math.round(calculatedBiliUmol);
-        }
-
-        updateSampleDateTimeFromHours();
-        calculate();
     }
 
     // Run initial calculation on load
