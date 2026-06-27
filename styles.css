@@ -426,6 +426,11 @@ header p {
     grid-template-columns: 0.95fr 1.05fr; /* 47.5% - 52.5% split favoring results */
     gap: 1.2rem;
     flex-grow: 1;
+    align-items: start;
+}
+
+.input-column, .result-column {
+    min-width: 0;
 }
 
 .app-container-glucose {
