@@ -35,10 +35,35 @@ document.addEventListener("DOMContentLoaded", () => {
         [90, 450], [96, 450]
     ];
 
+    // --- AAP 2022 Guideline Thresholds (>=35 weeks, in umol/L) ---
+    const aapPhotoPoints = [
+        [0, 136.8],  [12, 171],   [24, 205.2], [36, 239.4], [48, 256.5],
+        [60, 273.6], [72, 290.7], [84, 307.8], [96, 324.9], [120, 324.9],
+        [144, 324.9], [168, 324.9]
+    ];
+    // No neurotoxicity risk factors
+    const aapExchangeNoRiskPoints = [
+        [0, 188.1],  [12, 222.3], [24, 273.6], [36, 307.8], [48, 324.9],
+        [60, 342.0], [72, 359.1], [84, 376.2], [96, 393.3], [120, 410.4],
+        [144, 410.4], [168, 410.4]
+    ];
+    // With neurotoxicity risk factors (2 mg/dL lower = 34.2 umol/L)
+    const aapExchangeRiskPoints = [
+        [0, 153.9],  [12, 188.1], [24, 239.4], [36, 273.6], [48, 290.7],
+        [60, 307.8], [72, 324.9], [84, 342.0], [96, 359.1], [120, 376.2],
+        [144, 376.2], [168, 376.2]
+    ];
+
+    // Current guideline state
+    let currentGuideline = 'nice';
+
     // Function to calculate bilirubin thresholds (in umol/L)
     function calculateThreshold(eg, hours, type) {
-        // Cap hours at 336 (14 days) as per guideline scope
         const h = Math.max(0, Math.min(336, hours));
+
+        if (currentGuideline === 'aap') {
+            return calculateAapThresholds(eg, h, type);
+        }
 
         if (eg >= 38) {
             // Term curves
@@ -85,6 +110,21 @@ document.addEventListener("DOMContentLoaded", () => {
         return points[points.length - 1][1];
     }
 
+    // AAP 2022 threshold calculation
+    function calculateAapThresholds(eg, hrs, type) {
+        const h = Math.max(0, Math.min(168, hrs));
+        const hasNeuroRisk = riskHemolysis.checked || riskSibling.checked;
+
+        if (type === 'photo') {
+            return interpolatePiecewise(h, aapPhotoPoints);
+        } else {
+            if (hasNeuroRisk) {
+                return interpolatePiecewise(h, aapExchangeRiskPoints);
+            }
+            return interpolatePiecewise(h, aapExchangeNoRiskPoints);
+        }
+    }
+
     // --- State and UI Sinks ---
     let currentUnit = 'mg/dL'; // mg/dL or umol/L
     let isDragging = false;
@@ -115,6 +155,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const niceChart = document.getElementById("niceChart");
     const chartTooltip = document.getElementById("chartTooltip");
     const legendPatientDotColor = document.getElementById("legendPatientDotColor");
+
+    // Guideline toggle buttons
+    const guideNiceBtn = document.getElementById("guideNice");
+    const guideAapBtn = document.getElementById("guideAap");
+    const riskFactorTitleEl = document.getElementById("riskFactorTitle");
+    const riskFactorNoteEl = document.querySelector(".checkbox-group + p");
+
+    if (guideNiceBtn && guideAapBtn) {
+        guideNiceBtn.addEventListener("click", () => {
+            if (currentGuideline === 'nice') return;
+            currentGuideline = 'nice';
+            guideNiceBtn.classList.add("active");
+            guideAapBtn.classList.remove("active");
+            updateGuidelineUI();
+            calculate();
+        });
+        guideAapBtn.addEventListener("click", () => {
+            if (currentGuideline === 'aap') return;
+            currentGuideline = 'aap';
+            guideAapBtn.classList.add("active");
+            guideNiceBtn.classList.remove("active");
+            updateGuidelineUI();
+            calculate();
+        });
+    }
+
+    function updateGuidelineUI() {
+        if (currentGuideline === 'aap') {
+            if (riskFactorTitleEl) riskFactorTitleEl.textContent = 'Factores de Riesgo de Neurotoxicidad (AAP 2022)';
+            if (riskFactorNoteEl) riskFactorNoteEl.innerHTML = '<strong>AAP 2022:</strong> Los factores de riesgo de neurotoxicidad (isoinmune, G6PD, asfixia, sepsis, acidosis, albúmina <3.0 g/dL) reducen el umbral de exanguinotransfusión en 2 mg/dL.';
+        } else {
+            if (riskFactorTitleEl) riskFactorTitleEl.textContent = 'Factores de Riesgo Clínico (NICE 1.2.1)';
+            if (riskFactorNoteEl) riskFactorNoteEl.innerHTML = '<strong>NICE 1.4.1:</strong> Para decidir intervalo de control (18h vs 24h) cuando la bilirrubina está a &lt;50 µmol/L del umbral, solo se consideran: lactancia materna exclusiva y antecedente hermano con fototerapia.';
+        }
+    }
 
     // Datetime Hour Calculator Elements
     const birthDateInput = document.getElementById("birthDate");
@@ -176,11 +251,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const hours = diffMs / (1000 * 60 * 60);
         const roundedHours = Math.round(hours * 10) / 10;
 
-        if (roundedHours > 336) {
+        if (roundedHours > maxHours) {
             if (showAlerts) {
-                alert("Nota: La edad posnatal calculada es de " + roundedHours + " horas. Las curvas de NICE se aplican clínicamente hasta las 336 horas (14 días). Se limitará el valor a 336 horas para los cálculos.");
+                const hoursLabel = currentGuideline === 'aap' ? '168 horas (7 días)' : '336 horas (14 días)';
+                alert("Nota: La edad posnatal calculada es de " + roundedHours + " horas. Las guías " + (currentGuideline === 'aap' ? 'AAP' : 'NICE') + " se aplican hasta las " + hoursLabel + ". Se limitará el valor para los cálculos.");
             }
-            epnHours.value = 336;
+            epnHours.value = maxHours;
         } else {
             epnHours.value = roundedHours;
         }
@@ -301,12 +377,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         epnHours.addEventListener("blur", () => {
             let val = parseFloat(epnHours.value);
-            if (isNaN(val) || val < 0) {
-                val = 0;
-            }
-            if (val > 336) {
-                val = 336;
-            }
+            const maxH = currentGuideline === 'aap' ? 168 : 336;
+            if (isNaN(val) || val < 0) val = 0;
+            if (val > maxH) val = maxH;
             epnHours.value = val;
             updateSampleDateTimeFromHours();
             calculate();
@@ -316,9 +389,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // Auto-check risk factor for premature babies
     egSelect.addEventListener("change", () => {
         const eg = parseInt(egSelect.value);
-        if (eg < 38) {
-            // Premature babies automatically have risk factors as per NICE
-            riskFeeding.disabled = false; // keep other options customizable
+        if (currentGuideline === 'nice' && eg < 38) {
+            riskFeeding.disabled = false;
+        }
+        if (currentGuideline === 'aap' && eg < 35) {
+            riskHemolysis.checked = true;
         }
     });
 
@@ -328,36 +403,22 @@ document.addEventListener("DOMContentLoaded", () => {
         let hours = parseFloat(epnHours.value);
         let biliInput = parseFloat(bilirubinVal.value);
 
-        // Sanitize values (internally for logic, without forcing UI overwrite immediately)
-        if (isNaN(hours) || hours < 0) {
-            hours = 0;
-        }
-        if (hours > 336) {
-            hours = 336;
-        }
-        if (isNaN(biliInput) || biliInput < 0) {
-            biliInput = 0;
-        }
+        const maxHours = currentGuideline === 'aap' ? 168 : 336;
 
-        // Convert patient bilirubin to umol/L for clinical checks and clamp to max 500
+        if (isNaN(hours) || hours < 0) hours = 0;
+        if (hours > maxHours) hours = maxHours;
+        if (isNaN(biliInput) || biliInput < 0) biliInput = 0;
+
         let biliUmol = currentUnit === 'mg/dL' ? biliInput * 17.1 : biliInput;
-        if (biliUmol > 500) {
-            biliUmol = 500;
-        }
+        if (biliUmol > 500) biliUmol = 500;
         const biliMgDl = currentUnit === 'mg/dL' ? (biliInput > 29.2 ? 29.2 : biliInput) : biliUmol / 17.1;
 
-        // Calculate thresholds
         const photoThreshold = calculateThreshold(eg, hours, 'photo');
         const exchangeThreshold = calculateThreshold(eg, hours, 'exchange');
 
-        // Determine if risk factors are present (NICE 1.2.1)
-        const hasRiskFactors = (eg < 38) || 
-                               riskVisible24.checked || 
-                               riskSibling.checked || 
-                               riskFeeding.checked || 
-                               riskHemolysis.checked;
-
-        // Risk factors for monitoring interval (NICE 1.4.1): only sibling + breastfeeding
+        const hasRiskFactors = (eg < (currentGuideline === 'aap' ? 35 : 38)) || 
+                               riskVisible24.checked || riskSibling.checked || 
+                               riskFeeding.checked || riskHemolysis.checked;
         const hasMonitoringRiskFactors = riskSibling.checked || riskFeeding.checked;
 
         let status = 'safe';
@@ -367,9 +428,15 @@ document.addEventListener("DOMContentLoaded", () => {
         let nextControl = 'Monitoreo clínico normal';
         let kernicterusWarning = '';
 
-        // Kernicterus risk check (NICE 1.5.1)
-        if (eg >= 37 && biliUmol > 340) {
-            kernicterusWarning = 'ALERTA: Bilirrubina >340 µmol/L — riesgo elevado de kernicterus. Evaluar signos de encefalopatía bilirrubínica aguda.';
+        // Kernicterus risk check
+        if (currentGuideline === 'aap') {
+            if (biliMgDl > 25 || (riskHemolysis.checked && biliMgDl > 20)) {
+                kernicterusWarning = 'ALERTA AAP 2022: Bilirrubina elevada — evaluar signos de encefalopatía bilirrubínica aguda. Considerar ratio bilirrubina/albúmina.';
+            }
+        } else {
+            if (eg >= 37 && biliUmol > 340) {
+                kernicterusWarning = 'ALERTA: Bilirrubina >340 µmol/L — riesgo elevado de kernicterus. Evaluar signos de encefalopatía bilirrubínica aguda.';
+            }
         }
 
         // Check against thresholds
@@ -377,13 +444,21 @@ document.addEventListener("DOMContentLoaded", () => {
             status = 'danger';
             badgeText = 'URGENCIA: Exanguinotransfusión';
             recTitle = 'Exanguinotransfusión Indicada';
-            recDesc = 'El nivel de bilirrubina sérica está en o por encima del umbral de exanguinotransfusión. Iniciar fototerapia múltiple intensiva de inmediato y preparar el procedimiento de exanguinotransfusión de urgencia en cuidados intensivos neonatales.';
+            if (currentGuideline === 'aap') {
+                recDesc = 'Según AAP 2022, la bilirrubina está en o por encima del umbral de exanguinotransfusión. Iniciar fototerapia intensiva inmediata. Si el nivel no responde o hay signos de EBA, realizar exanguinotransfusión urgente. Evaluar ratio B/A.';
+            } else {
+                recDesc = 'El nivel de bilirrubina sérica está en o por encima del umbral de exanguinotransfusión. Iniciar fototerapia múltiple intensiva de inmediato y preparar el procedimiento de exanguinotransfusión de urgencia en cuidados intensivos neonatales.';
+            }
             nextControl = 'Control inmediato y continuo';
         } else if (biliUmol >= photoThreshold) {
             status = 'photo';
             badgeText = 'Fototerapia Indicada';
             recTitle = 'Fototerapia Requerida';
-            recDesc = 'El nivel de bilirrubina excede el umbral de tratamiento. Iniciar fototerapia convencional o intensiva según el protocolo local. Asegurar hidratación y exposición máxima.';
+            if (currentGuideline === 'aap') {
+                recDesc = 'Según AAP 2022, la bilirrubina excede el umbral de fototerapia. Iniciar fototerapia intensiva. Repetir bilirrubina en 4-6h. Si aumenta pese a fototerapia o está a 2 mg/dL del umbral de exanguinotransfusión, intensificar.';
+            } else {
+                recDesc = 'El nivel de bilirrubina excede el umbral de tratamiento. Iniciar fototerapia convencional o intensiva según el protocolo local. Asegurar hidratación y exposición máxima.';
+            }
             // Criterios de fototerapia intensificada (NICE 1.4.9)
             if (hours >= 72) {
                 const distToExchange = exchangeThreshold - biliUmol;
@@ -471,8 +546,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const width = 500;
         const height = 250;
 
-        // Time Scale (X-axis): Fixed to 336 hours (14 days)
-        const maxHours = 336;
+        // Time Scale (X-axis): Fixed based on guideline
+        const maxHours = currentGuideline === 'aap' ? 168 : 336;
 
         // Fixed Bilirubin Scale (Y-axis): Locked at 500 µmol/L
         const maxBili = 500;
