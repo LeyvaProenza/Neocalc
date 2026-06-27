@@ -134,6 +134,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 cardM1.style.display = "none";
                 cardM2.style.display = "";
             }
+            updateDiagram();
         });
     });
 
@@ -239,8 +240,8 @@ function calculate() {
     calculatedVolumes.M2 = m2;
     renderTable("tbodyM1", m1);
     renderTable("tbodyM2", m2);
+    updateDiagram();
 }
-
 function renderTable(tbodyId, data) {
     const tbody = document.getElementById(tbodyId);
     if (!tbody) return;
@@ -279,6 +280,46 @@ function renderTable(tbodyId, data) {
     trTotal.className = "total-row";
     trTotal.innerHTML = `<td>Volumen Preparado</td><td>${totalVol.toFixed(1)} mL</td>`;
     tbody.appendChild(trTotal);
+}
+
+function fadeBottle(id, isUsed) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.opacity = isUsed ? "1" : "0.25";
+    el.style.filter = isUsed ? "none" : "grayscale(90%)";
+}
+
+function updateDiagram() {
+    const data = calculatedVolumes[activeMethod];
+    if (!data) return;
+
+    let V_tot = parseFloat(document.getElementById("volObjetivo").value);
+    if (isNaN(V_tot) || V_tot < 0) V_tot = 0;
+
+    const wVol = data.error ? 0 : data.water;
+    const dx5Vol = data.error ? 0 : data.dx5;
+    const dx10Vol = data.error ? 0 : data.dx10;
+    const dx50Vol = data.error ? 0 : data.dx50;
+
+    const pctW = V_tot > 0 ? (wVol / V_tot) * 100 : 0;
+    const pctDx5 = V_tot > 0 ? (dx5Vol / V_tot) * 100 : 0;
+    const pctDx10 = V_tot > 0 ? (dx10Vol / V_tot) * 100 : 0;
+    const pctDx50 = V_tot > 0 ? (dx50Vol / V_tot) * 100 : 0;
+
+    document.getElementById("fillWater").style.height = pctW + "%";
+    document.getElementById("fillDx5").style.height = pctDx5 + "%";
+    document.getElementById("fillDx10").style.height = pctDx10 + "%";
+    document.getElementById("fillDx50").style.height = pctDx50 + "%";
+
+    document.getElementById("valDiagWater").innerText = wVol.toFixed(1) + " mL";
+    document.getElementById("valDiagDx5").innerText = dx5Vol.toFixed(1) + " mL";
+    document.getElementById("valDiagDx10").innerText = dx10Vol.toFixed(1) + " mL";
+    document.getElementById("valDiagDx50").innerText = dx50Vol.toFixed(1) + " mL";
+
+    fadeBottle("diagWater", wVol > 0);
+    fadeBottle("diagDx5", dx5Vol > 0);
+    fadeBottle("diagDx10", dx10Vol > 0);
+    fadeBottle("diagDx50", dx50Vol > 0);
 }
 
 function copyRecipeToClipboard() {
