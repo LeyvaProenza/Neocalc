@@ -213,14 +213,12 @@
             </div>
 
             <!-- Safety Card -->
-            <div class="card printable-card" style="margin-top: 10px; border-left: 4px solid var(--danger);">
-                <h2 class="card-title" style="color: var(--danger);">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="vertical-align: middle; margin-right: 4px;">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-                    </svg>
+            <details class="card printable-card" style="margin-top:10px;border-left:4px solid var(--danger);">
+                <summary class="card-title" style="cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;color:var(--danger);">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
                     <span>Normas de Seguridad y Buenas Prácticas Clínicas</span>
-                </h2>
-                <div class="safety-grid">
+                </summary>
+                <div class="safety-grid" style="margin-top:0.5rem;">
                     <div>
                         <strong style="color: var(--danger);">1. Vías de Administración:</strong>
                         <p style="color: var(--text-secondary); margin-top: 4px;">Fármacos vasoactivos de alta potencia (especialmente **Noradrenalina** y **Adrenalina**) deben infundirse estrictamente por **vía central** para prevenir extravasación, espasmo vascular y necrosis tisular severa.</p>
@@ -238,7 +236,7 @@
                         <p style="color: var(--text-secondary); margin-top: 4px;">Durante la infusión de insulina, controle la glucemia cada 15-30 minutos al inicio y posteriormente cada 1-2 horas una vez estabilizada, y el potasio sérico cada 30-60 minutos en tratamiento de hiperpotasemia.</p>
                     </div>
                 </div>
-            </div>
+            </details>
 
             <!-- Footer of Matrix -->
             <div class="matrix-footer">

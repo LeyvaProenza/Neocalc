@@ -56,7 +56,7 @@
                         <input type="text" id="pacienteEdad" class="calc-input"
                             data-translate-placeholder="patientAgePlaceholder" placeholder="Ej: 3 DIAS">
                     </div>
-                    <div class="input-group">
+                    <div class="input-group hide-mobile">
                         <label for="pacienteFecha" data-translate="lblPatientDate">Fecha de Registro</label>
                         <input type="date" id="pacienteFecha" class="calc-input">
                     </div>
@@ -249,23 +249,18 @@
                 </div>
 
                 <!-- Micronutrient Recommendations Section -->
-                <div class="micronutrient-recommendations micro-recs">
-                    <h4 class="micro-recs-title">
-                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-                            <path
-                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z" />
-                        </svg>
+                <details class="micro-recs">
+                    <summary class="micro-recs-title" style="cursor:pointer;list-style:none;">
+                        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
                         <span data-translate="titleMicroRecs">Recomendaciones Clínicas (Dosis Guía)</span>
-                    </h4>
+                    </summary>
                     <ul class="micro-recs-list">
                         <li data-translate="recCalcio"><strong>Calcio:</strong> 100 - 400 mg/kg/día</li>
                         <li data-translate="recMagnesio"><strong>Magnesio:</strong> 30 - 60 mg/kg/día</li>
-                        <li data-translate="recVitaminas"><strong>Vitaminas:</strong> 1000 - 1500 UI/día (según Vit. A)
-                        </li>
-                        <li data-translate="recOligo"><strong>Oligoelementos:</strong> &lt;3kg: 400 ug/kg/d; &gt;3kg:
-                            100 ug/kg/d</li>
+                        <li data-translate="recVitaminas"><strong>Vitaminas:</strong> 1000 - 1500 UI/día (según Vit. A)</li>
+                        <li data-translate="recOligo"><strong>Oligoelementos:</strong> &lt;3kg: 400 ug/kg/d; &gt;3kg: 100 ug/kg/d</li>
                     </ul>
-                </div>
+                </details>
 
             </div>
 

@@ -472,6 +472,56 @@ header p {
         padding: 0.85rem;
         gap: 0.6rem;
     }
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .active-dose-display {
+        font-size: 1.3rem;
+    }
+    .card-title {
+        font-size: 0.9rem;
+    }
+    .card-title svg {
+        width: 16px;
+        height: 16px;
+    }
+    .btn {
+        padding: 6px 12px;
+        font-size: 0.78rem;
+    }
+    .actions-panel {
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    .info-box {
+        font-size: 0.72rem;
+        padding: 0.5rem 0.7rem;
+    }
+    .slider-group {
+        padding: 0.5rem 0.7rem;
+    }
+    .slider-group label {
+        font-size: 0.7rem;
+    }
+    .form-grid-3, .form-grid-2, .form-grid-4 {
+        gap: 0.5rem;
+    }
+    details.guide-details:not([open]) .info-box {
+        display: none;
+    }
+    details.guide-details summary::-webkit-details-marker {
+        display: none;
+    }
+    .hide-mobile {
+        display: none !important;
+    }
+    details.micro-recs:not([open]) ul {
+        display: none;
+    }
+    details.micro-recs summary::-webkit-details-marker {
+        display: none;
+    }
 }
 
 .input-column, .result-column {

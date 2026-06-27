@@ -22,6 +22,20 @@
 
         @media (min-width:768px) { .category-nav-container, .tabs-nav-container { flex-wrap:wrap; justify-content:center; } }
         @media (max-width:480px) { .category-nav-container { padding:4px 8px; width:calc(100% - 1.2rem); } .tabs-nav-container { padding:3px 8px; width:calc(100% - 1.2rem); } .category-nav-btn { font-size:0.72rem; padding:3px 10px; } .tab-nav-btn { font-size:0.72rem; padding:3px 8px 5px; } }
+        @media (max-width:600px) {
+            .tab-panel > .card > p { display:none; }
+            .parameter-card { padding:6px 8px; }
+            .parameter-label { font-size:0.78rem !important; }
+            .parameter-desc { display:none; }
+            .score-btn { padding:4px 6px !important; font-size:0.7rem !important; gap:3px !important; }
+            .score-num-badge { width:16px !important; height:16px !important; font-size:0.6rem !important; }
+            .score-btn-text { font-size:0.65rem !important; }
+            .category-nav-container { top:42px; }
+            .tabs-nav-container { top:72px; }
+            .result-column .card { position:static !important; }
+            .score-display-card { padding:10px !important; }
+            .score-display-card .final-score-value { font-size:1.8rem !important; }
+        }
 
         .tab-panel { display:none; }
         .tab-panel.active { display:block; }

@@ -166,6 +166,20 @@
             .chart-wrapper {
                 height: 210px;
             }
+            .bili-details-grid {
+                grid-template-columns: 1fr;
+            }
+            .status-badge-lg {
+                padding: 8px 14px;
+                font-size: 0.9rem;
+            }
+            .recommendation-box {
+                padding: 10px;
+                font-size: 0.82rem;
+            }
+            .calc-datetime-details {
+                font-size: 0.72rem;
+            }
         }
         .svg-chart {
             width: 100%;
@@ -321,8 +335,10 @@
                 </div>
 
                 <!-- Date / Time calculator -->
-                <div class="input-group" style="margin-top: 15px;">
-                    <span style="font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">Calculador de Horas (Opcional)</span>
+                <details class="calc-datetime-details" style="margin-top:12px;">
+                    <summary style="font-size:0.8rem;font-weight:600;color:var(--text-secondary);cursor:pointer;list-style:none;display:flex;align-items:center;gap:4px;">
+                        ⏱ Calculador de Horas (Opcional)
+                    </summary>
                     <div class="calc-datetime-container">
                         <!-- Nacimiento -->
                         <div class="input-group">
@@ -346,7 +362,7 @@
 
                         <button type="button" id="btnCalculateHours" class="btn-calc-hours">Calcular y Cargar Horas</button>
                     </div>
-                </div>
+                </details>
             </div>
 
             <!-- Bilirubin Measurement Card -->
