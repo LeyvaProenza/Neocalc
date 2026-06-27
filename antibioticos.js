@@ -98,6 +98,9 @@ const ANTIBIOTICS_DB = {
                 if (epn <= 7) {
                     dose = 12.0;
                     interval = 36;
+                } else if (epn <= 28) {
+                    dose = 12.0;
+                    interval = 36;
                 } else {
                     dose = 12.0;
                     interval = 24;
@@ -361,6 +364,32 @@ const ANTIBIOTICS_DB = {
 
             return { dose: dose, interval: interval };
         }
+    },
+    anfotericina_b: {
+        name: "Anfotericina B",
+        defaultVial: 50,
+        defaultDil: 500,
+        adminMethod: "intravenoso infundir en 2\u20136 horas",
+        infoEs: "<strong>Preparaci\u00f3n:</strong> Reconstituir vial de 50 mg con 10 mL de agua est\u00e9ril (5 mg/mL). Diluir en Dx 5% hasta concentraci\u00f3n \u2264 0.1 mg/mL. No usar soluci\u00f3n salina (precipita).<br><strong>Administraci\u00f3n:</strong> Infundir en 2\u20136 horas. Evitar infusi\u00f3n r\u00e1pida (hipotensi\u00f3n, arritmias).<br><strong>Seguridad:</strong> Nefrot\u00f3xico. Monitorear funci\u00f3n renal, potasio y magnesio s\u00e9ricos.",
+        calc: function(eg, epn, weight, indication) {
+            return { dose: 1.0, interval: 24 };
+        }
+    },
+    fluconazol: {
+        name: "Fluconazol",
+        defaultVial: 200,
+        defaultDil: 100,
+        hasLoadingDose: true,
+        loadingDose: 12.0,
+        adminMethod: "intravenoso infundir en 30\u201360 minutos (o v\u00eda oral)",
+        infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n lista para infusi\u00f3n de <strong>2 mg/mL</strong> (no requiere reconstituci\u00f3n).<br><strong>Administraci\u00f3n:</strong> Infundir en 30\u201360 minutos. V\u00edas IV y oral equivalentes.<br><strong>Nota:</strong> Para profilaxis en prematuros de alto riesgo: 3\u20136 mg/kg 2 veces por semana.",
+        calc: function(eg, epn, weight, indication) {
+            if (indication === "profilaxis") {
+                return { dose: 6.0, interval: 72 };
+            }
+            return { dose: 12.0, interval: 24 };
+        },
+        supportsProfilaxis: true
     }
 };
 
@@ -398,7 +427,8 @@ const NEOFAX_TABLES = {
             { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 7 && epn <= 28, data: ["≤ 29 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
             { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn >= 29, data: ["≤ 29 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
             { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7; }, data: ["30 a 34 semanas", "≥ 8 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
+            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7 && epn <= 28; }, data: ["30 a 34 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
+            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn >= 29; }, data: ["30 a 34 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
             { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "12 mg/kg", "Cada 24 horas", "IV / IM"] }
         ],
         notes: "<strong>Nota clínica:</strong> Existe también un esquema alternativo basado en peso y edad posnatal (≤800g, 801–1200g, 1201–2000g, etc.) para optimizar picos (>24 mg/L) y valles (<3 mg/L)."
@@ -517,6 +547,24 @@ const NEOFAX_TABLES = {
             { cond: (eg, epn) => epn > 28, data: ["> 28 días", "50 mg/kg", "50 mg/kg", "Cada 8 a 12 horas", "IV"] }
         ],
         notes: "<strong>Nota clínica:</strong> Para patógenos con una CIM de 4 mcg/mL, se sugiere una dosis de 50 mg/kg cada 12 horas para optimizar el tiempo libre de fármaco sobre la CIM."
+    },
+    anfotericina_b: {
+        title: "Anfotericina B Deoxicolato \u2014 NeoFax 2026",
+        headers: ["Presentaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
+        rows: [
+            { cond: (eg, epn) => true, data: ["Anfotericina B convencional", "1 mg/kg", "Cada 24 horas", "IV (2\u20136 h)"] },
+            { cond: (eg, epn) => true, data: ["Anfotericina B liposomal", "2.5 a 5 mg/kg", "Cada 24 horas", "IV (60\u2013120 min)"] }
+        ],
+        notes: "<strong>Nota cl\u00ednica:</strong> No requiere ajuste por edad gestacional o posnatal a dosis est\u00e1ndar. Infundir la formulaci\u00f3n convencional en 2\u20136 horas (no exceder 0.1 mg/mL de concentraci\u00f3n). La formulaci\u00f3n liposomal se tolera mejor y puede administrarse en 60\u2013120 minutos. Nefrot\u00f3xico: monitorear funci\u00f3n renal y electrolitos."
+    },
+    fluconazol: {
+        title: "Fluconazol \u2014 NeoFax 2026",
+        headers: ["Indicaci\u00f3n", "Dosis Carga", "Dosis Mantenimiento", "Intervalo", "V\u00eda"],
+        rows: [
+            { cond: (eg, epn, ind) => ind !== "profilaxis", data: ["Tratamiento", "12 mg/kg", "6 a 12 mg/kg", "Cada 24 horas", "IV / Oral"] },
+            { cond: (eg, epn, ind) => ind === "profilaxis", data: ["Profilaxis (prematuros)", "\u2014", "3 a 6 mg/kg", "2 veces por semana", "IV / Oral"] }
+        ],
+        notes: "<strong>Nota cl\u00ednica:</strong> La dosis de carga recomendada es de 12 mg/kg IV \u00fanica. Continuar con dosis de mantenimiento 24 horas despu\u00e9s. En menores de 30 semanas, considerar intervalo de 36\u201348 horas en los primeros 14 d\u00edas de vida por vida media prolongada. V\u00edas IV y oral son equivalentes."
     }
 };
 
@@ -622,6 +670,17 @@ function onAntibioticChange() {
     const key = document.getElementById("abSelect").value;
     const ab = ANTIBIOTICS_DB[key];
     if (!ab) return;
+
+    // Show/hide profilaxis option based on drug
+    const profilaxisOpt = document.querySelector("#indicacionSelect option[value=\"profilaxis\"]");
+    if (profilaxisOpt) {
+        profilaxisOpt.style.display = ab.supportsProfilaxis ? "" : "none";
+    }
+    // Reset indication if profilaxis is selected for a non-profilaxis drug
+    const indicacionSelect = document.getElementById("indicacionSelect");
+    if (indicacionSelect.value === "profilaxis" && !ab.supportsProfilaxis) {
+        indicacionSelect.value = "sepsis";
+    }
 
     // Populate presentation defaults
     document.getElementById("vialMg").value = ab.defaultVial;
