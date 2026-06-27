@@ -423,7 +423,7 @@ header p {
     margin: 0.8rem auto;
     padding: 0 1.2rem;
     display: grid;
-    grid-template-columns: 0.95fr 1.05fr; /* 47.5% - 52.5% split favoring results */
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     gap: 1.2rem;
     flex-grow: 1;
     align-items: start;
