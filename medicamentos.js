@@ -69,6 +69,23 @@ const DRUGS_DB = {
             { name: "Solución Oral (100 mg/mL)", conc: 100 }
         ]
     },
+    fenitoina: {
+        name: "Fenito\u00edna (Fosphenytoin)",
+        defaultVial: 100,
+        defaultDil: 2,
+        unit: "mg PE",
+        adminMethod: "intravenoso lento (m\u00e1x 2 mg PE/kg/min)",
+        infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n IV 50 mg PE/mL (fosphenytoin).<br><strong>Administraci\u00f3n:</strong> IV lento a no m\u00e1s de 2 mg PE/kg/min. Monitorizar FC y PA durante la infusi\u00f3n.<br><strong>Cl\u00ednica:</strong> Anticonvulsivante de segunda/tercera l\u00ednea para crisis neonatales refractarias. 1 mg PE = 1 mg fenito\u00edna s\u00f3dica.",
+        hasLoadingDose: true,
+        loadingDose: 20.0,
+        calc: function(weight, indication) {
+            if (indication === "carga") return { dose: 20.0, interval: 0 };
+            return { dose: 5.0, interval: 12 };
+        },
+        presentations: [
+            { name: "Soluci\u00f3n IV (Fosphenytoin 50 mg PE/mL)", conc: 50 }
+        ]
+    },
 
     fentanilo: {
         name: "Fentanilo",
@@ -253,6 +270,21 @@ const DRUGS_DB = {
             { name: "Solución IV (6 mg/2 mL)", conc: 3 }
         ]
     },
+    lidocaina: {
+        name: "Lidoca\u00edna",
+        defaultVial: 100,
+        defaultDil: 5,
+        unit: "mg",
+        adminMethod: "intravenoso en bolo lento en 2\u20135 minutos",
+        infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n IV al 2% = 20 mg/mL.<br><strong>Administraci\u00f3n:</strong> Bolo IV lento en 2\u20135 minutos. Para infusi\u00f3n continua de mantenimiento ver herramienta de Infusiones.<br><strong>Cl\u00ednica:</strong> Antiarr\u00edtmico (arritmias ventriculares) y anticonvulsivante de tercera l\u00ednea en crisis neonatales refractarias. Monitorear niveles (rango: 2\u20136 mcg/mL).",
+        calc: function(weight, indication) {
+            if (indication === "carga") return { dose: 2.0, interval: 0 };
+            return { dose: 1.0, interval: 0 };
+        },
+        presentations: [
+            { name: "Soluci\u00f3n IV 2% (20 mg/mL)", conc: 20 }
+        ]
+    },
     paracetamol: {
         name: "Paracetamol",
         defaultVial: 1000,
@@ -404,7 +436,16 @@ const DRUG_TABLES = {
             { cond: (ind) => ind === "carga", data: ["Convulsiones (carga)", "40 mg/kg", "40–60 mg/kg/día en 3 dosis", "Cada 8 horas", "IV / Oral"] },
             { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "—", "40–60 mg/kg/día en 3 dosis", "Cada 8 horas", "IV / Oral"] }
         ],
-        notes: "<strong>Nota:</strong> Segunda línea para crisis neonatales. Menor perfil de efectos adversos vs fenobarbital. Vías IV y oral equivalentes (1:1 conversión)."
+        notes: "<strong>Nota:</strong> Segunda l\u00ednea para crisis neonatales. Menor perfil de efectos adversos vs fenobarbital. V\u00edas IV y oral equivalentes (1:1 conversi\u00f3n)."
+    },
+    fenitoina: {
+        title: "Fenito\u00edna (Fosphenytoin) \u2014 NeoFax 2026",
+        headers: ["Indicaci\u00f3n", "Dosis Carga", "Mantenimiento", "Intervalo", "V\u00eda"],
+        rows: [
+            { cond: (ind) => ind === "carga", data: ["Crisis / Status", "15\u201320 mg PE/kg", "5 mg PE/kg/dosis (8\u201310 mg PE/kg/d\u00eda)", "Cada 12 horas", "IV lento"] },
+            { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "\u2014", "5 mg PE/kg/dosis (8\u201310 mg PE/kg/d\u00eda)", "Cada 12 horas", "IV lento"] }
+        ],
+        notes: "<strong>Nota:</strong> Fosphenytoin 1 mg PE = fenito\u00edna s\u00f3dica 1 mg. Infundir a no m\u00e1s de 2 mg PE/kg/min (m\u00e1x 150 mg PE/min). Monitorizar FC, PA y ECG durante la administraci\u00f3n."
     },
 
     fentanilo: {
@@ -514,7 +555,17 @@ const DRUG_TABLES = {
         ],
         notes: "<strong>Nota:</strong> Administrar en bolo IV r\u00e1pido (1\u20132 seg) lo m\u00e1s cerca posible del sitio venoso, seguido inmediatamente de flush con SS 0.9%. Monitoreo ECG continuo."
     },
-    paracetamol: {
+        lidocaina: {
+        title: "Lidocaína — NeoFax 2026",
+        headers: ["Indicación", "Dosis", "Frecuencia", "Vía"],
+        rows: [
+            { cond: (ind) => ind === "carga", data: ["Arritmia ventricular / Crisis refractaria", "1–2 mg/kg", "Dosis única; repetir c/10 min si necesario", "IV bolo lento"] },
+            { cond: (ind) => ind !== "carga", data: ["Arritmia ventricular", "0.5–1 mg/kg", "Repetir c/10 min; máx total 5 mg/kg", "IV bolo lento"] }
+        ],
+        notes: "<strong>Nota:</strong> Administrar en bolo IV lento en 2–5 minutos. Para mantenimiento: infusión continua 10–50 mcg/kg/min (ver Infusiones Continuas). Anticonvulsivante de tercera línea. Monitorear niveles (rango terapéutico: 2–6 mcg/mL)."
+    },
+
+paracetamol: {
         title: "Paracetamol \u2014 NeoFax 2026",
         headers: ["Indicaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
         rows: [
