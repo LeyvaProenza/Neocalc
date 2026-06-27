@@ -192,17 +192,26 @@
         }
 
         .hub-notice {
-            background: var(--hub-accent-soft);
+            background: var(--hub-surface);
             border: 1px solid var(--hub-border);
-            border-radius: 10px;
-            padding: 1rem 1.25rem;
+            border-radius: 12px;
+            padding: 0.9rem 1.15rem;
             display: flex;
-            gap: 10px;
-            align-items: flex-start;
+            gap: 0.8rem;
+            align-items: center;
             margin-bottom: 1.5rem;
         }
-        .hub-notice-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
-        .hub-notice h4 { margin: 0 0 3px; font-size: 0.82rem; font-weight: 700; }
+        .hub-notice-badge {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7, #0d9488);
+            color: #fff;
+            display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .hub-notice h4 { margin: 0 0 2px; font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
         .hub-notice p { margin: 0; font-size: 0.74rem; color: var(--hub-muted); line-height: 1.35; }
 
         @media (max-width: 640px) {
@@ -252,10 +261,10 @@
     <div class="hub-container">
 
         <div class="hub-notice">
-            <span class="hub-notice-icon">👶</span>
+            <div class="hub-notice-badge">⚕</div>
             <div>
                 <h4>Orientación Clínica y Seguridad Neonatal</h4>
-                <p>Esta suite está basada en guías y consensos internacionales actualizados — <strong>ASPEN</strong>, <strong>ESPGHAN</strong> y <strong>NeoFax/Micromedex 2026</strong>. Los cálculos son de soporte; la decisión clínica final corresponde al médico tratante.</p>
+                <p>Basada en guías <strong>ASPEN</strong>, <strong>ESPGHAN</strong> y <strong>NeoFax/Micromedex 2026</strong>. Herramienta de soporte — la decisión clínica final corresponde al médico tratante.</p>
             </div>
         </div>
 
