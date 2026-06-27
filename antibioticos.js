@@ -390,6 +390,26 @@ const ANTIBIOTICS_DB = {
             return { dose: 12.0, interval: 24 };
         },
         supportsProfilaxis: true
+    },
+    aciclovir: {
+        name: "Aciclovir",
+        defaultVial: 250,
+        defaultDil: 10,
+        adminMethod: "intravenoso infundir en 60 minutos",
+        infoEs: "<strong>Reconstituci\u00f3n:</strong> Disolver vial de 250 mg en 10 mL de agua est\u00e9ril (25 mg/mL). Diluir en SS 0.9% o Dx 5% hasta 5 mg/mL.<br><strong>Administraci\u00f3n:</strong> Infundir en 60 minutos a velocidad constante. Mantener buena hidrataci\u00f3n.<br><strong>Cl\u00ednica:</strong> Antiviral para infecciones por herpes simple neonatal (HSV). Ajustar intervalo seg\u00fan PMA.",
+        calc: function(eg, epn, weight, indication) {
+            const pma = eg + Math.floor(epn / 7);
+            let dose = 20.0;
+            let interval = 8;
+            if (pma < 30) {
+                interval = 12;
+            } else if (pma < 34) {
+                interval = 12;
+            } else {
+                interval = 8;
+            }
+            return { dose: dose, interval: interval };
+        }
     }
 };
 
@@ -565,6 +585,16 @@ const NEOFAX_TABLES = {
             { cond: (eg, epn, ind) => ind === "profilaxis", data: ["Profilaxis (prematuros)", "\u2014", "3 a 6 mg/kg", "2 veces por semana", "IV / Oral"] }
         ],
         notes: "<strong>Nota cl\u00ednica:</strong> La dosis de carga recomendada es de 12 mg/kg IV \u00fanica. Continuar con dosis de mantenimiento 24 horas despu\u00e9s. En menores de 30 semanas, considerar intervalo de 36\u201348 horas en los primeros 14 d\u00edas de vida por vida media prolongada. V\u00edas IV y oral son equivalentes."
+    },
+    aciclovir: {
+        title: "Aciclovir \u2014 NeoFax 2026",
+        headers: ["Edad Posmenstrual (PMA)", "Dosis", "Intervalo", "V\u00eda"],
+        rows: [
+            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30, data: ["< 30 semanas", "20 mg/kg", "Cada 12 horas", "IV (60 min)"] },
+            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma < 34; }, data: ["30 a 33 semanas", "20 mg/kg", "Cada 12 horas", "IV (60 min)"] },
+            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 34, data: ["\u2265 34 semanas", "20 mg/kg", "Cada 8 horas", "IV (60 min)"] }
+        ],
+        notes: "<strong>Nota cl\u00ednica:</strong> Tratar infecci\u00f3n localizada por HSV 14 d\u00edas; enfermedad diseminada o SNC 21 d\u00edas. Para supresi\u00f3n cr\u00f3nica oral posterior: 300 mg/m\u00b2/dosis c/8h por 6 meses. Mantener hidrataci\u00f3n adecuada."
     }
 };
 
