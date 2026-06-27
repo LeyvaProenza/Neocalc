@@ -198,30 +198,13 @@ const DRUGS_DB = {
         defaultDil: 50,
         unit: "mg",
         adminMethod: "vía oral",
-        infoEs: "<strong>Presentación:</strong> Suspensión oral 1 mg/mL o tableta 25 mg dispersable.<br><strong>Administración:</strong> Vía oral únicamente. Administrar con alimentos.<br><strong>Clínica:</strong> Diurético ahorrador de K⁺ para CLD. Monitorear K⁺ sérico.",
+        infoEs: "<strong>Presentación:</strong> Suspensión oral 1 mg/mL o tableta 25 mg dispersable.<br><strong>Administración:</strong> Vía oral únicamente. Administrar con alimentos.<br><strong>Clínica:</strong> Diurético ahorrador de K⁺ para DBP. Monitorear K⁺ sérico.",
         calc: function(weight, indication) {
             return { dose: 1.5, interval: 12 };
         },
         presentations: [
             { name: "Suspensión Oral (5 mg/5 mL = 1 mg/mL)", conc: 1 },
             { name: "Tableta 25 mg dispersable", conc: 25 }
-        ]
-    },
-    fluconazol_med: {
-        name: "Fluconazol",
-        defaultVial: 200,
-        defaultDil: 100,
-        unit: "mg",
-        adminMethod: "intravenoso infundir en 30–60 minutos (o vía oral)",
-        infoEs: "<strong>Presentación:</strong> Solución IV lista para infusión 2 mg/mL.<br><strong>Administración:</strong> Infundir en 30–60 minutos. Vías IV y oral equivalentes.<br><strong>Clínica:</strong> Antifúngico para profilaxis y tratamiento de candidiasis invasiva.",
-        calc: function(weight, indication) {
-            if (indication === "profilaxis") return { dose: 6.0, interval: 72 };
-            if (indication === "carga") return { dose: 12.0, interval: 0 };
-            return { dose: 6.0, interval: 24 };
-        },
-        presentations: [
-            { name: "Solución IV (2 mg/mL)", conc: 2 },
-            { name: "Suspensión Oral (10 mg/mL)", conc: 10 }
         ]
     },
     levetiracetam: {
@@ -343,9 +326,9 @@ const DRUG_TABLES = {
         headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
         rows: [
             { cond: (ind) => ind === "extubacion", data: ["Extubación / Edema VA", "0.25 mg/kg/dosis", "Cada 8 horas", "IV / Oral"] },
-            { cond: (ind) => ind !== "extubacion", data: ["CLD (Uso restringido)", "0.15 mg/kg/dosis", "Cada 12 horas con reducción progresiva", "IV / Oral"] }
+            { cond: (ind) => ind !== "extubacion", data: ["DBP (Uso restringido)", "0.15 mg/kg/dosis", "Cada 12 horas con reducción progresiva", "IV / Oral"] }
         ],
-        notes: "<strong>Nota:</strong> USO RESTRINGIDO según AAP. El uso rutinario de corticoesteroides postnatales para CLD no está recomendado. Individualizar decisión."
+        notes: "<strong>Nota:</strong> USO RESTRINGIDO según AAP. El uso rutinario de corticoesteroides postnatales para DBP no está recomendado. Individualizar decisión."
     },
     hidrocortisona: {
         title: "Hidrocortisona — NeoFax 2026",
@@ -386,19 +369,9 @@ const DRUG_TABLES = {
         title: "Espironolactona — NeoFax 2026",
         headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
         rows: [
-            { cond: () => true, data: ["Diurético ahorrador K⁺ (CLD)", "1–2 mg/kg/dosis", "Cada 12 horas", "Oral"] }
+            { cond: () => true, data: ["Diurético ahorrador K⁺ (DBP)", "1–2 mg/kg/dosis", "Cada 12 horas", "Oral"] }
         ],
-        notes: "<strong>Nota:</strong> Usualmente combinado con clorotiazida en CLD. Monitorear K⁺ sérico. No administrar IV. Efecto diurético puede tardar 3–5 días."
-    },
-    fluconazol_med: {
-        title: "Fluconazol — NeoFax 2026",
-        headers: ["Indicación", "Dosis Carga", "Mantenimiento", "Intervalo", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "profilaxis", data: ["Profilaxis", "—", "3–6 mg/kg/dosis", "2 veces por semana", "IV / Oral"] },
-            { cond: (ind) => ind === "carga", data: ["Tratamiento (carga)", "12 mg/kg", "6 mg/kg/dosis", "Cada 24 horas", "IV / Oral"] },
-            { cond: (ind) => ind !== "carga" && ind !== "profilaxis", data: ["Tratamiento (mantenimiento)", "—", "6 mg/kg/dosis", "Cada 24 horas", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Para candidiasis invasiva incluyendo SNC. Vías IV y oral equivalentes. Considerar intervalo de 48h en < 30 semanas y < 14 días de vida."
+        notes: "<strong>Nota:</strong> Usualmente combinado con clorotiazida en DBP. Monitorear K⁺ sérico. No administrar IV. Efecto diurético puede tardar 3–5 días."
     },
     levetiracetam: {
         title: "Levetiracetam — NeoFax 2026",
