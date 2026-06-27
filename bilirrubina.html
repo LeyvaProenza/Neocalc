@@ -198,23 +198,17 @@
             stroke-linecap: round;
         }
         .patient-dot {
-            transition: transform 0.1s ease;
-            cursor: grab;
+            cursor: pointer;
         }
-        .patient-dot:active {
-            cursor: grabbing;
-        }
-        .svg-chart.dragging {
-            cursor: grabbing;
-        }
-        .svg-chart.dragging .patient-dot,
-        .svg-chart.dragging .patient-dot-outer,
-        .svg-chart.dragging .patient-dot-pulse {
-            transition: none !important;
-        }
+        .svg-chart.dragging * { cursor: grabbing !important; }
         .patient-dot-outer {
             fill: none;
             stroke-width: 2;
+            cursor: pointer;
+        }
+        .patient-dot-pulse {
+            cursor: pointer;
+            pointer-events: none;
         }
         .patient-dot-inner {
             stroke: white;
