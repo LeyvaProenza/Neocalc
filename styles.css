@@ -173,14 +173,32 @@ header p {
 }
 
 @media (max-width: 480px) {
+    header {
+        padding: 0.1rem 0.4rem;
+        min-height: 32px;
+        backdrop-filter: blur(14px);
+    }
     header h1, .header-title-inner {
-        font-size: 1rem !important;
+        font-size: 0.75rem !important;
+        font-weight: 700;
+        letter-spacing: 0;
     }
     .header-subtitle-inner {
         display: none;
     }
-    header {
-        padding: 0.5rem 0.75rem;
+    .theme-btn, .header-back-btn {
+        width: 24px;
+        height: 24px;
+        border: none;
+        background: transparent;
+        font-size: 0.8rem;
+    }
+    .theme-btn svg, .header-back-btn svg {
+        width: 14px;
+        height: 14px;
+    }
+    .header-brand-container {
+        gap: 4px;
     }
 }
 
@@ -444,7 +462,7 @@ header p {
 @media (max-width: 480px) {
     .app-container {
         padding: 0 0.6rem;
-        margin: 0.5rem auto;
+        margin: 0.1rem auto;
         gap: 0.7rem;
     }
     .input-column, .result-column {
@@ -2301,5 +2319,208 @@ footer {
     
     .method-card.active::after {
         display: none !important;
+    }
+}
+
+/* === Glucose Mixer Modern Mobile-First === */
+.app-container-glucose-single {
+    max-width: 720px;
+    margin: 0.8rem auto;
+    padding: 0 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    flex-grow: 1;
+}
+
+.glucose-inputs-card {
+    padding: 1rem 1.2rem;
+}
+
+.glucose-inputs-row {
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-end;
+}
+
+.glucose-main-input {
+    flex: 1;
+}
+
+.glucose-main-input input {
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-align: center;
+    padding: 10px 8px;
+}
+
+.glucose-main-input label {
+    font-size: 0.78rem;
+    text-align: center;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.slider-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+.slider-label-row strong {
+    color: var(--primary);
+    font-size: 0.88rem;
+    font-weight: 800;
+}
+
+.methods-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.method-card-compact {
+    border: 2px solid var(--border-color);
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+}
+
+.method-card-compact:hover {
+    border-color: var(--text-secondary);
+}
+
+.method-card-compact.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 12px var(--primary-light);
+    background: var(--bg-card);
+}
+
+.method-card-compact-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.method-check {
+    background: var(--primary);
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+}
+
+.method-card-compact.active .method-check {
+    display: flex;
+}
+
+.method-desc-compact {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+    margin: 0;
+}
+
+.glucose-actions {
+    justify-content: center;
+    margin-top: 0.4rem;
+}
+
+.glucose-actions .btn {
+    padding: 10px 24px;
+    font-size: 0.88rem;
+}
+
+/* Priorities Collapsible */
+.glucose-priorities-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.priorities-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0.85rem 1.2rem;
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: var(--transition);
+}
+
+.priorities-toggle:hover {
+    background: var(--primary-light);
+}
+
+.toggle-chevron {
+    transition: transform 0.25s ease;
+}
+
+.priorities-toggle[aria-expanded="true"] .toggle-chevron {
+    transform: rotate(180deg);
+}
+
+.priorities-content {
+    padding: 0 1.2rem 0.9rem 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    transition: max-height 0.3s ease, padding 0.3s ease, opacity 0.2s ease;
+}
+
+.priorities-content.collapsed {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    overflow: hidden;
+    opacity: 0;
+}
+
+.priorities-hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.3;
+}
+
+@media (max-width: 480px) {
+    footer {
+        padding: 0.4rem;
+        font-size: 0.65rem;
+    }
+    .app-container-glucose-single {
+        padding: 0 0.5rem;
+        margin: 0 auto;
+        gap: 0.4rem;
+    }
+    .glucose-inputs-row {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .glucose-inputs-card {
+        padding: 0.8rem 0.9rem;
+    }
+    .glucose-main-input input {
+        font-size: 1.05rem;
+        padding: 8px 6px;
     }
 }
