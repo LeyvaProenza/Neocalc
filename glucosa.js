@@ -118,20 +118,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
     volInput.addEventListener("input", calculate);
 
-    // Method selection
+    // Method tabs
     const cardM1 = document.getElementById("cardM1");
     const cardM2 = document.getElementById("cardM2");
-
-    cardM1.addEventListener("click", () => {
-        activeMethod = "M1";
-        cardM1.classList.add("active");
-        cardM2.classList.remove("active");
-    });
-
-    cardM2.addEventListener("click", () => {
-        activeMethod = "M2";
-        cardM2.classList.add("active");
-        cardM1.classList.remove("active");
+    document.querySelectorAll(".glucose-tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+            const method = tab.dataset.method;
+            activeMethod = method;
+            document.querySelectorAll(".glucose-tab").forEach(t => t.classList.remove("active"));
+            tab.classList.add("active");
+            if (method === "M1") {
+                cardM1.style.display = "";
+                cardM2.style.display = "none";
+            } else {
+                cardM1.style.display = "none";
+                cardM2.style.display = "";
+            }
+        });
     });
 
     // Copy
@@ -139,7 +142,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Init
     renderPrioritiesList();
-    cardM1.classList.add("active");
     calculate();
 });
 

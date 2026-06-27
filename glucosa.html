@@ -20,8 +20,6 @@
                 <h1 class="header-title-inner">NeoCalc IESS</h1>
                 <p class="header-subtitle-inner">Mezclador de Glucosa</p>
             </div>
-        </div>
-        <div class="header-controls">
             <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
         </div>
     </header>
@@ -60,40 +58,35 @@
                 <span>Preparación: <strong id="summaryVol">100</strong> mL al <strong id="summaryConc">12.5</strong>%</span>
             </h2>
 
-            <div class="methods-stack">
-                <div class="method-card-compact active" id="cardM1">
-                    <div class="method-card-compact-header">
-                        <span class="method-badge standard">Cercanía (Recomendado)</span>
-                        <span class="method-check">✓</span>
-                    </div>
-                    <p class="method-desc-compact">Mezcla las dos concentraciones de stock más cercanas al objetivo.</p>
-                    <div class="table-container">
-                        <table class="recipe-table">
-                            <thead><tr><th>Componente</th><th class="text-right">Volumen</th></tr></thead>
-                            <tbody id="tbodyM1"></tbody>
-                        </table>
-                    </div>
-                </div>
+            <div class="glucose-method-tabs">
+                <button class="glucose-tab active" data-method="M1">Cercanía (Recomendado)</button>
+                <button class="glucose-tab" data-method="M2">Prioridad Stock</button>
+            </div>
 
-                <div class="method-card-compact" id="cardM2">
-                    <div class="method-card-compact-header">
-                        <span class="method-badge priority">Prioridad Stock</span>
-                        <span class="method-check">✓</span>
-                    </div>
-                    <p class="method-desc-compact">Maximiza el stock prioritario según el orden configurado abajo.</p>
-                    <div class="table-container">
-                        <table class="recipe-table">
-                            <thead><tr><th>Componente</th><th class="text-right">Volumen</th></tr></thead>
-                            <tbody id="tbodyM2"></tbody>
-                        </table>
-                    </div>
+            <div class="method-card-compact active" id="cardM1">
+                <div class="table-container">
+                    <table class="recipe-table">
+                        <thead><tr><th>Componente</th><th class="text-right">Volumen</th></tr></thead>
+                        <tbody id="tbodyM1"></tbody>
+                    </table>
                 </div>
+                <p class="method-desc-compact">Mezcla las dos concentraciones de stock más cercanas al objetivo.</p>
+            </div>
+
+            <div class="method-card-compact" id="cardM2" style="display:none">
+                <div class="table-container">
+                    <table class="recipe-table">
+                        <thead><tr><th>Componente</th><th class="text-right">Volumen</th></tr></thead>
+                        <tbody id="tbodyM2"></tbody>
+                    </table>
+                </div>
+                <p class="method-desc-compact">Maximiza el stock prioritario según el orden configurado abajo.</p>
             </div>
 
             <div class="actions-panel glucose-actions">
                 <button class="btn btn-primary" id="copyBtn">
                     <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
-                    Copiar Receta Activa
+                    Copiar Receta
                 </button>
             </div>
         </div>
