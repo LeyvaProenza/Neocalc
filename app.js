@@ -265,8 +265,8 @@ function computeOsmolarity(inp, vol) {
     return dextroseOsm + aaOsm + naOsm + kOsm + caOsm + mgOsm;
 }
 
-function computeSolubility(vol) {
-    const vNptL = (vol.vr + vol.surplus) / 1000;
+function computeSolubility(inp, vol) {
+    const vNptL = (vol.vr + inp.surplus) / 1000;
     const caConcMeqL = vNptL > 0 ? (vol.caVol * 0.465) / vNptL : 0;
     const pConcMmolL = vNptL > 0 ? (vol.kpo4Vol * 3.0) / vNptL : 0;
     return caConcMeqL + pConcMmolL;
@@ -514,11 +514,11 @@ function calculate() {
     const cal = computeCalories(inp, vol);
     updateAdequacyUI(cal);
 
-    const osm = computeOsmolarity(vol);
+    const osm = computeOsmolarity(inp, vol);
     updateOsmolarityUI(osm);
     updateDextroseAlerts(vol, dex);
 
-    const sol = computeSolubility(vol);
+    const sol = computeSolubility(inp, vol);
     updateSolubilityUI(sol);
 }
 
