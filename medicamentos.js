@@ -70,12 +70,12 @@ const DRUGS_DB = {
         ]
     },
     fenitoina: {
-        name: "Fenito\u00edna (Fosphenytoin)",
-        defaultVial: 100,
-        defaultDil: 2,
-        unit: "mg PE",
-        adminMethod: "intravenoso lento (m\u00e1x 2 mg PE/kg/min)",
-        infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n IV 50 mg PE/mL (fosphenytoin).<br><strong>Administraci\u00f3n:</strong> IV lento a no m\u00e1s de 2 mg PE/kg/min. Monitorizar FC y PA durante la infusi\u00f3n.<br><strong>Cl\u00ednica:</strong> Anticonvulsivante de segunda/tercera l\u00ednea para crisis neonatales refractarias. 1 mg PE = 1 mg fenito\u00edna s\u00f3dica.",
+        name: "Fenito\u00edna S\u00f3dica",
+        defaultVial: 250,
+        defaultDil: 5,
+        unit: "mg",
+        adminMethod: "intravenoso muy lento (m\u00e1x 1 mg/kg/min)",
+        infoEs: "<strong>Presentaci\u00f3n:</strong> Ampolla IV 250 mg/5 mL (50 mg/mL).<br><strong>Administraci\u00f3n:</strong> Infundir IV lento (no exceder 1 mg/kg/min). Diluir EXCLUSIVAMENTE en Soluci\u00f3n Salina 0.9% (precipita r\u00e1pidamente en Dextrosa). Usar filtro en l\u00ednea de 0.22 micras.<br><strong>Cl\u00ednica:</strong> Anticonvulsivante de segunda/tercera l\u00ednea.",
         hasLoadingDose: true,
         loadingDose: 20.0,
         calc: function(weight, indication) {
@@ -83,7 +83,7 @@ const DRUGS_DB = {
             return { dose: 5.0, interval: 12 };
         },
         presentations: [
-            { name: "Soluci\u00f3n IV (Fosphenytoin 50 mg PE/mL)", conc: 50 }
+            { name: "Ampolla IV (50 mg/mL)", conc: 50 }
         ]
     },
 
@@ -99,8 +99,8 @@ const DRUGS_DB = {
             return { dose: 1.0, interval: 4 };
         },
         presentations: [
-            { name: "Solución IV (50 mcg/mL)", conc: 0.05 },
-            { name: "Solución IV (10 mcg/mL — diluida)", conc: 0.01 }
+            { name: "Ampolla IV (50 mcg/mL)", conc: 0.05 },
+            { name: "Dilución Clínica IV (10 mcg/mL)", conc: 0.01 }
         ]
     },
 
@@ -116,8 +116,8 @@ const DRUGS_DB = {
             return { dose: 0.05, interval: 4 };
         },
         presentations: [
-            { name: "Solución IV (1 mg/mL)", conc: 1 },
-            { name: "Solución IV (10 mg/mL)", conc: 10 }
+            { name: "Dilución Clínica IV (1 mg/mL)", conc: 1 },
+            { name: "Ampolla IV (10 mg/mL)", conc: 10 }
         ]
     },
 
@@ -133,8 +133,8 @@ const DRUGS_DB = {
             return { dose: 0.1, interval: 6 };
         },
         presentations: [
-            { name: "Solución IV (5 mg/mL)", conc: 5 },
-            { name: "Solución IV (1 mg/mL)", conc: 1 }
+            { name: "Ampolla IV (5 mg/mL)", conc: 5 },
+            { name: "Dilución Clínica IV (1 mg/mL)", conc: 1 }
         ]
     },
 
@@ -195,13 +195,14 @@ const DRUGS_DB = {
         defaultDil: 50,
         unit: "mg",
         adminMethod: "vía oral",
-        infoEs: "<strong>Presentación:</strong> Suspensión oral 1 mg/mL o tableta 25 mg dispersable.<br><strong>Administración:</strong> Vía oral únicamente. Administrar con alimentos.<br><strong>Clínica:</strong> Diurético ahorrador de K⁺ para DBP. Monitorear K⁺ sérico.",
+        infoEs: "<strong>Presentaci\u00f3n:</strong> Suspensi\u00f3n magistral 2\u20135 mg/mL o tableta 25 mg triturada/dispersa.<br><strong>Administraci\u00f3n:</strong> V\u00eda oral \u00fanicamente. Administrar con alimentos.<br><strong>Cl\u00ednica:</strong> Diur\u00e9tico ahorrador de K+ para DBP. Monitorear K+ s\u00e9rico.",
         calc: function(weight, indication) {
             return { dose: 1.5, interval: 12 };
         },
         presentations: [
-            { name: "Suspensión Oral (5 mg/5 mL = 1 mg/mL)", conc: 1 },
-            { name: "Tableta 25 mg dispersable", conc: 25 }
+            { name: "Suspensión Magistral (2 mg/mL)", conc: 2 },
+            { name: "Suspensión Magistral (5 mg/mL)", conc: 5 },
+            { name: "Tableta 25 mg (triturada/dispersa)", conc: 25 }
         ]
     },
 
@@ -243,14 +244,14 @@ const DRUGS_DB = {
         defaultDil: 10,
         unit: "mEq",
         adminMethod: "intravenoso lento en 10–15 minutos",
-        infoEs: "<strong>Presentación:</strong> Solución IV 4.2% = 0.5 mEq/mL (recomendada en neonatos).<br><strong>Administración:</strong> Infundir IV lento en 10–15 minutos. Diluir con agua destilada 1:1 en < 2 kg.<br><strong>Nota:</strong> RUTINA NO RECOMENDADA en reanimación.",
+        infoEs: "<strong>Presentación:</strong> Ampolla IV 1 mEq/mL (8.4%). La dilución clínica al 4.2% (0.5 mEq/mL) se prepara diluyendo la ampolla 8.4% en proporción 1:1 con agua destilada o Dextrosa 5% para reducir la hiperosmolaridad.<br><strong>Administración:</strong> Infundir IV lento en 10–15 minutos. Diluir con agua destilada 1:1 en < 2 kg.<br><strong>Nota:</strong> RUTINA NO RECOMENDADA en reanimación neonatal según NRP 2023.",
         calc: function(weight, indication) {
             if (indication === "deficit") return { dose: 2.0, interval: 0 };
             return { dose: 1.0, interval: 0 };
         },
         presentations: [
-            { name: "Solución IV 4.2% (0.5 mEq/mL)", conc: 0.5 },
-            { name: "Solución IV 8.4% (1 mEq/mL)", conc: 1 }
+            { name: "Dilución Clínica IV (0.5 mEq/mL = 4.2%)", conc: 0.5 },
+            { name: "Ampolla IV (1 mEq/mL = 8.4%)", conc: 1 }
         ]
     },
 
@@ -291,7 +292,7 @@ const DRUGS_DB = {
         defaultDil: 100,
         unit: "mg",
         adminMethod: "intravenoso infundir en 15 minutos (o v\u00eda oral)",
-        infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n IV 10 mg/mL (1000 mg/100 mL).<br><strong>Administraci\u00f3n:</strong> Infundir en 15 minutos. V\u00eda oral y rectal equivalentes.<br><strong>Cl\u00ednica:</strong> Analg\u00e9sico/antipir\u00e9tico de primera l\u00ednea. Tambi\u00e9n usado para cierre de PCA como alternativa a AINEs.",
+        infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n IV 10 mg/mL (1000 mg/100 mL) / Gotas Orales 100 mg/mL.<br><strong>Administraci\u00f3n:</strong> Infundir en 15 minutos. V\u00eda oral y rectal equivalentes.<br><strong>Cl\u00ednica:</strong> Analg\u00e9sico/antipir\u00e9tico de primera l\u00ednea. Tambi\u00e9n usado para cierre de PCA como alternativa a AINEs.",
         calc: function(weight, indication) {
             if (indication === "pca") return { dose: 15.0, interval: 6 };
             if (indication === "carga") return { dose: 25.0, interval: 0 };
@@ -299,6 +300,7 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Soluci\u00f3n IV (10 mg/mL)", conc: 10 },
+            { name: "Gotas Orales (100 mg/mL)", conc: 100 },
             { name: "Jarabe Oral (160 mg/5 mL = 32 mg/mL)", conc: 32 },
             { name: "Supositorio Rectal (125 mg)", conc: 125 }
         ]
@@ -369,7 +371,7 @@ const DRUGS_DB = {
         defaultDil: 1,
         unit: "mg",
         adminMethod: "intravenoso infundir en 30 minutos",
-        infoEs: "<strong>Presentaci\u00f3n:</strong> Polvo IV 1 mg/vial. Reconstituir con 1 mL de agua est\u00e9ril (1 mg/mL).<br><strong>Administraci\u00f3n:</strong> Infundir en 30 minutos. Proteger de la luz.<br><strong>Contraindicaciones:</strong> Oliguria, trombocitopenia, NEC, hemorragia activa, insuficiencia renal.",
+        infoEs: "<strong>Presentaci\u00f3n:</strong> Polvo IV 1 mg/vial. Reconstituir con 1 mL de agua est\u00e9ril (1 mg/mL).<br><strong>Administraci\u00f3n:</strong> Infundir en 30 minutos. Proteger de la luz.<br><strong>Contraindicaciones:</strong> Oliguria, trombocitopenia, NEC, hemorragia activa, insuficiencia renal.<br><strong>Advertencia:</strong> USO IV NO DISPONIBLE EN ECUADOR. Para el cierre de ductus se prefiere Ibuprofeno oral o Paracetamol IV.",
         calc: function(weight, indication) {
             if (indication === "pca_dosis1") return { dose: 0.2, interval: 12 };
             if (indication === "pca_dosis2") return { dose: 0.1, interval: 24 };
@@ -439,13 +441,13 @@ const DRUG_TABLES = {
         notes: "<strong>Nota:</strong> Segunda l\u00ednea para crisis neonatales. Menor perfil de efectos adversos vs fenobarbital. V\u00edas IV y oral equivalentes (1:1 conversi\u00f3n)."
     },
     fenitoina: {
-        title: "Fenito\u00edna (Fosphenytoin) \u2014 NeoFax 2026",
+        title: "Fenito\u00edna S\u00f3dica \u2014 NeoFax 2026",
         headers: ["Indicaci\u00f3n", "Dosis Carga", "Mantenimiento", "Intervalo", "V\u00eda"],
         rows: [
-            { cond: (ind) => ind === "carga", data: ["Crisis / Status", "15\u201320 mg PE/kg", "5 mg PE/kg/dosis (8\u201310 mg PE/kg/d\u00eda)", "Cada 12 horas", "IV lento"] },
-            { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "\u2014", "5 mg PE/kg/dosis (8\u201310 mg PE/kg/d\u00eda)", "Cada 12 horas", "IV lento"] }
+            { cond: (ind) => ind === "carga", data: ["Crisis / Status", "15\u201320 mg/kg", "5 mg/kg/dosis (8\u201310 mg/kg/d\u00eda)", "Cada 12 horas", "IV lento"] },
+            { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "\u2014", "5 mg/kg/dosis (8\u201310 mg/kg/d\u00eda)", "Cada 12 horas", "IV lento"] }
         ],
-        notes: "<strong>Nota:</strong> Fosphenytoin 1 mg PE = fenito\u00edna s\u00f3dica 1 mg. Infundir a no m\u00e1s de 2 mg PE/kg/min (m\u00e1x 150 mg PE/min). Monitorizar FC, PA y ECG durante la administraci\u00f3n."
+        notes: "<strong>Nota:</strong> Fenito\u00edna s\u00f3dica 1 mg = 1 mg. Infundir a no m\u00e1s de 1 mg/kg/min. Diluir EXCLUSIVAMENTE en Soluci\u00f3n Salina 0.9% (precipita en Dextrosa). Usar filtro en l\u00ednea de 0.22 micras. Monitorizar FC, PA y ECG durante la administraci\u00f3n."
     },
 
     fentanilo: {
