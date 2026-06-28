@@ -841,40 +841,7 @@ function calculateAntibiotic() {
     renderNeoFaxTable(abKey, eg, epn, indication);
 }
 
-// Helper to format doses neatly (removes trailing .0, keeps max 2 decimals)
-function formatDoseValue(val) {
-    if (val % 1 === 0) {
-        return val.toFixed(0);
-    }
-    return parseFloat(val.toFixed(2)).toString();
-}
-
-// Copy medical indication text to clipboard
-function copyIndicationToClipboard() {
-    const textEl = document.getElementById("medicalIndicationText");
-    const plainText = textEl ? textEl.dataset.plainText : "";
-    if (!plainText) return;
-
-    navigator.clipboard.writeText(plainText).then(() => {
-        const btnText = document.getElementById("copyBtnText");
-        const btn = document.getElementById("copyIndicationBtn");
-        if (btnText) {
-            const originalText = btnText.innerText;
-            btnText.innerText = "¡Copiado!";
-            if (btn) {
-                btn.style.color = "var(--success)";
-            }
-            setTimeout(() => {
-                btnText.innerText = originalText;
-                if (btn) {
-                    btn.style.color = "";
-                }
-            }, 2000);
-        }
-    }).catch(err => {
-        console.error("Error al copiar al portapapeles: ", err);
-    });
-}
+// formatDoseValue() and copyIndicationToClipboard() are in utils.js
 
 document.addEventListener("DOMContentLoaded", () => {
 

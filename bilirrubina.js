@@ -107,12 +107,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Initialize default dates: birth = yesterday, sample = today. Default hours = 06:00
     if (birthDateInput && sampleDateInput) {
         const today = new Date();
-        const getLocalYYYYMMDD = (d) => {
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        };
+        // getLocalYYYYMMDD() is in utils.js
 
         const yesterday = new Date(today);
         yesterday.setDate(yesterday.getDate() - 1);

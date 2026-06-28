@@ -328,13 +328,7 @@ function initDate() {
     const dateSpan = document.getElementById("fechaActual");
     if (!dateSpan) return;
 
-    const date = new Date();
-    const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-    const day = date.getDate();
-    const month = months[date.getMonth()];
-    const year = date.getFullYear().toString().substr(-2);
-
-    dateSpan.innerText = `${day}-${month}-${year}`;
+    dateSpan.innerText = formatShortDate(new Date());
 }
 
 document.addEventListener("DOMContentLoaded", () => {
