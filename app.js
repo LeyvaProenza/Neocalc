@@ -383,7 +383,7 @@ function updateOsmolarityUI(osm) {
 
 function updateDextroseAlerts(vol, dex) {
     let devAlert = el("dextroseAlert");
-    if (dex.limitWarning || dex.errorDextrose) {
+    if (vol.limitWarning || dex.errorDextrose) {
         if (!devAlert) {
             devAlert = document.createElement("div");
             devAlert.id = "dextroseAlert";
@@ -391,7 +391,7 @@ function updateDextroseAlerts(vol, dex) {
             devAlert.style.marginTop = "10px";
             el("osmAlert").parentNode.appendChild(devAlert);
         }
-        if (dex.limitWarning) {
+        if (vol.limitWarning) {
             devAlert.innerHTML = `${ICONS.danger}<div><strong>Error de Balance de Líquidos:</strong> Los líquidos enterales y no-NPT superan o igualan el total programado. El volumen de NPT es 0 mL.</div>`;
         } else if (dex.v_remaining <= 0) {
             devAlert.innerHTML = `${ICONS.danger}<div><strong>Error de Volumen en Bolsa:</strong> El volumen de aminoácidos y electrólitos agregados supera el total de la bolsa de NPT. Reduzca los requerimientos o aumente los líquidos.</div>`;

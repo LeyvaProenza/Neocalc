@@ -268,10 +268,10 @@ function renderTable(tbodyId, data) {
 }
 
 function fadeBottle(id, isUsed) {
-    const el = el(id);
-    if (!el) return;
-    el.style.opacity = isUsed ? "1" : "0.25";
-    el.style.filter = isUsed ? "none" : "grayscale(90%)";
+    const bottle = el(id);
+    if (!bottle) return;
+    bottle.style.opacity = isUsed ? "1" : "0.25";
+    bottle.style.filter = isUsed ? "none" : "grayscale(90%)";
 }
 
 function updateDiagram() {
