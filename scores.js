@@ -630,7 +630,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Update active state of tab panels
         tabPanels.forEach(p => p.classList.remove("active"));
-        const targetPanel = document.getElementById(`panel-${tabName}`);
+        const targetPanel = el(`panel-${tabName}`);
         if (targetPanel) {
             targetPanel.classList.add("active");
         }
@@ -720,7 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Update the description text box
-        const descBox = document.getElementById(`${criterion}-desc`);
+        const descBox = el(`${criterion}-desc`);
         if (descBox && descriptions[criterion]) {
             descBox.textContent = " — " + (descriptions[criterion][value] || "Opción seleccionada.");
         }
@@ -1408,10 +1408,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // --- Render UI updates ---
-        const resultPanelTitle = document.getElementById("resultPanelTitle");
+        const resultPanelTitle = el("resultPanelTitle");
         if (resultPanelTitle) resultPanelTitle.textContent = panelTitleText;
 
-        const totalScoreVal = document.getElementById("totalScoreVal");
+        const totalScoreVal = el("totalScoreVal");
         if (totalScoreVal) {
             totalScoreVal.style.fontSize = (activeTab === "capurro" || activeTab === "bell" || activeTab === "usher") ? "2.2rem" : "3.5rem";
             if (activeTab === "capurro") {
@@ -1436,31 +1436,31 @@ document.addEventListener("DOMContentLoaded", () => {
             }
         }
 
-        const scoreLabelDisplay = document.getElementById("scoreLabelDisplay");
+        const scoreLabelDisplay = el("scoreLabelDisplay");
         if (scoreLabelDisplay) scoreLabelDisplay.textContent = scoreLabelText;
 
-        const scoreMaximumLabel = document.getElementById("scoreMaximumLabel");
+        const scoreMaximumLabel = el("scoreMaximumLabel");
         if (scoreMaximumLabel) scoreMaximumLabel.textContent = maximumLabelText;
 
-        const severityBadge = document.getElementById("severityBadge");
+        const severityBadge = el("severityBadge");
         if (severityBadge) {
             severityBadge.className = "status-badge-lg " + severityClass;
             severityBadge.textContent = badgeText;
         }
 
-        const classificationDesc = document.getElementById("classificationDesc");
+        const classificationDesc = el("classificationDesc");
         if (classificationDesc) {
             classificationDesc.className = "option-desc " + severityClass;
             classificationDesc.textContent = recDesc;
         }
 
-        const scoreDisplayContainer = document.getElementById("scoreDisplayContainer");
+        const scoreDisplayContainer = el("scoreDisplayContainer");
         if (scoreDisplayContainer) {
             scoreDisplayContainer.className = "score-display-card " + severityClass;
         }
 
         // Render parameters breakdown list
-        const breakdownContainer = document.getElementById("scoreBreakdownList");
+        const breakdownContainer = el("scoreBreakdownList");
         if (breakdownContainer) {
             let breakdownHTML = `<div style="font-weight: 700; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; margin-bottom: 8px;">Desglose de Parámetros:</div>`;
             breakdownList.forEach(item => {

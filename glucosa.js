@@ -15,11 +15,11 @@ let calculatedVolumes = {
 };
 
 function renderPrioritiesList() {
-    const container = document.getElementById("prioritiesContainer");
+    const container = el("prioritiesContainer");
     if (!container) return;
     container.innerHTML = "";
 
-    let C = parseFloat(document.getElementById("concObjetivoNum").value);
+    let C = parseFloat(el("concObjetivoNum").value);
     if (isNaN(C)) C = 0;
     if (C < 0) C = 0;
     if (C > 50) C = 50;
@@ -65,8 +65,8 @@ window.movePriority = function(id, direction) {
 document.addEventListener("DOMContentLoaded", () => {
 
     // Priorities toggle
-    const toggleBtn = document.getElementById("prioritiesToggle");
-    const prioritiesContent = document.getElementById("prioritiesContent");
+    const toggleBtn = el("prioritiesToggle");
+    const prioritiesContent = el("prioritiesContent");
     if (toggleBtn && prioritiesContent) {
         toggleBtn.addEventListener("click", () => {
             const isOpen = toggleBtn.getAttribute("aria-expanded") === "true";
@@ -80,10 +80,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Slider sync
-    const concSlider = document.getElementById("concObjetivoSlider");
-    const concNum = document.getElementById("concObjetivoNum");
-    const volInput = document.getElementById("volObjetivo");
-    const sliderValDisplay = document.getElementById("sliderValDisplay");
+    const concSlider = el("concObjetivoSlider");
+    const concNum = el("concObjetivoNum");
+    const volInput = el("volObjetivo");
+    const sliderValDisplay = el("sliderValDisplay");
 
     concSlider.addEventListener("input", (e) => {
         const val = parseFloat(e.target.value);
@@ -104,8 +104,8 @@ document.addEventListener("DOMContentLoaded", () => {
     volInput.addEventListener("input", calculate);
 
     // Method tabs
-    const cardM1 = document.getElementById("cardM1");
-    const cardM2 = document.getElementById("cardM2");
+    const cardM1 = el("cardM1");
+    const cardM2 = el("cardM2");
     document.querySelectorAll(".glucose-tab").forEach(tab => {
         tab.addEventListener("click", () => {
             const method = tab.dataset.method;
@@ -124,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // Copy
-    document.getElementById("copyBtn").addEventListener("click", copyRecipeToClipboard);
+    el("copyBtn").addEventListener("click", copyRecipeToClipboard);
 
     // Init
     renderPrioritiesList();
@@ -132,17 +132,17 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function calculate() {
-    let C = parseFloat(document.getElementById("concObjetivoNum").value);
+    let C = parseFloat(el("concObjetivoNum").value);
     if (isNaN(C)) C = 0;
     if (C < 0) C = 0;
     if (C > 50) C = 50;
 
-    let V_tot = parseFloat(document.getElementById("volObjetivo").value);
+    let V_tot = parseFloat(el("volObjetivo").value);
     if (isNaN(V_tot)) V_tot = 0;
     if (V_tot < 0) V_tot = 0;
 
-    document.getElementById("summaryVol").innerText = V_tot;
-    document.getElementById("summaryConc").innerText = C.toFixed(1);
+    el("summaryVol").innerText = V_tot;
+    el("summaryConc").innerText = C.toFixed(1);
     renderPrioritiesList();
 
     if (V_tot <= 0) {
@@ -228,7 +228,7 @@ function calculate() {
     updateDiagram();
 }
 function renderTable(tbodyId, data) {
-    const tbody = document.getElementById(tbodyId);
+    const tbody = el(tbodyId);
     if (!tbody) return;
     tbody.innerHTML = "";
 
@@ -268,7 +268,7 @@ function renderTable(tbodyId, data) {
 }
 
 function fadeBottle(id, isUsed) {
-    const el = document.getElementById(id);
+    const el = el(id);
     if (!el) return;
     el.style.opacity = isUsed ? "1" : "0.25";
     el.style.filter = isUsed ? "none" : "grayscale(90%)";
@@ -278,7 +278,7 @@ function updateDiagram() {
     const data = calculatedVolumes[activeMethod];
     if (!data) return;
 
-    let V_tot = parseFloat(document.getElementById("volObjetivo").value);
+    let V_tot = parseFloat(el("volObjetivo").value);
     if (isNaN(V_tot) || V_tot < 0) V_tot = 0;
 
     const wVol = data.error ? 0 : data.water;
@@ -291,15 +291,15 @@ function updateDiagram() {
     const pctDx10 = V_tot > 0 ? (dx10Vol / V_tot) * 100 : 0;
     const pctDx50 = V_tot > 0 ? (dx50Vol / V_tot) * 100 : 0;
 
-    document.getElementById("fillWater").style.height = pctW + "%";
-    document.getElementById("fillDx5").style.height = pctDx5 + "%";
-    document.getElementById("fillDx10").style.height = pctDx10 + "%";
-    document.getElementById("fillDx50").style.height = pctDx50 + "%";
+    el("fillWater").style.height = pctW + "%";
+    el("fillDx5").style.height = pctDx5 + "%";
+    el("fillDx10").style.height = pctDx10 + "%";
+    el("fillDx50").style.height = pctDx50 + "%";
 
-    document.getElementById("valDiagWater").innerText = wVol.toFixed(1) + " mL";
-    document.getElementById("valDiagDx5").innerText = dx5Vol.toFixed(1) + " mL";
-    document.getElementById("valDiagDx10").innerText = dx10Vol.toFixed(1) + " mL";
-    document.getElementById("valDiagDx50").innerText = dx50Vol.toFixed(1) + " mL";
+    el("valDiagWater").innerText = wVol.toFixed(1) + " mL";
+    el("valDiagDx5").innerText = dx5Vol.toFixed(1) + " mL";
+    el("valDiagDx10").innerText = dx10Vol.toFixed(1) + " mL";
+    el("valDiagDx50").innerText = dx50Vol.toFixed(1) + " mL";
 
     fadeBottle("diagWater", wVol > 0);
     fadeBottle("diagDx5", dx5Vol > 0);
@@ -314,9 +314,9 @@ function copyRecipeToClipboard() {
         return;
     }
 
-    let C = parseFloat(document.getElementById("concObjetivoNum").value);
+    let C = parseFloat(el("concObjetivoNum").value);
     if (isNaN(C)) C = 0;
-    let V_tot = parseFloat(document.getElementById("volObjetivo").value);
+    let V_tot = parseFloat(el("volObjetivo").value);
     if (isNaN(V_tot) || V_tot < 0) V_tot = 0;
 
     const methodName = activeMethod === "M1" ? "Método Cercanía" : "Método Prioridad";

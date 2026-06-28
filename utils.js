@@ -46,8 +46,10 @@ function formatShortDate(date) {
     return `${day}-${month}-${year}`;
 }
 
+function el(id) { return document.getElementById(id); }
+
 function initWeightInput(inputId, storageKey, defaultValue, callback) {
-    const input = document.getElementById(inputId);
+    const input = el(inputId);
     if (!input) return;
     const saved = localStorage.getItem(storageKey);
     input.value = saved !== null ? saved : defaultValue;
@@ -55,4 +57,34 @@ function initWeightInput(inputId, storageKey, defaultValue, callback) {
         localStorage.setItem(storageKey, e.target.value);
         callback();
     });
+}
+
+const ICONS = {
+    check: `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm3.707 6.707l-4 4a1 1 0 01-1.414 0l-2-2a1 1 0 111.414-1.414L9 10.586l3.293-3.293a1 1 0 111.414 1.414z"/></svg>`,
+    warn: `<svg viewBox="0 0 20 20"><path d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 10-2 0 1 1 0 002 0zm-1-8a1 1 0 00-1 1v3a1 1 0 102 0V6a1 1 0 00-1-1z"/></svg>`,
+    danger: `<svg viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/></svg>`,
+    x: `<svg viewBox="0 0 20 20"><path d="M18.28 2.22a.75.75 0 00-1.06 0L11 8.44 4.78 2.22a.75.75 0 00-1.06 1.06L9.94 9.5l-6.22 6.22a.75.75 0 101.06 1.06L11 10.56l6.22 6.22a.75.75 0 101.06-1.06L12.06 9.5l6.22-6.22a.75.75 0 000-1.06z"/></svg>`,
+    error: `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v6H9V5zm0 8h2v2H9v-2z"/></svg>`,
+};
+
+function alertHTML(type, message) {
+    return `${ICONS[type] || ""} <span>${message}</span>`;
+}
+
+function escapeHTML(str) {
+    if (!str) return "";
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function sanitizeInnerHTML(el, html) {
+    if (el) el.innerHTML = html;
+}
+
+function sanitizeInnerText(el, text) {
+    if (el) el.innerText = text;
+}
+
+function safeWeight(val) {
+    const parsed = parseFloat(val);
+    return isNaN(parsed) || parsed < 0.1 ? 0 : parsed;
 }

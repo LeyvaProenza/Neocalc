@@ -613,7 +613,7 @@ const DRUGS_DB = {
 };
 
 function populateMedications() {
-    const medSelect = document.getElementById("medSelect");
+    const medSelect = el("medSelect");
     medSelect.innerHTML = "";
     for (const key in DRUGS_DB) {
         const opt = document.createElement("option");
@@ -625,14 +625,14 @@ function populateMedications() {
 }
 
 function onMedicationChange() {
-    const key = document.getElementById("medSelect").value;
+    const key = el("medSelect").value;
     const drug = DRUGS_DB[key];
     if (!drug) return;
 
-    document.getElementById("vialMg").value = drug.defaultVial;
-    document.getElementById("dilutionMl").value = drug.defaultDil;
+    el("vialMg").value = drug.defaultVial;
+    el("dilutionMl").value = drug.defaultDil;
 
-    const presSelect = document.getElementById("presentacionSelect");
+    const presSelect = el("presentacionSelect");
     presSelect.innerHTML = "";
     drug.presentations.forEach((p, idx) => {
         const opt = document.createElement("option");
@@ -645,17 +645,17 @@ function onMedicationChange() {
 }
 
 function calculateDrug() {
-    const weight = parseFloat(document.getElementById("pesoMeds").value) || 0;
-    const drugKey = document.getElementById("medSelect").value;
+    const weight = safeWeight(el("pesoMeds").value);
+    const drugKey = el("medSelect").value;
     const drug = DRUGS_DB[drugKey];
-    const indication = document.getElementById("indicacionMedsSelect").value;
-    const presIdx = parseInt(document.getElementById("presentacionSelect").value) || 0;
+    const indication = el("indicacionMedsSelect").value;
+    const presIdx = parseInt(el("presentacionSelect").value) || 0;
 
-    const vialMg = parseFloat(document.getElementById("vialMg").value) || 0;
-    const dilutionMl = parseFloat(document.getElementById("dilutionMl").value) || 0;
+    const vialMg = parseFloat(el("vialMg").value) || 0;
+    const dilutionMl = parseFloat(el("dilutionMl").value) || 0;
 
-    const safetyAlert = document.getElementById("safetyAlertDisplay");
-    const guideBox = document.getElementById("administrationGuideBox");
+    const safetyAlert = el("safetyAlertDisplay");
+    const guideBox = el("administrationGuideBox");
 
     if (!drug) return;
     const pres = drug.presentations[presIdx];
@@ -668,29 +668,29 @@ function calculateDrug() {
     if (weight <= 0) {
         clearResults(unit);
         safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v6H9V5zm0 8h2v2H9v-2z"/></svg> <span>Por favor, ingrese un peso mayor a 0 kg.</span>`;
+        safetyAlert.innerHTML = alertHTML("error", "Por favor, ingrese un peso mayor a 0 kg.");
         return;
     }
 
     if (vialMg <= 0 || dilutionMl <= 0) {
         clearResults(unit);
         safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v6H9V5zm0 8h2v2H9v-2z"/></svg> <span>La concentración es 0. Verifique el vial y volumen de disolución.</span>`;
+        safetyAlert.innerHTML = alertHTML("error", "La concentración es 0. Verifique el vial y volumen de disolución.");
         return;
     }
 
     const result = drug.calc(weight, indication);
 
     const concMgMl = vialMg / dilutionMl;
-    document.getElementById("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
+    el("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
 
     const absoluteDose = weight * result.dose;
     const volumeMl = absoluteDose / pres.conc;
 
-    document.getElementById("calculatedMgDisplay").innerText = absoluteDose.toFixed(unit === "mEq" ? 2 : 2) + " " + unit;
-    document.getElementById("calculatedVolumeDisplay").innerText = volumeMl.toFixed(2);
-    document.getElementById("suggestedDoseTextDisplay").innerText = result.dose.toFixed(result.dose % 1 === 0 ? 0 : 2) + " " + unit + "/kg";
-    document.getElementById("suggestedIntervalTextDisplay").innerText = result.interval === 0 ? "Dosis única / PRN" : `Cada ${result.interval} horas`;
+    el("calculatedMgDisplay").innerText = absoluteDose.toFixed(unit === "mEq" ? 2 : 2) + " " + unit;
+    el("calculatedVolumeDisplay").innerText = volumeMl.toFixed(2);
+    el("suggestedDoseTextDisplay").innerText = result.dose.toFixed(result.dose % 1 === 0 ? 0 : 2) + " " + unit + "/kg";
+    el("suggestedIntervalTextDisplay").innerText = result.interval === 0 ? "Dosis única / PRN" : `Cada ${result.interval} horas`;
 
     const absoluteFormatted = formatDoseValue(absoluteDose);
     const suggestedFormatted = formatDoseValue(result.dose);
@@ -715,7 +715,7 @@ function calculateDrug() {
         plainIndication = `${drugNameLower} administrar cada ${result.interval} horas ${absoluteFormatted} ${unit} ${adminMethod} (${suggestedFormatted} ${unit}/kg/dosis)`;
     }
 
-    const indicationEl = document.getElementById("medicalIndicationText");
+    const indicationEl = el("medicalIndicationText");
     indicationEl.innerHTML = displayIndication;
     indicationEl.dataset.plainText = plainIndication;
 
@@ -734,28 +734,28 @@ function calculateDrug() {
         ${volumeMl.toFixed(2)} mL × ${pres.dropsPerMl} gotas/mL = <strong>${Math.round(drops)} gotas</strong>`;
     }
 
-    document.getElementById("mathFormulaDisplay").innerHTML = mathHtml;
+    el("mathFormulaDisplay").innerHTML = mathHtml;
 
     safetyAlert.className = "alert-message safe";
-    safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm3.707 6.707l-4 4a1 1 0 01-1.414 0l-2-2a1 1 0 111.414-1.414L9 10.586l3.293-3.293a1 1 0 111.414 1.414z"/></svg> <span>Dosis dentro del rango terapéutico seguro según NeoFax/Micromedex 2026.</span>`;
+    safetyAlert.innerHTML = alertHTML("check", "Dosis dentro del rango terapéutico seguro según NeoFax/Micromedex 2026.");
 
     renderDrugTable(drugKey, indication);
 }
 
 function clearResults(unit) {
-    document.getElementById("calculatedVolumeDisplay").innerText = "0.00";
-    document.getElementById("calculatedMgDisplay").innerText = `0.00 ${unit}`;
-    document.getElementById("suggestedDoseTextDisplay").innerText = "-";
-    document.getElementById("suggestedIntervalTextDisplay").innerText = "-";
-    document.getElementById("reconstitutionConcDisplay").innerText = "-";
-    document.getElementById("mathFormulaDisplay").innerHTML = "";
-    document.getElementById("medicalIndicationText").innerHTML = "-";
+    el("calculatedVolumeDisplay").innerText = "0.00";
+    el("calculatedMgDisplay").innerText = `0.00 ${unit}`;
+    el("suggestedDoseTextDisplay").innerText = "-";
+    el("suggestedIntervalTextDisplay").innerText = "-";
+    el("reconstitutionConcDisplay").innerText = "-";
+    el("mathFormulaDisplay").innerHTML = "";
+    el("medicalIndicationText").innerHTML = "-";
 }
 
 function renderDrugTable(drugKey, indication) {
-    const card = document.getElementById("referenceTableCard");
-    const table = document.getElementById("drugReferenceTable");
-    const notesDiv = document.getElementById("drugReferenceNotes");
+    const card = el("referenceTableCard");
+    const table = el("drugReferenceTable");
+    const notesDiv = el("drugReferenceNotes");
 
     if (!card || !table || !notesDiv) return;
 
@@ -804,14 +804,14 @@ function renderDrugTable(drugKey, indication) {
 document.addEventListener("DOMContentLoaded", () => {
     populateMedications();
 
-    document.getElementById("medSelect").addEventListener("change", onMedicationChange);
-    document.getElementById("indicacionMedsSelect").addEventListener("change", calculateDrug);
-    document.getElementById("presentacionSelect").addEventListener("change", calculateDrug);
+    el("medSelect").addEventListener("change", onMedicationChange);
+    el("indicacionMedsSelect").addEventListener("change", calculateDrug);
+    el("presentacionSelect").addEventListener("change", calculateDrug);
 
     initWeightInput("pesoMeds", "neoCalcWeight_medicamentos", "1.5", calculateDrug);
 
-    document.getElementById("vialMg").addEventListener("input", calculateDrug);
-    document.getElementById("dilutionMl").addEventListener("input", calculateDrug);
+    el("vialMg").addEventListener("input", calculateDrug);
+    el("dilutionMl").addEventListener("input", calculateDrug);
 
     onMedicationChange();
 });

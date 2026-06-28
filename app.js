@@ -20,10 +20,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const copyBtn = document.getElementById("btnCopyRecipe");
     if (copyBtn) {
         copyBtn.addEventListener("click", () => {
-            const name = document.getElementById("pacienteNombre").value || "Paciente";
-            const date = document.getElementById("pacienteFecha").value || new Date().toISOString().split("T")[0];
-            const age = document.getElementById("pacienteEdad").value || "N/A";
-            const weight = Math.max(0, parseFloat(document.getElementById("peso").value) || 0);
+            const name = el("pacienteNombre").value || "Paciente";
+            const date = el("pacienteFecha").value || new Date().toISOString().split("T")[0];
+            const age = el("pacienteEdad").value || "N/A";
+            const weight = safeWeight(el("peso").value);
             
             const rateNpt = document.getElementById("rateNpt").innerText;
             const rateLipids = document.getElementById("rateLipids").innerText;
@@ -69,13 +69,11 @@ document.addEventListener("DOMContentLoaded", () => {
     calculate();
 });
 
-function el(id) { return document.getElementById(id); }
-
 function fetchInputs() {
     const aaTargetVal = Math.max(0, parseFloat(el("aaTarget")?.value) || 1.5);
     const inputs = {
         name: el("pacienteNombre").value || "Paciente",
-        weight: Math.max(0, parseFloat(el("peso").value) || 0),
+        weight: safeWeight(el("peso").value),
         liqTot: Math.max(0, parseFloat(el("liqTot").value) || 0),
         lipidsTarget: Math.max(0, parseFloat(el("lipids").value) || 0),
         otros: Math.max(0, parseFloat(el("otros").value) || 0),
@@ -274,13 +272,6 @@ function computeSolubility(vol) {
     return caConcMeqL + pConcMmolL;
 }
 
-const _alertSVG = {
-    info: `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm3.707 6.707l-4 4a1 1 0 01-1.414 0l-2-2a1 1 0 111.414-1.414L9 10.586l3.293-3.293a1 1 0 111.414 1.414z"/></svg>`,
-    warn: `<svg viewBox="0 0 20 20"><path d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 10-2 0 1 1 0 002 0zm-1-8a1 1 0 00-1 1v3a1 1 0 102 0V6a1 1 0 00-1-1z"/></svg>`,
-    danger: `<svg viewBox="0 0 20 20"><path d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"/></svg>`,
-    x: `<svg viewBox="0 0 20 20"><path d="M18.28 2.22a.75.75 0 00-1.06 0L11 8.44 4.78 2.22a.75.75 0 00-1.06 1.06L9.94 9.5l-6.22 6.22a.75.75 0 101.06 1.06L11 10.56l6.22 6.22a.75.75 0 101.06-1.06L12.06 9.5l6.22-6.22a.75.75 0 000-1.06z"/></svg>`,
-};
-
 function resetAllUI() {
     const ids = [
         "rateNpt","rateLipids","rateTotal",
@@ -313,7 +304,7 @@ function resetAllUI() {
     el("osmFill").style.width = "0%";
     el("osmFill").className = "progress-fill safe";
     el("osmAlert").className = "alert-message safe";
-    el("osmAlert").innerHTML = `${_alertSVG.info}<div>Ingrese un peso de cálculo válido para estimar la osmolaridad.</div>`;
+    el("osmAlert").innerHTML = `${ICONS.check}<div>Ingrese un peso de cálculo válido para estimar la osmolaridad.</div>`;
 
     const valSol = el("valSolubility");
     const solFill = el("solFill");
@@ -322,7 +313,7 @@ function resetAllUI() {
     if (solFill) { solFill.style.width = "0%"; solFill.className = "progress-fill safe"; }
     if (solAlert) {
         solAlert.className = "alert-message safe";
-        solAlert.innerHTML = `${_alertSVG.info}<div>Ingrese un peso de cálculo válido para evaluar la solubilidad.</div>`;
+        solAlert.innerHTML = `${ICONS.check}<div>Ingrese un peso de cálculo válido para evaluar la solubilidad.</div>`;
     }
 
     ["printSummaryAA","printSummaryLipids","printSummaryGIR","printSummaryCal","printSummaryNpcN"].forEach(id => {
@@ -378,15 +369,15 @@ function updateOsmolarityUI(osm) {
     if (osm < 800) {
         el("osmFill").className = "progress-fill safe";
         el("osmAlert").className = "alert-message safe";
-        el("osmAlert").innerHTML = `${_alertSVG.info}<div><strong>Vía de infusión segura:</strong> Osmolaridad óptima para infusión por <strong>vía periférica</strong> (<900 mOsm/L).</div>`;
+        el("osmAlert").innerHTML = `${ICONS.check}<div><strong>Vía de infusión segura:</strong> Osmolaridad óptima para infusión por <strong>vía periférica</strong> (<900 mOsm/L).</div>`;
     } else if (osm < 900) {
         el("osmFill").className = "progress-fill warning";
         el("osmAlert").className = "alert-message warning";
-        el("osmAlert").innerHTML = `${_alertSVG.warn}<div><strong>Límite seguro cercano:</strong> Osmolaridad en rango limítrofe para vía periférica. Monitorear estrechamente si no se usa vía central.</div>`;
+        el("osmAlert").innerHTML = `${ICONS.warn}<div><strong>Límite seguro cercano:</strong> Osmolaridad en rango limítrofe para vía periférica. Monitorear estrechamente si no se usa vía central.</div>`;
     } else {
         el("osmFill").className = "progress-fill danger";
         el("osmAlert").className = "alert-message danger";
-        el("osmAlert").innerHTML = `${_alertSVG.danger}<div><strong>Vía Central Requerida:</strong> La osmolaridad supera 900 mOsm/L. Requiere obligatoriamente <strong>Vía Venosa Central</strong> (catéter PICC, UVC) para evitar flebitis química.</div>`;
+        el("osmAlert").innerHTML = `${ICONS.danger}<div><strong>Vía Central Requerida:</strong> La osmolaridad supera 900 mOsm/L. Requiere obligatoriamente <strong>Vía Venosa Central</strong> (catéter PICC, UVC) para evitar flebitis química.</div>`;
     }
 }
 
@@ -401,11 +392,11 @@ function updateDextroseAlerts(vol, dex) {
             el("osmAlert").parentNode.appendChild(devAlert);
         }
         if (dex.limitWarning) {
-            devAlert.innerHTML = `${_alertSVG.danger}<div><strong>Error de Balance de Líquidos:</strong> Los líquidos enterales y no-NPT superan o igualan el total programado. El volumen de NPT es 0 mL.</div>`;
+            devAlert.innerHTML = `${ICONS.danger}<div><strong>Error de Balance de Líquidos:</strong> Los líquidos enterales y no-NPT superan o igualan el total programado. El volumen de NPT es 0 mL.</div>`;
         } else if (dex.v_remaining <= 0) {
-            devAlert.innerHTML = `${_alertSVG.danger}<div><strong>Error de Volumen en Bolsa:</strong> El volumen de aminoácidos y electrólitos agregados supera el total de la bolsa de NPT. Reduzca los requerimientos o aumente los líquidos.</div>`;
+            devAlert.innerHTML = `${ICONS.danger}<div><strong>Error de Volumen en Bolsa:</strong> El volumen de aminoácidos y electrólitos agregados supera el total de la bolsa de NPT. Reduzca los requerimientos o aumente los líquidos.</div>`;
         } else if (dex.i5 > 50) {
-            devAlert.innerHTML = `${_alertSVG.x}<div><strong>Error de Dextrosa:</strong> Se requiere una concentración del <strong>${dex.i5.toFixed(1)}%</strong>, lo cual supera el stock de D/A 50%. Reduzca el % de D/A o aumente el volumen de NPT.</div>`;
+            devAlert.innerHTML = `${ICONS.x}<div><strong>Error de Dextrosa:</strong> Se requiere una concentración del <strong>${dex.i5.toFixed(1)}%</strong>, lo cual supera el stock de D/A 50%. Reduzca el % de D/A o aumente el volumen de NPT.</div>`;
         }
     } else if (devAlert) {
         devAlert.parentNode.removeChild(devAlert);
@@ -424,15 +415,15 @@ function updateSolubilityUI(sol) {
         if (sol < 25) {
             if (solFill) solFill.className = "progress-fill safe";
             solAlert.className = "alert-message safe";
-            solAlert.innerHTML = `${_alertSVG.info}<div><strong>Mezcla Estable:</strong> Índice de solubilidad (${sol.toFixed(2)}) en nivel seguro (<25). Sin riesgo de precipitación de Fosfato de Calcio.</div>`;
+            solAlert.innerHTML = `${ICONS.check}<div><strong>Mezcla Estable:</strong> Índice de solubilidad (${sol.toFixed(2)}) en nivel seguro (<25). Sin riesgo de precipitación de Fosfato de Calcio.</div>`;
         } else if (sol <= 35) {
             if (solFill) solFill.className = "progress-fill warning";
             solAlert.className = "alert-message warning";
-            solAlert.innerHTML = `${_alertSVG.warn}<div><strong>Riesgo Potencial:</strong> Índice de solubilidad (${sol.toFixed(2)}) en rango de advertencia (25-35). Monitorear la presencia de partículas en la bolsa y usar filtro en línea durante la infusión.</div>`;
+            solAlert.innerHTML = `${ICONS.warn}<div><strong>Riesgo Potencial:</strong> Índice de solubilidad (${sol.toFixed(2)}) en rango de advertencia (25-35). Monitorear la presencia de partículas en la bolsa y usar filtro en línea durante la infusión.</div>`;
         } else {
             if (solFill) solFill.className = "progress-fill danger";
             solAlert.className = "alert-message danger";
-            solAlert.innerHTML = `${_alertSVG.danger}<div><strong>¡ALTO RIESGO DE PRECIPITACIÓN!:</strong> Índice de solubilidad (${sol.toFixed(2)}) excede el límite crítico (>35). Hay alto riesgo de precipitación cristalina de Fosfato de Calcio, lo cual puede obstruir capilares pulmonares. Reduzca la dosis de Calcio o Fósforo.</div>`;
+            solAlert.innerHTML = `${ICONS.danger}<div><strong>¡ALTO RIESGO DE PRECIPITACIÓN!:</strong> Índice de solubilidad (${sol.toFixed(2)}) excede el límite crítico (>35). Hay alto riesgo de precipitación cristalina de Fosfato de Calcio, lo cual puede obstruir capilares pulmonares. Reduzca la dosis de Calcio o Fósforo.</div>`;
         }
     }
 }

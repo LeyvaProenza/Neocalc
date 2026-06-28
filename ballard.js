@@ -130,19 +130,19 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     // --- UI Elements ---
-    const genderMaleBtn = document.getElementById("genderMale");
-    const genderFemaleBtn = document.getElementById("genderFemale");
+    const genderMaleBtn = el("genderMale");
+    const genderFemaleBtn = el("genderFemale");
 
-    const genitalesMContainer = document.getElementById("genitalesMContainer");
-    const genitalesFContainer = document.getElementById("genitalesFContainer");
+    const genitalesMContainer = el("genitalesMContainer");
+    const genitalesFContainer = el("genitalesFContainer");
 
     // Result elements
-    const totalScoreVal = document.getElementById("totalScoreVal");
-    const maturityBadge = document.getElementById("maturityBadge");
-    const gestationalAgeWeeks = document.getElementById("gestationalAgeWeeks");
-    const maturityClassification = document.getElementById("maturityClassification");
-    const neuromuscularScoreDisplay = document.getElementById("neuromuscularScoreDisplay");
-    const physicalScoreDisplay = document.getElementById("physicalScoreDisplay");
+    const totalScoreVal = el("totalScoreVal");
+    const maturityBadge = el("maturityBadge");
+    const gestationalAgeWeeks = el("gestationalAgeWeeks");
+    const maturityClassification = el("maturityClassification");
+    const neuromuscularScoreDisplay = el("neuromuscularScoreDisplay");
+    const physicalScoreDisplay = el("physicalScoreDisplay");
 
     // Toggle gender buttons
     if (genderMaleBtn && genderFemaleBtn) {
@@ -199,7 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Update the description text box below the options
-        const descBox = document.getElementById(`${criterion}Desc`);
+        const descBox = el(`${criterion}Desc`);
         if (descBox && descriptions[criterion]) {
             descBox.textContent = descriptions[criterion][value] || "Opción seleccionada.";
         }
@@ -352,12 +352,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const physPct = Math.max(0, Math.min(100, ((physScore - physMin) / physRange) * 100));
         const totPct  = Math.max(0, Math.min(100, ((totalScore - totalMin) / totalRange) * 100));
 
-        const nmBar   = document.getElementById('nmBar');
-        const physBar = document.getElementById('physBar');
-        const totBar  = document.getElementById('totalBar');
-        const nmLbl   = document.getElementById('nmBarLabel');
-        const physLbl = document.getElementById('physBarLabel');
-        const totLbl  = document.getElementById('totalBarLabel');
+        const nmBar   = el('nmBar');
+        const physBar = el('physBar');
+        const totBar  = el('totalBar');
+        const nmLbl   = el('nmBarLabel');
+        const physLbl = el('physBarLabel');
+        const totLbl  = el('totalBarLabel');
 
         if (nmBar)   nmBar.style.width   = nmPct   + '%';
         if (physBar) physBar.style.width  = physPct + '%';
@@ -385,9 +385,9 @@ document.addEventListener("DOMContentLoaded", () => {
         else if (weeksFloat <= 42) zoneColor = '#16a34a';
         else                      zoneColor = '#7c3aed';
 
-        const line  = document.getElementById('gaNeedleLine');
-        const dot   = document.getElementById('gaNeedleDot');
-        const label = document.getElementById('gaNeedleLabel');
+        const line  = el('gaNeedleLine');
+        const dot   = el('gaNeedleDot');
+        const label = el('gaNeedleLabel');
 
         if (line) {
             line.setAttribute('x1', xPos);
@@ -443,7 +443,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // ── 1. Web rings ──────────────────────────────────
-        const ringsEl = document.getElementById('radarWebRings');
+        const ringsEl = el('radarWebRings');
         if (ringsEl) {
             ringsEl.innerHTML = '';
             for (let l = 1; l <= levels; l++) {
@@ -463,7 +463,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // ── 2. Spokes ─────────────────────────────────────
-        const spokesEl = document.getElementById('radarSpokes');
+        const spokesEl = el('radarSpokes');
         if (spokesEl) {
             spokesEl.innerHTML = '';
             criteria.forEach((c, i) => {
@@ -479,7 +479,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // ── 3. Score polygon ──────────────────────────────
-        const polygonEl = document.getElementById('radarPolygon');
+        const polygonEl = el('radarPolygon');
         if (polygonEl) {
             const pts = criteria.map((c, i) => {
                 const norm = Math.max(0, (c.val - c.min) / (c.max - c.min));
@@ -494,7 +494,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // ── 4. Dots on each spoke ────────────────────────
-        const dotsEl = document.getElementById('radarDots');
+        const dotsEl = el('radarDots');
         if (dotsEl) {
             dotsEl.innerHTML = '';
             criteria.forEach((c, i) => {
@@ -512,7 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // ── 5. Labels with score values ────────────────────
-        const labelsEl = document.getElementById('radarLabels');
+        const labelsEl = el('radarLabels');
         if (labelsEl) {
             labelsEl.innerHTML = '';
             criteria.forEach((c, i) => {

@@ -596,9 +596,9 @@ const ANTIBIOTICS_DB = {
 };
 
 function renderNeoFaxTable(abKey, eg, epn, indication) {
-    const card = document.getElementById("neofaxTableCard");
-    const table = document.getElementById("neofaxReferenceTable");
-    const notesDiv = document.getElementById("neofaxReferenceNotes");
+    const card = el("neofaxTableCard");
+    const table = el("neofaxReferenceTable");
+    const notesDiv = el("neofaxReferenceNotes");
     
     if (!card || !table || !notesDiv) return;
     
@@ -651,7 +651,7 @@ function renderNeoFaxTable(abKey, eg, epn, indication) {
 
 function updateLanguageUI() {
     // Populate gestational age select options (Spanish only)
-    const egSelect = document.getElementById("egSelect");
+    const egSelect = el("egSelect");
     const egVal = egSelect.value;
     egSelect.innerHTML = "";
     const egOpts = [
@@ -668,7 +668,7 @@ function updateLanguageUI() {
     egSelect.value = egVal;
 
     // Populate antibiotic selector options
-    const abSelect = document.getElementById("abSelect");
+    const abSelect = el("abSelect");
     const abVal = abSelect.value;
     abSelect.innerHTML = "";
     for (const key in ANTIBIOTICS_DB) {
@@ -683,7 +683,7 @@ function updateLanguageUI() {
 }
 
 function populateAntibiotics() {
-    const abSelect = document.getElementById("abSelect");
+    const abSelect = el("abSelect");
     abSelect.innerHTML = "";
     for (const key in ANTIBIOTICS_DB) {
         const opt = document.createElement("option");
@@ -695,7 +695,7 @@ function populateAntibiotics() {
 }
 
 function onAntibioticChange() {
-    const key = document.getElementById("abSelect").value;
+    const key = el("abSelect").value;
     const ab = ANTIBIOTICS_DB[key];
     if (!ab) return;
 
@@ -705,32 +705,32 @@ function onAntibioticChange() {
         profilaxisOpt.style.display = ab.supportsProfilaxis ? "" : "none";
     }
     // Reset indication if profilaxis is selected for a non-profilaxis drug
-    const indicacionSelect = document.getElementById("indicacionSelect");
+    const indicacionSelect = el("indicacionSelect");
     if (indicacionSelect.value === "profilaxis" && !ab.supportsProfilaxis) {
         indicacionSelect.value = "sepsis";
     }
 
     // Populate presentation defaults
-    document.getElementById("vialMg").value = ab.defaultVial;
-    document.getElementById("dilutionMl").value = ab.defaultDil;
+    el("vialMg").value = ab.defaultVial;
+    el("dilutionMl").value = ab.defaultDil;
 
     calculateAntibiotic();
 }
 
 function calculateAntibiotic() {
-    const weight = parseFloat(document.getElementById("pesoAb").value) || 0;
-    const eg = parseInt(document.getElementById("egSelect").value) || 37;
-    const epn = parseFloat(document.getElementById("epnDays").value) || 0;
+    const weight = safeWeight(el("pesoAb").value);
+    const eg = parseInt(el("egSelect").value) || 37;
+    const epn = parseFloat(el("epnDays").value) || 0;
     
-    const abKey = document.getElementById("abSelect").value;
+    const abKey = el("abSelect").value;
     const ab = ANTIBIOTICS_DB[abKey];
-    const indication = document.getElementById("indicacionSelect").value;
+    const indication = el("indicacionSelect").value;
 
-    const vialMg = parseFloat(document.getElementById("vialMg").value) || 0;
-    const dilutionMl = parseFloat(document.getElementById("dilutionMl").value) || 0;
+    const vialMg = parseFloat(el("vialMg").value) || 0;
+    const dilutionMl = parseFloat(el("dilutionMl").value) || 0;
 
-    const safetyAlert = document.getElementById("abSafetyAlertBox");
-    const guideBox = document.getElementById("administrationGuideBox");
+    const safetyAlert = el("abSafetyAlertBox");
+    const guideBox = el("administrationGuideBox");
 
     if (!ab) return;
 
@@ -738,10 +738,10 @@ function calculateAntibiotic() {
     const unit = ab.unit || "mg";
     
     // Update labels in HTML for dynamic unit
-    const vialUnitSpan = document.getElementById("vialUnitSpan");
+    const vialUnitSpan = el("vialUnitSpan");
     if (vialUnitSpan) vialUnitSpan.innerText = unit;
 
-    const recipeMgLabel = document.getElementById("recipeMgLabel");
+    const recipeMgLabel = el("recipeMgLabel");
     if (recipeMgLabel) {
         recipeMgLabel.innerText = `Dosis Absoluta (${unit}):`;
     }
@@ -750,27 +750,27 @@ function calculateAntibiotic() {
     guideBox.innerHTML = ab.infoEs;
 
     if (weight <= 0) {
-        document.getElementById("calculatedAbVolume").innerText = "0.00";
-        document.getElementById("calculatedAbMgDisplay").innerText = `0.00 ${unit}`;
-        document.getElementById("suggestedDoseTextDisplay").innerText = "-";
-        document.getElementById("suggestedIntervalTextDisplay").innerText = "-";
-        document.getElementById("reconstitutionConcDisplay").innerText = "-";
-        document.getElementById("abMathFormulaDisplay").innerHTML = "";
-        document.getElementById("medicalIndicationText").innerHTML = "-";
+        el("calculatedAbVolume").innerText = "0.00";
+        el("calculatedAbMgDisplay").innerText = `0.00 ${unit}`;
+        el("suggestedDoseTextDisplay").innerText = "-";
+        el("suggestedIntervalTextDisplay").innerText = "-";
+        el("reconstitutionConcDisplay").innerText = "-";
+        el("abMathFormulaDisplay").innerHTML = "";
+        el("medicalIndicationText").innerHTML = "-";
 
         safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v6H9V5zm0 8h2v2H9v-2z"/></svg> <span>Por favor, ingrese un peso mayor a 0 kg.</span>`;
+        safetyAlert.innerHTML = alertHTML("error", "Por favor, ingrese un peso mayor a 0 kg.");
         return;
     }
 
     if (vialMg <= 0 || dilutionMl <= 0) {
-        document.getElementById("calculatedAbVolume").innerText = "0.00";
-        document.getElementById("calculatedAbMgDisplay").innerText = `0.00 ${unit}`;
-        document.getElementById("abMathFormulaDisplay").innerHTML = "";
-        document.getElementById("medicalIndicationText").innerHTML = "-";
+        el("calculatedAbVolume").innerText = "0.00";
+        el("calculatedAbMgDisplay").innerText = `0.00 ${unit}`;
+        el("abMathFormulaDisplay").innerHTML = "";
+        el("medicalIndicationText").innerHTML = "-";
 
         safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v6H9V5zm0 8h2v2H9v-2z"/></svg> <span>La concentración es 0. Verifique el vial y volumen de disolución.</span>`;
+        safetyAlert.innerHTML = alertHTML("error", "La concentración es 0. Verifique el vial y volumen de disolución.");
         return;
     }
 
@@ -779,7 +779,7 @@ function calculateAntibiotic() {
 
     // 2. Concentration of reconstituted mix
     const concMgMl = vialMg / dilutionMl;
-    document.getElementById("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
+    el("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
 
     // 3. Absolute dose (mg or UI)
     const absoluteDoseMg = weight * result.dose;
@@ -788,10 +788,10 @@ function calculateAntibiotic() {
     const volumeMl = absoluteDoseMg / concMgMl;
 
     // Display basic results
-    document.getElementById("calculatedAbMgDisplay").innerText = absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2) + " " + unit;
-    document.getElementById("calculatedAbVolume").innerText = volumeMl.toFixed(2);
-    document.getElementById("suggestedDoseTextDisplay").innerText = result.dose.toFixed(unit === "UI" ? 0 : 1) + " " + unit + "/kg";
-    document.getElementById("suggestedIntervalTextDisplay").innerText = `Cada ${result.interval} horas`;
+    el("calculatedAbMgDisplay").innerText = absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2) + " " + unit;
+    el("calculatedAbVolume").innerText = volumeMl.toFixed(2);
+    el("suggestedDoseTextDisplay").innerText = result.dose.toFixed(unit === "UI" ? 0 : 1) + " " + unit + "/kg";
+    el("suggestedIntervalTextDisplay").innerText = `Cada ${result.interval} horas`;
 
     // Generate copy-pasteable medical indication text (e.g. "vancomicina administrar 30 mg intravenoso en 60 minutos (15 mg/kg/dosis)")
     const drugNameLower = ab.name.toLowerCase();
@@ -816,7 +816,7 @@ function calculateAntibiotic() {
         plainIndication = `${drugNameLower} administrar cada ${result.interval} horas ${formattedRoundedDose} ${unit} ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
     }
     
-    const indicationEl = document.getElementById("medicalIndicationText");
+    const indicationEl = el("medicalIndicationText");
     indicationEl.innerHTML = displayIndication;
     indicationEl.dataset.plainText = plainIndication;
 
@@ -829,11 +829,11 @@ function calculateAntibiotic() {
         2. Concentración Vial = ${vialMg.toFixed(0)} ${unit} / ${dilutionMl.toFixed(0)} mL = <strong>${concMgMl.toFixed(2)} ${unit}/mL</strong><br>
         3. Volumen a inyectar = Dosis (${absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2)} ${unit}) / Conc (${concMgMl.toFixed(2)} ${unit}/mL) = <strong>${volumeMl.toFixed(2)} mL</strong>
     `;
-    document.getElementById("abMathFormulaDisplay").innerHTML = mathHtml;
+    el("abMathFormulaDisplay").innerHTML = mathHtml;
 
     // Safe confirmation
     safetyAlert.className = "alert-message safe";
-    safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm3.707 6.707l-4 4a1 1 0 01-1.414 0l-2-2a1 1 0 111.414-1.414L9 10.586l3.293-3.293a1 1 0 111.414 1.414z"/></svg> <span>Dosis e intervalo adecuados para la edad gestacional y posnatal del neonato.</span>`;
+    safetyAlert.innerHTML = alertHTML("check", "Dosis e intervalo adecuados para la edad gestacional y posnatal del neonato.");
 
     // Render NeoFax reference table
     renderNeoFaxTable(abKey, eg, epn, indication);
@@ -847,14 +847,14 @@ document.addEventListener("DOMContentLoaded", () => {
     populateAntibiotics();
 
     // Listeners
-    document.getElementById("abSelect").addEventListener("change", onAntibioticChange);
-    document.getElementById("indicacionSelect").addEventListener("change", calculateAntibiotic);
-    document.getElementById("egSelect").addEventListener("change", calculateAntibiotic);
+    el("abSelect").addEventListener("change", onAntibioticChange);
+    el("indicacionSelect").addEventListener("change", calculateAntibiotic);
+    el("egSelect").addEventListener("change", calculateAntibiotic);
     
     initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "1.5", calculateAntibiotic);
-    document.getElementById("epnDays").addEventListener("input", calculateAntibiotic);
-    document.getElementById("vialMg").addEventListener("input", calculateAntibiotic);
-    document.getElementById("dilutionMl").addEventListener("input", calculateAntibiotic);
+    el("epnDays").addEventListener("input", calculateAntibiotic);
+    el("vialMg").addEventListener("input", calculateAntibiotic);
+    el("dilutionMl").addEventListener("input", calculateAntibiotic);
 
     // Init UI
     updateLanguageUI();
