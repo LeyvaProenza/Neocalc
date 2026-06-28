@@ -2892,6 +2892,26 @@ footer {
     line-height: 1.3;
 }
 
+@media (max-width: 768px) {
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .result-column .active-dose-display {
+        font-size: 1.3rem;
+    }
+    .result-column .justify-between-font-9 {
+        font-size: 0.75rem;
+    }
+    details.guide-details summary {
+        font-size: 0.85rem;
+    }
+    details.guide-details .info-box {
+        font-size: 0.74rem;
+        padding: 0.5rem 0.6rem;
+    }
+}
+
 @media (max-width: 480px) {
     footer {
         padding: 0.4rem;
@@ -2912,5 +2932,37 @@ footer {
     .glucose-main-input input {
         font-size: 1.05rem;
         padding: 8px 6px;
+    }
+    /* Antibiotics mobile */
+    .result-column .active-dose-display {
+        font-size: 1.2rem;
+    }
+    .result-column .justify-between-font-9 {
+        font-size: 0.72rem;
+    }
+    .result-column .info-box {
+        padding: 0.5rem 0.6rem;
+    }
+    .result-column .formula-display {
+        font-size: 0.7rem;
+        padding: 0.5rem;
+    }
+    .result-column .actions-panel {
+        gap: 4px;
+    }
+    details.guide-details summary {
+        font-size: 0.82rem;
+        padding: 0.4rem 0;
+    }
+    details.guide-details .info-box {
+        font-size: 0.72rem;
+        padding: 0.5rem;
+    }
+    #neofaxReferenceTable {
+        font-size: 0.68rem;
+    }
+    #neofaxReferenceTable th,
+    #neofaxReferenceTable td {
+        padding: 0.2rem 0.3rem;
     }
 }
