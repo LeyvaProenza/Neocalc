@@ -40,6 +40,7 @@ const ANTIBIOTICS_DB = {
                 { cond: (eg, epn) => eg <= 34 && epn <= 7, data: ["≤ 34 semanas", "0 a 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
                 { cond: (eg, epn) => eg <= 34 && epn > 7 && epn <= 28, data: ["≤ 34 semanas", "8 a 28 días", "75 mg/kg", "Cada 12 horas", "IV / IM"] },
                 { cond: (eg, epn) => eg > 34 && epn <= 28, data: ["> 34 semanas", "≤ 28 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
+                { cond: (eg, epn) => eg > 34 && epn > 28, data: ["> 34 semanas", "> 28 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier edad (Meningitis)", "0 a 7 días", "100 mg/kg", "Cada 8 horas", "IV"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn > 7, data: ["Cualquier edad (Meningitis)", "≥ 8 días", "75 mg/kg", "Cada 6 horas", "IV"] }
             ],
@@ -57,7 +58,7 @@ const ANTIBIOTICS_DB = {
             let dose = 4.0;
             let interval = 24;
 
-            if (pma <= 29) {
+            if (pma < 30) {
                 if (epn <= 7) {
                     dose = 5.0;
                     interval = 48;
@@ -87,9 +88,9 @@ const ANTIBIOTICS_DB = {
             title: "Gentamicina — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 7, data: ["≤ 29 semanas*", "0 a 7 días", "5 mg/kg", "Cada 48 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 7 && epn <= 28, data: ["≤ 29 semanas*", "8 a 28 días", "4 mg/kg", "Cada 36 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn >= 29, data: ["≤ 29 semanas*", "≥ 29 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 7, data: ["< 30 semanas", "0 a 7 días", "5 mg/kg", "Cada 48 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 7 && epn <= 28, data: ["< 30 semanas", "8 a 28 días", "4 mg/kg", "Cada 36 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn >= 29, data: ["< 30 semanas", "≥ 29 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "4.5 mg/kg", "Cada 36 horas", "IV / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7; }, data: ["30 a 34 semanas", "≥ 8 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
                 { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "4 mg/kg", "Cada 24 horas", "IV / IM"] }
@@ -171,7 +172,7 @@ const ANTIBIOTICS_DB = {
                     interval = eg < 32 ? 8 : 6;
                 }
             } else {
-                if (epn < 7) {
+                if (epn <= 7) {
                     dose = 50.0;
                     interval = 12;
                 } else {
@@ -185,7 +186,7 @@ const ANTIBIOTICS_DB = {
             title: "Cefotaxima — NeoFax 2026",
             headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn, ind) => ind !== "meningitis" && epn < 7, data: ["Cualquier EG", "< 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
+                { cond: (eg, epn, ind) => ind !== "meningitis" && epn <= 7, data: ["Cualquier EG", "≤ 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
                 { cond: (eg, epn, ind) => ind !== "meningitis" && eg < 32 && epn >= 7, data: ["< 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
                 { cond: (eg, epn, ind) => ind !== "meningitis" && eg >= 32 && epn >= 7, data: ["≥ 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 6 horas", "IV / IM"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier EG (Meningitis)", "0 a 7 días", "100–150 mg/kg/día", "Dividido c/ 8–12h", "IV"] },
