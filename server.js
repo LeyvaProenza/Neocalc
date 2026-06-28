@@ -1,10 +1,19 @@
-const http = require('http');
-const fs = require('fs');
-const path = require('path');
-const { exec } = require('child_process');
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { exec } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const PORT = 8000;
 const DB_FILE = path.join(__dirname, 'patients.json');
+const API_TOKEN = process.env.NEO_API_KEY || null;
+
+if (!API_TOKEN) {
+    console.log('⚠️  ADVERTENCIA: NEO_API_KEY no configurada. POST /api/patients no tiene autenticación.');
+}
 
 const MIME_TYPES = {
     '.html': 'text/html; charset=utf-8',
@@ -38,6 +47,15 @@ const server = http.createServer((req, res) => {
             });
             return;
         } else if (req.method === 'POST') {
+            // Require API key for write operations if configured
+            if (API_TOKEN) {
+                const providedKey = req.headers['x-api-key'];
+                if (!providedKey || providedKey !== API_TOKEN) {
+                    res.writeHead(401, { 'Content-Type': 'application/json' });
+                    res.end(JSON.stringify({ error: 'Unauthorized. Provide x-api-key header.' }));
+                    return;
+                }
+            }
             let body = '';
             req.on('data', chunk => {
                 body += chunk.toString();
