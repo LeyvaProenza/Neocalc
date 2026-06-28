@@ -38,7 +38,7 @@ const DRUGS_DB = {
         defaultDil: 2,
         unit: "mg",
         adminMethod: "intravenoso lento en 15–30 minutos (o vía oral)",
-        infoEs: "<strong>Presentación:</strong> Solución IV 120 mg/2 mL (60 mg/mL) / 50 mg/mL.<br><strong>Administración:</strong> Infundir IV lento (no exceder 1 mg/kg/min).<br><strong>Clínica:</strong> Anticonvulsivante de primera línea. En < 1500 g, considerar reducir carga.",
+        infoEs: "<strong>Presentación:</strong> Solución IV 120 mg/2 mL (60 mg/mL) / Solución Oral 4 mg/mL y 2 mg/mL.<br><strong>Administración:</strong> Infundir IV lento (no exceder 1 mg/kg/min).<br><strong>Clínica:</strong> Anticonvulsivante de primera línea. En < 1500 g, considerar reducir carga.",
         hasLoadingDose: true,
         loadingDose: 20.0,
         calc: function(weight, indication) {
@@ -48,9 +48,8 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Solución IV (120 mg/2 mL = 60 mg/mL)", conc: 60 },
-            { name: "Solución IV (50 mg/mL)", conc: 50 },
             { name: "Solución Oral (4 mg/mL)", conc: 4 },
-            { name: "Elixir (15 mg/5 mL = 3 mg/mL)", conc: 3 }
+            { name: "Solución Oral (2 mg/mL)", conc: 2 }
         ]
     },
 
