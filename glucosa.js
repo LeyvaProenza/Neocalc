@@ -63,21 +63,6 @@ window.movePriority = function(id, direction) {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-    // Theme
-    const themeBtn = document.getElementById("themeToggle");
-    const savedTheme = localStorage.getItem("neoCalcTheme") || "light";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    if (themeBtn) themeBtn.innerHTML = savedTheme === "dark" ? "☀️" : "🌙";
-
-    if (themeBtn) {
-        themeBtn.addEventListener("click", () => {
-            const current = document.documentElement.getAttribute("data-theme");
-            const next = current === "dark" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", next);
-            localStorage.setItem("neoCalcTheme", next);
-            themeBtn.innerHTML = next === "dark" ? "☀️" : "🌙";
-        });
-    }
 
     // Priorities toggle
     const toggleBtn = document.getElementById("prioritiesToggle");

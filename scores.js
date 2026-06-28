@@ -1,21 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // Theme initialization and toggle
-    const themeBtn = document.getElementById("themeToggle");
-    const savedTheme = localStorage.getItem("neoCalcTheme") || "light";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    if (themeBtn) {
-        themeBtn.innerHTML = savedTheme === "dark" ? "☀️" : "🌙";
-    }
-
-    if (themeBtn) {
-        themeBtn.addEventListener("click", () => {
-            const currentTheme = document.documentElement.getAttribute("data-theme");
-            const newTheme = currentTheme === "dark" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", newTheme);
-            localStorage.setItem("neoCalcTheme", newTheme);
-            themeBtn.innerHTML = newTheme === "dark" ? "☀️" : "🌙";
-        });
-    }
 
     // --- State Management ---
     let activeTab = "apgar"; // apgar, silverman, downes, nips, abstinencia, wat1, pippr, cries, capurro, kramer, sarnat, bell
