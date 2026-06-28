@@ -1047,8 +1047,9 @@ table.recipe-table tr.lipid-row {
 /* Nutrition layout specifics */
 .nutrition-grid {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 1fr 1.3fr;
     gap: 0.8rem;
+    align-items: center;
 }
 
 @media (max-width: 768px) {
@@ -2964,5 +2965,49 @@ footer {
     #neofaxReferenceTable th,
     #neofaxReferenceTable td {
         padding: 0.2rem 0.3rem;
+    }
+}
+
+/* Mobile Tab Switcher */
+.mobile-tabs {
+    display: none;
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    padding: 4px;
+    gap: 4px;
+    box-sizing: border-box;
+}
+
+.mobile-tab-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.mobile-tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
+    .mobile-tabs {
+        display: flex;
+    }
+    .app-container.active-tab-inputs .result-column {
+        display: none !important;
+    }
+    .app-container.active-tab-results .input-column {
+        display: none !important;
     }
 }

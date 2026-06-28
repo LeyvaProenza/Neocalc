@@ -284,16 +284,9 @@ function resetAllUI() {
         const e = el(id); if (e) e.innerText = "0.00";
     });
 
-    el("metricTotNoNpt").innerText = "0.00 mL";
-    el("metricVr").innerText = "0.00 mL";
-    el("metricConstante").innerText = "0.0000";
 
-    el("valTotalCal").innerText = "0.00 kcal/d";
-    el("valCalKgD").innerText = "0.00 kcal/kg/d";
-    el("valNpcN").innerText = "N/A";
 
-    const badgeNpcN = el("badgeNpcN");
-    if (badgeNpcN) badgeNpcN.style.display = "none";
+
 
     el("pctHc").innerText = "0.0%";
     el("pctLip").innerText = "0.0%";
@@ -316,8 +309,8 @@ function resetAllUI() {
         solAlert.innerHTML = `${ICONS.check}<div>Ingrese un peso de cálculo válido para evaluar la solubilidad.</div>`;
     }
 
-    ["printSummaryAA","printSummaryLipids","printSummaryGIR","printSummaryCal","printSummaryNpcN"].forEach(id => {
-        const e = el(id); if (e) e.innerText = id === "printSummaryNpcN" ? "N/A" : "0.0";
+    ["printSummaryAA","printSummaryLipids","printSummaryVIG","printSummaryCal"].forEach(id => {
+        const e = el(id); if (e) e.innerText = "0.0";
     });
 
     el("adeqProtein").innerHTML = "<span>0.00 g/kg/d</span>";
@@ -356,9 +349,7 @@ function updateRecipeUI(inp, vol, dex) {
     const nptTotalPreparedVal = dex.errorDextrose ? vol.d25_sumAddedVols + Math.max(0, dex.v_remaining) : (dex.daLowVol + dex.daHighVol + vol.d25_sumAddedVols);
     el("valTotalPrepared").innerText = nptTotalPreparedVal.toFixed(2);
 
-    el("metricTotNoNpt").innerText = vol.totNoNpt.toFixed(2) + " mL";
-    el("metricVr").innerText = vol.vr.toFixed(2) + " mL";
-    el("metricConstante").innerText = vol.constante.toFixed(4);
+
 }
 
 function updateOsmolarityUI(osm) {
@@ -429,23 +420,6 @@ function updateSolubilityUI(sol) {
 }
 
 function updateAdequacyUI(cal, npcNRatio) {
-    el("valTotalCal").innerText = cal.totalCal.toFixed(2) + " kcal/d";
-    el("valCalKgD").innerText = cal.calKgD.toFixed(2) + " kcal/kg/d";
-    el("valNpcN").innerText = cal.npcNRatio > 0 ? cal.npcNRatio.toFixed(2) : "N/A";
-
-    const badgeNpcN = el("badgeNpcN");
-    if (badgeNpcN) {
-        if (cal.npcNRatio > 0) {
-            badgeNpcN.style.display = "inline-flex";
-            const cls = cal.npcNRatio < 100 ? "danger" : cal.npcNRatio < 150 ? "warning" : cal.npcNRatio > 200 ? "danger" : "safe";
-            const txt = cal.npcNRatio < 150 ? "Bajo" : cal.npcNRatio > 200 ? "Alto" : "Adecuado";
-            badgeNpcN.className = `status-badge ${cls}`;
-            badgeNpcN.innerText = txt;
-        } else {
-            badgeNpcN.style.display = "none";
-        }
-    }
-
     el("pctHc").innerText = cal.pctHc.toFixed(1) + "%";
     el("pctLip").innerText = cal.pctLip.toFixed(1) + "%";
     el("pctProt").innerText = cal.pctProt.toFixed(1) + "%";
@@ -453,14 +427,12 @@ function updateAdequacyUI(cal, npcNRatio) {
 
     const printSummaryAA = el("printSummaryAA");
     const printSummaryLipids = el("printSummaryLipids");
-    const printSummaryGIR = el("printSummaryGIR");
+    const printSummaryVIG = el("printSummaryVIG");
     const printSummaryCal = el("printSummaryCal");
-    const printSummaryNpcN = el("printSummaryNpcN");
     if (printSummaryAA) printSummaryAA.innerText = cal.actualProtein.toFixed(2) + " g/kg/d";
     if (printSummaryLipids) printSummaryLipids.innerText = cal.actualLipids.toFixed(2) + " g/kg/d";
-    if (printSummaryGIR) printSummaryGIR.innerText = cal.actualGIR.toFixed(1) + " mg/kg/min";
+    if (printSummaryVIG) printSummaryVIG.innerText = cal.actualGIR.toFixed(1) + " mg/kg/min";
     if (printSummaryCal) printSummaryCal.innerText = cal.calKgDNpt.toFixed(1) + " kcal/kg/d";
-    if (printSummaryNpcN) printSummaryNpcN.innerText = cal.npcNRatio > 0 ? cal.npcNRatio.toFixed(1) + ":1" : "N/A";
 
     function setBadge(id, val, fmt, low, high, unit) {
         const e = el(id);
@@ -499,9 +471,7 @@ function calculate() {
     const vol = computeVolumes(inp);
     const dex = computeDextrose(vol, inp.pctDa);
 
-    el("rateNpt").innerText = vol.nptInfusionRate.toFixed(2);
-    el("rateLipids").innerText = vol.lipidsInfusionRate.toFixed(2);
-    el("rateTotal").innerText = vol.totalIvRate.toFixed(2);
+
     const printRateNpt = el("printRateNpt");
     const printRateLipids = el("printRateLipids");
     const printRateTotal = el("printRateTotal");
