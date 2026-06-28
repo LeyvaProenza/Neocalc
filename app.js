@@ -25,9 +25,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const age = el("pacienteEdad").value || "N/A";
             const weight = safeWeight(el("peso").value);
             
-            const rateNpt = document.getElementById("rateNpt").innerText;
-            const rateLipids = document.getElementById("rateLipids").innerText;
-            const rateTotal = document.getElementById("rateTotal").innerText;
+            const rateNpt = el("rateNpt").innerText;
+            const rateLipids = el("rateLipids").innerText;
+            const rateTotal = el("rateTotal").innerText;
             
             let recipeText = `RECETA DE PREPARACIÓN DE NPT NEONATAL\n`;
             recipeText += `=====================================\n`;
