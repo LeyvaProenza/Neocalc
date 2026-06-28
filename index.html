@@ -223,30 +223,30 @@
 
         @media (max-width: 640px) {
             .hub-hero {
-                padding: 1rem 0.8rem 0.6rem;
+                display: none !important;
             }
-            .hub-hero h2 {
-                font-size: 1.15rem;
-                margin-bottom: 0.2rem;
-            }
-            .hub-hero p { display: none; }
-            .hub-stats { display: none; }
             .hub-notice {
-                padding: 0.5rem 0.7rem;
-                gap: 0.5rem;
-                margin-bottom: 1rem;
+                display: none !important;
             }
-            .hub-notice-badge {
-                width: 26px; height: 26px;
-                font-size: 0.85rem;
-                border-radius: 6px;
+            header {
+                padding: 0.4rem 0.75rem !important;
+                min-height: 44px !important;
             }
-            .hub-notice h4 { font-size: 0.72rem; }
-            .hub-notice p { display: none; }
-            .hub-container { padding: 0.4rem 0.5rem; }
+            header h1 {
+                font-size: 0.95rem !important;
+            }
+            header h1 svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+            header p {
+                display: none !important;
+            }
+            .hub-container { padding: 0.75rem 0.6rem; }
             .hub-section-title {
-                font-size: 0.68rem;
-                margin-bottom: 0.4rem;
+                font-size: 0.7rem !important;
+                margin-top: 0.5rem;
+                margin-bottom: 0.5rem !important;
                 letter-spacing: 0.5px;
             }
             .hub-grid, .hub-grid.active {
@@ -282,6 +282,20 @@
             }
             .hub-grid.dev-grid {
                 margin-bottom: 0.4rem;
+            }
+            .footer-disclaimer {
+                font-size: 0.65rem;
+                color: var(--hub-muted);
+                line-height: 1.4;
+                background: var(--hub-surface);
+                border: 1px solid var(--hub-border);
+                border-radius: 8px;
+                padding: 0.6rem 0.8rem;
+                margin-bottom: 1rem;
+                text-align: left;
+            }
+            [data-theme="dark"] .footer-disclaimer {
+                background: var(--bg-card);
             }
         }
     </style>
@@ -454,6 +468,9 @@
     </div>
 
     <footer>
+        <div class="footer-disclaimer">
+            ⚠️ <strong>Soporte Clínico de Precisión:</strong> NeoCalc IESS es una herramienta de soporte basada en guías ASPEN, ESPGHAN y NeoFax/Micromedex 2026. La decisión clínica final y validación de las dosis corresponden exclusivamente al médico tratante.
+        </div>
         <p>NeoCalc IESS v1.0.0 — Basado en NeoFax/Micromedex 2026</p>
     </footer>
 
