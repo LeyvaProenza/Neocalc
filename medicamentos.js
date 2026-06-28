@@ -843,19 +843,6 @@ function copyIndicationToClipboard() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const themeBtn = document.getElementById("themeToggle");
-    const savedTheme = localStorage.getItem("neoCalcTheme") || "light";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    if (themeBtn) themeBtn.innerHTML = savedTheme === "dark" ? "☀️" : "🌙";
-    if (themeBtn) {
-        themeBtn.addEventListener("click", () => {
-            const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", t);
-            localStorage.setItem("neoCalcTheme", t);
-            themeBtn.innerHTML = t === "dark" ? "☀️" : "🌙";
-        });
-    }
-
     populateMedications();
 
     document.getElementById("medSelect").addEventListener("change", onMedicationChange);

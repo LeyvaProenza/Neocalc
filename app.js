@@ -1,21 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // Theme initialization and toggle
-    const themeBtn = document.getElementById("themeToggle");
-    const savedTheme = localStorage.getItem("neoCalcTheme") || "light";
-    document.documentElement.setAttribute("data-theme", savedTheme);
-    if (themeBtn) {
-        themeBtn.innerHTML = savedTheme === "dark" ? "☀️" : "🌙";
-    }
-    
-    if (themeBtn) {
-        themeBtn.addEventListener("click", () => {
-            const currentTheme = document.documentElement.getAttribute("data-theme");
-            const newTheme = currentTheme === "dark" ? "light" : "dark";
-            document.documentElement.setAttribute("data-theme", newTheme);
-            localStorage.setItem("neoCalcTheme", newTheme);
-            themeBtn.innerHTML = newTheme === "dark" ? "☀️" : "🌙";
-        });
-    }
 
     // Initialize registration date to today's date
     const dateInput = document.getElementById("pacienteFecha");
