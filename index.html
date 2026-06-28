@@ -14,6 +14,7 @@
             --hub-accent: #0284c7;
             --hub-accent-soft: #e0f2fe;
             --hub-muted: #64748b;
+            --hub-text: #0f172a;
         }
         [data-theme="dark"] {
             --hub-bg: #0f172a;
@@ -22,6 +23,12 @@
             --hub-accent: #38bdf8;
             --hub-accent-soft: #0c2d48;
             --hub-muted: #94a3b8;
+            --hub-text: #f8fafc;
+        }
+
+        body {
+            background-color: var(--hub-bg) !important;
+            color: var(--hub-text) !important;
         }
 
         * { box-sizing: border-box; }
@@ -104,8 +111,8 @@
         .hub-card {
             text-decoration: none;
             color: inherit;
-            background: var(--hub-surface);
-            border: 1px solid var(--hub-border);
+            background: var(--hub-surface) !important;
+            border: 1px solid var(--hub-border) !important;
             border-radius: 12px;
             padding: 1.25rem;
             display: flex;
@@ -127,10 +134,9 @@
         .hub-card:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 24px rgba(0,0,0,0.06);
-            border-color: var(--primary);
+            border-color: var(--primary) !important;
         }
         .hub-card:hover::before { opacity: 1; }
-        [data-theme="dark"] .hub-card { background: var(--bg-card); }
         [data-theme="dark"] .hub-card:hover { box-shadow: 0 8px 24px rgba(56,189,248,0.08); }
 
         .hub-card.disabled {
@@ -242,7 +248,7 @@
             header p {
                 display: none !important;
             }
-            .hub-container { padding: 0.75rem 0.6rem; }
+            .hub-container { padding: 0.75rem 0.35rem !important; }
             .hub-section-title {
                 font-size: 0.7rem !important;
                 margin-top: 0.5rem;
@@ -338,13 +344,7 @@
 
     <div class="hub-container">
 
-        <div class="hub-notice">
-            <div class="hub-notice-badge">⚕</div>
-            <div>
-                <h4>Orientación Clínica y Seguridad Neonatal</h4>
-                <p>Basada en guías <strong>ASPEN</strong>, <strong>ESPGHAN</strong> y <strong>NeoFax/Micromedex 2026</strong>. Herramienta de soporte — la decisión clínica final corresponde al médico tratante.</p>
-            </div>
-        </div>
+
 
         <div class="hub-section-title">Herramientas Activas</div>
         <div class="hub-grid active">

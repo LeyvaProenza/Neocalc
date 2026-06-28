@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NeoCalc IESS Hub — Portal de herramientas de precisión y cálculo clínico en neonatología y pediatría.">
+    <title>NeoCalc IESS — Hub Clínico</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        :root {
+            --hub-bg: #f8fafc;
+            --hub-surface: #ffffff;
+            --hub-border: #e2e8f0;
+            --hub-accent: #0284c7;
+            --hub-accent-soft: #e0f2fe;
+            --hub-muted: #64748b;
+            --hub-text: #0f172a;
+        }
+        [data-theme="dark"] {
+            --hub-bg: #0f172a;
+            --hub-surface: #1e293b;
+            --hub-border: #334155;
+            --hub-accent: #38bdf8;
+            --hub-accent-soft: #0c2d48;
+            --hub-muted: #94a3b8;
+            --hub-text: #f8fafc;
+        }
+
+        body {
+            background-color: var(--hub-bg) !important;
+            color: var(--hub-text) !important;
+        }
+
+        * { box-sizing: border-box; }
+
+        .hub-hero {
+            background: linear-gradient(135deg, var(--hub-accent-soft) 0%, transparent 60%);
+            border-bottom: 1px solid var(--hub-border);
+            padding: 3rem 1.5rem 2rem;
+            text-align: center;
+        }
+        .hub-hero h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 0 0 0.5rem;
+            letter-spacing: -0.5px;
+        }
+        .hub-hero p {
+            color: var(--hub-muted);
+            font-size: 0.95rem;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+        .hub-stats {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-top: 1.25rem;
+        }
+        .hub-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+        .hub-stat-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .hub-stat-label {
+            font-size: 0.68rem;
+            color: var(--hub-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hub-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .hub-section-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--hub-muted);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hub-section-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--hub-border);
+        }
+
+        .hub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .hub-grid.active { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+        .hub-card {
+            text-decoration: none;
+            color: inherit;
+            background: var(--hub-surface) !important;
+            border: 1px solid var(--hub-border) !important;
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .hub-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), #0d9488);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .hub-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            border-color: var(--primary) !important;
+        }
+        .hub-card:hover::before { opacity: 1; }
+        [data-theme="dark"] .hub-card:hover { box-shadow: 0 8px 24px rgba(56,189,248,0.08); }
+
+        .hub-card.disabled {
+            opacity: 0.45;
+            pointer-events: none;
+            filter: grayscale(0.3);
+        }
+
+        .hub-card-icon {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center; justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .hub-card:hover .hub-card-icon {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .hub-card h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+        .hub-card p {
+            font-size: 0.78rem;
+            color: var(--hub-muted);
+            line-height: 1.4;
+            margin: 0;
+            flex-grow: 1;
+        }
+        .hub-card .hub-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 3px 8px;
+            border-radius: 99px;
+            background: var(--primary-light);
+            color: var(--primary);
+            align-self: flex-start;
+        }
+        .hub-card .hub-pill.warn {
+            background: #fef3c7;
+            color: #b45309;
+        }
+        [data-theme="dark"] .hub-card .hub-pill.warn {
+            background: #451a03;
+            color: #fbbf24;
+        }
+
+        .hub-notice {
+            background: var(--hub-surface);
+            border: 1px solid var(--hub-border);
+            border-radius: 12px;
+            padding: 0.9rem 1.15rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .hub-notice-badge {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #0284c7, #0d9488);
+            color: #fff;
+            display: flex;
+            align-items: center; justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .hub-notice h4 { margin: 0 0 2px; font-size: 0.82rem; font-weight: 700; color: var(--text-primary); }
+        .hub-notice p { margin: 0; font-size: 0.74rem; color: var(--hub-muted); line-height: 1.35; }
+
+        .hub-grid.dev-grid.collapsed {
+            display: none;
+        }
+        .toggle-arrow.open {
+            transform: rotate(180deg);
+        }
+
+        @media (max-width: 640px) {
+            .hub-hero {
+                display: none !important;
+            }
+            .hub-notice {
+                display: none !important;
+            }
+            header {
+                padding: 0.4rem 0.75rem !important;
+                min-height: 44px !important;
+            }
+            header h1 {
+                font-size: 0.95rem !important;
+            }
+            header h1 svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+            header p {
+                display: none !important;
+            }
+            .hub-container { padding: 0.75rem 0.35rem !important; }
+            .hub-section-title {
+                font-size: 0.7rem !important;
+                margin-top: 0.5rem;
+                margin-bottom: 0.5rem !important;
+                letter-spacing: 0.5px;
+            }
+            .hub-grid, .hub-grid.active {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+                margin-bottom: 0.8rem;
+            }
+            .hub-card {
+                display: flex;
+                flex-direction: row;
+                align-items: center;
+                padding: 0.65rem 0.9rem;
+                gap: 0.9rem;
+                border-radius: 10px;
+                min-height: 52px;
+            }
+            .hub-card::before { height: 2px; }
+            .hub-card h3 {
+                font-size: 0.84rem;
+                line-height: 1.2;
+                margin: 0;
+                text-align: left;
+            }
+            .hub-card p { display: none; }
+            .hub-card .hub-pill { display: none; }
+            .hub-card-icon {
+                width: 32px; height: 32px;
+                border-radius: 8px;
+                margin: 0;
+            }
+            .hub-card-icon svg {
+                width: 16px; height: 16px;
+            }
+            .hub-grid.dev-grid {
+                margin-bottom: 0.4rem;
+            }
+            .footer-disclaimer {
+                font-size: 0.65rem;
+                color: var(--hub-muted);
+                line-height: 1.4;
+                background: var(--hub-surface);
+                border: 1px solid var(--hub-border);
+                border-radius: 8px;
+                padding: 0.6rem 0.8rem;
+                margin-bottom: 1rem;
+                text-align: left;
+            }
+            [data-theme="dark"] .footer-disclaimer {
+                background: var(--bg-card);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div>
+            <h1>
+                <svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;">
+                    <rect x="4" y="2" width="16" height="20" rx="2"/>
+                    <rect x="7" y="5" width="10" height="4" rx="0.5"/>
+                    <circle cx="8.5" cy="12" r="0.8" fill="currentColor"/>
+                    <circle cx="12" cy="12" r="0.8" fill="currentColor"/>
+                    <circle cx="15.5" cy="12" r="0.8" fill="currentColor"/>
+                    <circle cx="8.5" cy="15.5" r="0.8" fill="currentColor"/>
+                    <circle cx="12" cy="15.5" r="0.8" fill="currentColor"/>
+                    <circle cx="15.5" cy="15.5" r="0.8" fill="currentColor"/>
+                    <circle cx="8.5" cy="19" r="0.8" fill="currentColor"/>
+                    <line x1="11" y1="19" x2="16" y2="19" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                NeoCalc IESS
+            </h1>
+            <p>Portal de Herramientas Clínicas en Neonatología</p>
+        </div>
+        <div class="header-controls">
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <div class="hub-hero">
+        <h2>Herramientas Clínicas de Precisión</h2>
+        <p>Cálculo, dosificación y soporte clínico para pacientes neonatales y pediátricos críticos</p>
+        <div class="hub-stats">
+            <div class="hub-stat"><span class="hub-stat-val">37</span><span class="hub-stat-label">Fármacos</span></div>
+            <div class="hub-stat"><span class="hub-stat-val">8</span><span class="hub-stat-label">Herramientas</span></div>
+            <div class="hub-stat"><span class="hub-stat-val">NeoFax</span><span class="hub-stat-label">2026</span></div>
+        </div>
+    </div>
+
+    <div class="hub-container">
+
+
+
+        <div class="hub-section-title">Herramientas Activas</div>
+        <div class="hub-grid active">
+
+            <a href="nutricion.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                </div>
+                <h3>Nutrición Parenteral</h3>
+                <p>Formulación completa de NPT Neonatal: balance de líquidos, macronutrientes, osmolaridad y solubilidad Ca/P.</p>
+            </a>
+
+            <a href="antibioticos.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                </div>
+                <h3>Antibióticos / Antimicóticos</h3>
+                <p>Dosificación precisa por EG, EPN y peso según NeoFax 2026. Incluye tablas de referencia y antimicóticos.</p>
+                <span class="hub-pill">15 fármacos</span>
+            </a>
+
+            <a href="medicamentos.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M6 2h12v2H6V2zm0 4h12v2H6V6zm0 4h8v2H6v-2zm-2 4h16c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-4c0-1.1.9-2 2-2z"/></svg>
+                </div>
+                <h3>Medicamentos Generales</h3>
+                <p>Dosificación por peso con ajuste automático según presentación. 24 fármacos frecuentes en UCIN.</p>
+                <span class="hub-pill">24 fármacos</span>
+            </a>
+
+            <a href="glucosa.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z"/></svg>
+                </div>
+                <h3>Mezclas de Glucosa</h3>
+                <p>Doble mezcla con algoritmo de bracketing o prioridad de stock de dextrosas.</p>
+            </a>
+
+            <a href="infusiones.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                </div>
+                <h3>Infusiones Continuas</h3>
+                <p>Matriz interactiva de sedación, vasoactivos y anticonvulsivantes. Calculadora individual de precisión.</p>
+                <span class="hub-pill warn">Validar</span>
+            </a>
+
+            <a href="bilirrubina.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                    </svg>
+                </div>
+                <h3>Hiperbilirrubinemia</h3>
+                <p>Umbrales de fototerapia y exanguinotransfusión según curvas NICE 2026.</p>
+            </a>
+
+            <a href="scores.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                    </svg>
+                </div>
+                <h3>Scores Neonatales</h3>
+                <p>APGAR, Silverman-Andersen, Downes, NIPS y Finnegan en calculadora unificada.</p>
+            </a>
+
+
+
+        </div>
+
+        <div class="hub-section-title" id="devSectionHeader" style="cursor:pointer;align-items:center;" onclick="document.getElementById('devGrid').classList.toggle('collapsed');this.querySelector('.toggle-arrow').classList.toggle('open');">
+            <span>En Desarrollo</span><span class="toggle-arrow" style="margin-left:auto;transition:transform 0.2s;font-size:0.7rem;">▼</span>
+        </div>
+        <div class="hub-grid dev-grid" id="devGrid">
+
+            <div class="hub-card disabled">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+                <h3>Hoja de Paro</h3>
+                <p>Reanimación cardiopulmonar pediátrica y neonatal: adrenalina, atropina, bicarbonato y desfibrilación.</p>
+            </div>
+
+            <div class="hub-card disabled">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/></svg></div>
+                <h3>Manejo de Shock</h3>
+                <p>Soporte hemodinámico: reanimación con fluidos y ajuste de inotrópicos / vasoactivos.</p>
+            </div>
+
+            <div class="hub-card disabled">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+                <h3>Manejo de Sepsis</h3>
+                <p>Estratificación de riesgo y antibioticoterapia empírica para sepsis neonatal.</p>
+            </div>
+
+            <div class="hub-card disabled">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 12l3-3"/></svg></div>
+                <h3>Tensión Arterial</h3>
+                <p>Clasificación de PA según percentiles de edad gestacional, posnatal y talla.</p>
+            </div>
+
+            <div class="hub-card disabled">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/></svg></div>
+                <h3>Vasoactivos</h3>
+                <p>Titulación dinámica y cálculo de velocidad de infusión para soporte inotrópico.</p>
+            </div>
+
+            <div class="hub-card disabled">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5c-3-2-7 1-7 6s2 9 7 9M12 5c3-2 7 1 7 6s-2 9-7 9M12 5v15"/></svg></div>
+                <h3>Manejo Ventilatorio</h3>
+                <p>Parámetros de VM invasiva y no invasiva, índices de oxigenación y destete.</p>
+            </div>
+
+            <a href="ballard.html" class="hub-card" style="display:none">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                <h3>Edad Gestacional (Ballard)</h3>
+                <p>Estimación por criterios físicos y neuromusculares con imágenes interactivas.</p>
+            </a>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>Neocalc 0.1</p>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const themeBtn = document.getElementById("themeToggle");
+            const savedTheme = localStorage.getItem("neoCalcTheme") || "light";
+            document.documentElement.setAttribute("data-theme", savedTheme);
+            if (themeBtn) themeBtn.innerHTML = savedTheme === "dark" ? "☀️" : "🌙";
+            if (themeBtn) {
+                themeBtn.addEventListener("click", () => {
+                    const t = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+                    document.documentElement.setAttribute("data-theme", t);
+                    localStorage.setItem("neoCalcTheme", t);
+                    themeBtn.innerHTML = t === "dark" ? "☀️" : "🌙";
+                });
+            }
+            document.querySelectorAll(".hub-card.disabled").forEach(c => {
+                c.addEventListener("click", e => e.preventDefault());
+            });
+            if (window.innerWidth <= 640) {
+                document.getElementById("devGrid").classList.add("collapsed");
+            }
+        });
+    </script>
+</body>
+</html>
