@@ -336,16 +336,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initDate();
 
     // Initialize global patient weight
-    const pesoInf = document.getElementById("pesoInf");
-    if (pesoInf) {
-        const savedWeight = localStorage.getItem("neoCalcWeight_infusiones");
-        pesoInf.value = savedWeight !== null ? savedWeight : "1.5";
-        
-        pesoInf.addEventListener("input", (e) => {
-            localStorage.setItem("neoCalcWeight_infusiones", e.target.value);
-            calculateMatrix();
-        });
-    }
+    initWeightInput("pesoInf", "neoCalcWeight_infusiones", "1.5", calculateMatrix);
 
     const insHyperDose = document.getElementById("insHyperDose");
     if (insHyperDose) {

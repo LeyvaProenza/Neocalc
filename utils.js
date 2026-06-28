@@ -45,3 +45,14 @@ function formatShortDate(date) {
     const year = date.getFullYear().toString().substr(-2);
     return `${day}-${month}-${year}`;
 }
+
+function initWeightInput(inputId, storageKey, defaultValue, callback) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    const saved = localStorage.getItem(storageKey);
+    input.value = saved !== null ? saved : defaultValue;
+    input.addEventListener("input", (e) => {
+        localStorage.setItem(storageKey, e.target.value);
+        callback();
+    });
+}

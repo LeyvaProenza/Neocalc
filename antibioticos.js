@@ -32,6 +32,18 @@ const ANTIBIOTICS_DB = {
                 }
             }
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Ampicilina — NeoFax 2026",
+            headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis (mg/kg)", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => eg <= 34 && epn <= 7, data: ["≤ 34 semanas", "0 a 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
+                { cond: (eg, epn) => eg <= 34 && epn > 7 && epn <= 28, data: ["≤ 34 semanas", "8 a 28 días", "75 mg/kg", "Cada 12 horas", "IV / IM"] },
+                { cond: (eg, epn) => eg > 34 && epn <= 28, data: ["> 34 semanas", "≤ 28 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
+                { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier edad (Meningitis)", "0 a 7 días", "100 mg/kg", "Cada 8 horas", "IV"] },
+                { cond: (eg, epn, ind) => ind === "meningitis" && epn > 7, data: ["Cualquier edad (Meningitis)", "≥ 8 días", "75 mg/kg", "Cada 6 horas", "IV"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Para meningitis, las dosis y la frecuencia cambian según la edad posnatal para asegurar niveles adecuados en LCR (dosis total recomendada de 100–150 mg/kg/día para 0–7 días y 150–200 mg/kg/día para ≥8 días)."
         }
     },
     gentamicina: {
@@ -70,6 +82,19 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Gentamicina — NeoFax 2026",
+            headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 7, data: ["≤ 29 semanas*", "0 a 7 días", "5 mg/kg", "Cada 48 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 7 && epn <= 28, data: ["≤ 29 semanas*", "8 a 28 días", "4 mg/kg", "Cada 36 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn >= 29, data: ["≤ 29 semanas*", "≥ 29 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "4.5 mg/kg", "Cada 36 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7; }, data: ["30 a 34 semanas", "≥ 8 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "4 mg/kg", "Cada 24 horas", "IV / IM"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> * O en caso de asfixia perinatal significativa, conducto arterioso persistente (PDA) o tratamiento concomitante con indometacina (prolongar intervalos). Se sugiere monitorear niveles valle antes de la 3ª dosis (objetivo &lt; 1–2 mcg/mL)."
         }
     },
     amikacina: {
@@ -111,6 +136,20 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Amikacina — NeoFax 2026",
+            headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 7, data: ["≤ 29 semanas", "0 a 7 días", "14 mg/kg", "Cada 48 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 7 && epn <= 28, data: ["≤ 29 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn >= 29, data: ["≤ 29 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7 && epn <= 28; }, data: ["30 a 34 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn >= 29; }, data: ["30 a 34 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "12 mg/kg", "Cada 24 horas", "IV / IM"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Existe también un esquema alternativo basado en peso y edad posnatal (≤800g, 801–1200g, 1201–2000g, etc.) para optimizar picos (>24 mg/L) y valles (<3 mg/L)."
         }
     },
     cefotaxima: {
@@ -141,6 +180,18 @@ const ANTIBIOTICS_DB = {
                 }
             }
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Cefotaxima — NeoFax 2026",
+            headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn, ind) => ind !== "meningitis" && epn < 7, data: ["Cualquier EG", "< 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
+                { cond: (eg, epn, ind) => ind !== "meningitis" && eg < 32 && epn >= 7, data: ["< 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
+                { cond: (eg, epn, ind) => ind !== "meningitis" && eg >= 32 && epn >= 7, data: ["≥ 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 6 horas", "IV / IM"] },
+                { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier EG (Meningitis)", "0 a 7 días", "100–150 mg/kg/día", "Dividido c/ 8–12h", "IV"] },
+                { cond: (eg, epn, ind) => ind === "meningitis" && epn >= 8, data: ["Cualquier EG (Meningitis)", "≥ 8 días", "150–200 mg/kg/día", "Dividido c/ 6–8h", "IV"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> En meningitis neonatal, la excelente penetración al sistema nervioso central requiere las dosis aumentadas especificadas en la tabla."
         }
     },
     meropenem: {
@@ -171,6 +222,17 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Meropenem — NeoFax 2026",
+            headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis Usual", "Dosis Meningitis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => eg < 32 && epn < 14, data: ["< 32 semanas", "< 14 días", "20 mg/kg", "40 mg/kg", "Cada 12 horas", "IV"] },
+                { cond: (eg, epn) => eg < 32 && epn >= 14, data: ["< 32 semanas", "≥ 14 días", "20 mg/kg", "40 mg/kg", "Cada 8 horas", "IV"] },
+                { cond: (eg, epn) => eg >= 32 && epn < 14, data: ["≥ 32 semanas", "< 14 días", "20 mg/kg", "40 mg/kg", "Cada 8 horas", "IV"] },
+                { cond: (eg, epn) => eg >= 32 && epn >= 14, data: ["≥ 32 semanas", "≥ 14 días", "30 mg/kg", "40 mg/kg", "Cada 8 horas", "IV"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Reservado para infecciones graves por Gram-negativos resistentes (por ejemplo, Pseudomonas, ESBL). Para organismos altamente resistentes, se puede utilizar 40 mg/kg cada 8 horas administrada en infusión prolongada de 4 horas."
         }
     },
     vancomicina: {
@@ -195,6 +257,20 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Vancomicina — NeoFax 2026",
+            headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 14, data: ["≤ 29 semanas", "0 a 14 días", "10–15 mg/kg", "Cada 18 horas", "IV lenta"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 14, data: ["≤ 29 semanas", "> 14 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "10–15 mg/kg", "Cada 8 horas", "IV lenta"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "10–15 mg/kg", "Cada 8 horas", "IV lenta"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "10–15 mg/kg", "Cada 6 horas", "IV lenta"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Infundir lentamente en 60 minutos para prevenir el 'Síndrome del Hombre Rojo'. Monitorear niveles séricos valle antes de la 3ª o 4ª dosis (objetivo: 10–15 mcg/mL; 15–20 mcg/mL para infecciones graves como meningitis o bacteremia por MRSA)."
         }
     },
     penicilina_g: {
@@ -224,6 +300,20 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Penicilina G Sódica — NeoFax 2026",
+            headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Bacteremia / Meningitis)", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "25k–50k / 75k–100k UI/kg", "Cada 6 horas", "IV lenta"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Usar únicamente Penicilina G cristalina acuosa para vía IV. Para sífilis congénita confirmada/altamente probable: 50,000 UI/kg/dosis IV cada 12h (primeros 7 días de vida) y cada 8h posteriormente, por un total de 10 días."
         }
     },
     oxacilina: {
@@ -252,6 +342,20 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Oxacilina — NeoFax 2026",
+            headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Sepsis / Meningitis)", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "25 / 50 mg/kg", "Cada 6 horas", "IV lenta / IM"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Infundir en al menos 10 minutos. Prevenir la administración extravascular ya que puede ocasionar necrosis tisular grave."
         }
     },
     metronidazol: {
@@ -285,6 +389,18 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Metronidazol — NeoFax 2026",
+            headers: ["Edad Posmenstrual (EPM)", "Dosis Carga", "Dosis Mantenimiento", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 24 && (eg + Math.floor(epn / 7)) <= 25, data: ["24 a 25 semanas", "15 mg/kg", "7.5 mg/kg", "Cada 24 horas", "IV / Oral"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 26 && (eg + Math.floor(epn / 7)) <= 27, data: ["26 a 27 semanas", "15 mg/kg", "10 mg/kg", "Cada 24 horas", "IV / Oral"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 28 && pma <= 33; }, data: ["28 a 33 semanas", "15 mg/kg", "7.5 mg/kg", "Cada 12 horas", "IV / Oral"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 34 && pma <= 40; }, data: ["34 a 40 semanas", "15 mg/kg", "7.5 mg/kg", "Cada 8 horas", "IV / Oral"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) > 40, data: ["> 40 semanas", "15 mg/kg", "7.5 mg/kg", "Cada 6 horas", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> La dosis de carga recomendada es de 15 mg/kg IV única. Iniciar la dosis de mantenimiento descrita en la tabla de 12 a 24 horas después. Vías IV y oral son equivalentes."
         }
     },
     piperacilina_tazobactam: {
@@ -309,6 +425,20 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Piperacilina/Tazobactam — NeoFax 2026",
+            headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Piperacilina)", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "100 mg/kg", "Cada 12 horas", "IV"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "100 mg/kg", "Cada 8 horas", "IV"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "100 mg/kg", "Cada 12 horas", "IV"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "100 mg/kg", "Cada 8 horas", "IV"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "100 mg/kg", "Cada 12 horas", "IV"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "100 mg/kg", "Cada 8 horas", "IV"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "100 mg/kg", "Cada 8 horas", "IV"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Dosis expresada en base al componente de piperacilina. Se recomienda infundir en 30 minutos."
         }
     },
     ceftazidima: {
@@ -337,6 +467,20 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Ceftazidima — NeoFax 2026",
+            headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Sepsis / Meningitis)", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Dosis de 30 mg/kg es para infecciones usuales. Para sospecha o confirmación de meningitis bacteriana, la dosis recomendada es de 50 mg/kg/dosis cada 8 o 12 horas."
         }
     },
     cefepima: {
@@ -363,6 +507,16 @@ const ANTIBIOTICS_DB = {
             }
 
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Cefepima — NeoFax 2026",
+            headers: ["Edad Posnatal (EPN)", "Dosis Usual", "Dosis Grave / Invasiva", "Intervalo", "Vía"],
+            rows: [
+                { cond: (eg, epn) => epn <= 28 && epn < 14, data: ["≤ 28 días (EPN < 14d)", "30 mg/kg", "50 mg/kg", "Cada 12 horas", "IV"] },
+                { cond: (eg, epn) => epn <= 28 && epn >= 14, data: ["≤ 28 días (EPN 14-28d)", "30 a 50 mg/kg", "50 mg/kg", "Cada 12 horas", "IV"] },
+                { cond: (eg, epn) => epn > 28, data: ["> 28 días", "50 mg/kg", "50 mg/kg", "Cada 8 a 12 horas", "IV"] }
+            ],
+            notes: "<strong>Nota clínica:</strong> Para patógenos con una CIM de 4 mcg/mL, se sugiere una dosis de 50 mg/kg cada 12 horas para optimizar el tiempo libre de fármaco sobre la CIM."
         }
     },
     anfotericina_b: {
@@ -373,6 +527,15 @@ const ANTIBIOTICS_DB = {
         infoEs: "<strong>Preparaci\u00f3n:</strong> Reconstituir vial de 50 mg con 10 mL de agua est\u00e9ril (5 mg/mL). Diluir en Dx 5% hasta concentraci\u00f3n \u2264 0.1 mg/mL. No usar soluci\u00f3n salina (precipita).<br><strong>Administraci\u00f3n:</strong> Infundir en 2\u20136 horas. Evitar infusi\u00f3n r\u00e1pida (hipotensi\u00f3n, arritmias).<br><strong>Seguridad:</strong> Nefrot\u00f3xico. Monitorear funci\u00f3n renal, potasio y magnesio s\u00e9ricos.",
         calc: function(eg, epn, weight, indication) {
             return { dose: 1.0, interval: 24 };
+        },
+        referenceTable: {
+            title: "Anfotericina B Deoxicolato \u2014 NeoFax 2026",
+            headers: ["Presentaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
+            rows: [
+                { cond: (eg, epn) => true, data: ["Anfotericina B convencional", "1 mg/kg", "Cada 24 horas", "IV (2\u20136 h)"] },
+                { cond: (eg, epn) => true, data: ["Anfotericina B liposomal", "2.5 a 5 mg/kg", "Cada 24 horas", "IV (60\u2013120 min)"] }
+            ],
+            notes: "<strong>Nota cl\u00ednica:</strong> No requiere ajuste por edad gestacional o posnatal a dosis est\u00e1ndar. Infundir la formulaci\u00f3n convencional en 2\u20136 horas (no exceder 0.1 mg/mL de concentraci\u00f3n). La formulaci\u00f3n liposomal se tolera mejor y puede administrarse en 60\u2013120 minutos. Nefrot\u00f3xico: monitorear funci\u00f3n renal y electrolitos."
         }
     },
     fluconazol: {
@@ -389,7 +552,16 @@ const ANTIBIOTICS_DB = {
             }
             return { dose: 12.0, interval: 24 };
         },
-        supportsProfilaxis: true
+        supportsProfilaxis: true,
+        referenceTable: {
+            title: "Fluconazol \u2014 NeoFax 2026",
+            headers: ["Indicaci\u00f3n", "Dosis Carga", "Dosis Mantenimiento", "Intervalo", "V\u00eda"],
+            rows: [
+                { cond: (eg, epn, ind) => ind !== "profilaxis", data: ["Tratamiento", "12 mg/kg", "6 a 12 mg/kg", "Cada 24 horas", "IV / Oral"] },
+                { cond: (eg, epn, ind) => ind === "profilaxis", data: ["Profilaxis (prematuros)", "\u2014", "3 a 6 mg/kg", "2 veces por semana", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota cl\u00ednica:</strong> La dosis de carga recomendada es de 12 mg/kg IV \u00fanica. Continuar con dosis de mantenimiento 24 horas despu\u00e9s. En menores de 30 semanas, considerar intervalo de 36\u201348 horas en los primeros 14 d\u00edas de vida por vida media prolongada. V\u00edas IV y oral son equivalentes."
+        }
     },
     aciclovir: {
         name: "Aciclovir",
@@ -409,192 +581,17 @@ const ANTIBIOTICS_DB = {
                 interval = 8;
             }
             return { dose: dose, interval: interval };
+        },
+        referenceTable: {
+            title: "Aciclovir \u2014 NeoFax 2026",
+            headers: ["Edad Posmenstrual (PMA)", "Dosis", "Intervalo", "V\u00eda"],
+            rows: [
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30, data: ["< 30 semanas", "20 mg/kg", "Cada 12 horas", "IV (60 min)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma < 34; }, data: ["30 a 33 semanas", "20 mg/kg", "Cada 12 horas", "IV (60 min)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 34, data: ["\u2265 34 semanas", "20 mg/kg", "Cada 8 horas", "IV (60 min)"] }
+            ],
+            notes: "<strong>Nota cl\u00ednica:</strong> Tratar infecci\u00f3n localizada por HSV 14 d\u00edas; enfermedad diseminada o SNC 21 d\u00edas. Para supresi\u00f3n cr\u00f3nica oral posterior: 300 mg/m\u00b2/dosis c/8h por 6 meses. Mantener hidrataci\u00f3n adecuada."
         }
-    }
-};
-
-const NEOFAX_TABLES = {
-    ampicilina: {
-        title: "Ampicilina — NeoFax 2026",
-        headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis (mg/kg)", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => eg <= 34 && epn <= 7, data: ["≤ 34 semanas", "0 a 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
-            { cond: (eg, epn) => eg <= 34 && epn > 7 && epn <= 28, data: ["≤ 34 semanas", "8 a 28 días", "75 mg/kg", "Cada 12 horas", "IV / IM"] },
-            { cond: (eg, epn) => eg > 34 && epn <= 28, data: ["> 34 semanas", "≤ 28 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
-            { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier edad (Meningitis)", "0 a 7 días", "100 mg/kg", "Cada 8 horas", "IV"] },
-            { cond: (eg, epn, ind) => ind === "meningitis" && epn > 7, data: ["Cualquier edad (Meningitis)", "≥ 8 días", "75 mg/kg", "Cada 6 horas", "IV"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Para meningitis, las dosis y la frecuencia cambian según la edad posnatal para asegurar niveles adecuados en LCR (dosis total recomendada de 100–150 mg/kg/día para 0–7 días y 150–200 mg/kg/día para ≥8 días)."
-    },
-    gentamicina: {
-        title: "Gentamicina — NeoFax 2026",
-        headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 7, data: ["≤ 29 semanas*", "0 a 7 días", "5 mg/kg", "Cada 48 horas", "IV / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 7 && epn <= 28, data: ["≤ 29 semanas*", "8 a 28 días", "4 mg/kg", "Cada 36 horas", "IV / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn >= 29, data: ["≤ 29 semanas*", "≥ 29 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "4.5 mg/kg", "Cada 36 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7; }, data: ["30 a 34 semanas", "≥ 8 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "4 mg/kg", "Cada 24 horas", "IV / IM"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> * O en caso de asfixia perinatal significativa, conducto arterioso persistente (PDA) o tratamiento concomitante con indometacina (prolongar intervalos). Se sugiere monitorear niveles valle antes de la 3ª dosis (objetivo &lt; 1–2 mcg/mL)."
-    },
-    amikacina: {
-        title: "Amikacina — NeoFax 2026",
-        headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 7, data: ["≤ 29 semanas", "0 a 7 días", "14 mg/kg", "Cada 48 horas", "IV / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 7 && epn <= 28, data: ["≤ 29 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn >= 29, data: ["≤ 29 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7 && epn <= 28; }, data: ["30 a 34 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn >= 29; }, data: ["30 a 34 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "12 mg/kg", "Cada 24 horas", "IV / IM"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Existe también un esquema alternativo basado en peso y edad posnatal (≤800g, 801–1200g, 1201–2000g, etc.) para optimizar picos (>24 mg/L) y valles (<3 mg/L)."
-    },
-    cefotaxima: {
-        title: "Cefotaxima — NeoFax 2026",
-        headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn, ind) => ind !== "meningitis" && epn < 7, data: ["Cualquier EG", "< 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
-            { cond: (eg, epn, ind) => ind !== "meningitis" && eg < 32 && epn >= 7, data: ["< 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
-            { cond: (eg, epn, ind) => ind !== "meningitis" && eg >= 32 && epn >= 7, data: ["≥ 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 6 horas", "IV / IM"] },
-            { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier EG (Meningitis)", "0 a 7 días", "100–150 mg/kg/día", "Dividido c/ 8–12h", "IV"] },
-            { cond: (eg, epn, ind) => ind === "meningitis" && epn >= 8, data: ["Cualquier EG (Meningitis)", "≥ 8 días", "150–200 mg/kg/día", "Dividido c/ 6–8h", "IV"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> En meningitis neonatal, la excelente penetración al sistema nervioso central requiere las dosis aumentadas especificadas en la tabla."
-    },
-    meropenem: {
-        title: "Meropenem — NeoFax 2026",
-        headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis Usual", "Dosis Meningitis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => eg < 32 && epn < 14, data: ["< 32 semanas", "< 14 días", "20 mg/kg", "40 mg/kg", "Cada 12 horas", "IV"] },
-            { cond: (eg, epn) => eg < 32 && epn >= 14, data: ["< 32 semanas", "≥ 14 días", "20 mg/kg", "40 mg/kg", "Cada 8 horas", "IV"] },
-            { cond: (eg, epn) => eg >= 32 && epn < 14, data: ["≥ 32 semanas", "< 14 días", "20 mg/kg", "40 mg/kg", "Cada 8 horas", "IV"] },
-            { cond: (eg, epn) => eg >= 32 && epn >= 14, data: ["≥ 32 semanas", "≥ 14 días", "30 mg/kg", "40 mg/kg", "Cada 8 horas", "IV"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Reservado para infecciones graves por Gram-negativos resistentes (por ejemplo, Pseudomonas, ESBL). Para organismos altamente resistentes, se puede utilizar 40 mg/kg cada 8 horas administrada en infusión prolongada de 4 horas."
-    },
-    vancomicina: {
-        title: "Vancomicina — NeoFax 2026",
-        headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 14, data: ["≤ 29 semanas", "0 a 14 días", "10–15 mg/kg", "Cada 18 horas", "IV lenta"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 14, data: ["≤ 29 semanas", "> 14 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "10–15 mg/kg", "Cada 8 horas", "IV lenta"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "10–15 mg/kg", "Cada 8 horas", "IV lenta"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "10–15 mg/kg", "Cada 6 horas", "IV lenta"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Infundir lentamente en 60 minutos para prevenir el 'Síndrome del Hombre Rojo'. Monitorear niveles séricos valle antes de la 3ª o 4ª dosis (objetivo: 10–15 mcg/mL; 15–20 mcg/mL para infecciones graves como meningitis o bacteremia por MRSA)."
-    },
-    penicilina_g: {
-        title: "Penicilina G Sódica — NeoFax 2026",
-        headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Bacteremia / Meningitis)", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "25k–50k / 75k–100k UI/kg", "Cada 6 horas", "IV lenta"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Usar únicamente Penicilina G cristalina acuosa para vía IV. Para sífilis congénita confirmada/altamente probable: 50,000 UI/kg/dosis IV cada 12h (primeros 7 días de vida) y cada 8h posteriormente, por un total de 10 días."
-    },
-    oxacilina: {
-        title: "Oxacilina — NeoFax 2026",
-        headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Sepsis / Meningitis)", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "25 / 50 mg/kg", "Cada 6 horas", "IV lenta / IM"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Infundir en al menos 10 minutos. Prevenir la administración extravascular ya que puede ocasionar necrosis tisular grave."
-    },
-    metronidazol: {
-        title: "Metronidazol — NeoFax 2026",
-        headers: ["Edad Posmenstrual (EPM)", "Dosis Carga", "Dosis Mantenimiento", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 24 && (eg + Math.floor(epn / 7)) <= 25, data: ["24 a 25 semanas", "15 mg/kg", "7.5 mg/kg", "Cada 24 horas", "IV / Oral"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 26 && (eg + Math.floor(epn / 7)) <= 27, data: ["26 a 27 semanas", "15 mg/kg", "10 mg/kg", "Cada 24 horas", "IV / Oral"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 28 && pma <= 33; }, data: ["28 a 33 semanas", "15 mg/kg", "7.5 mg/kg", "Cada 12 horas", "IV / Oral"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 34 && pma <= 40; }, data: ["34 a 40 semanas", "15 mg/kg", "7.5 mg/kg", "Cada 8 horas", "IV / Oral"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) > 40, data: ["> 40 semanas", "15 mg/kg", "7.5 mg/kg", "Cada 6 horas", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> La dosis de carga recomendada es de 15 mg/kg IV única. Iniciar la dosis de mantenimiento descrita en la tabla de 12 a 24 horas después. Vías IV y oral son equivalentes."
-    },
-    piperacilina_tazobactam: {
-        title: "Piperacilina/Tazobactam — NeoFax 2026",
-        headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Piperacilina)", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "100 mg/kg", "Cada 12 horas", "IV"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "100 mg/kg", "Cada 8 horas", "IV"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "100 mg/kg", "Cada 12 horas", "IV"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "100 mg/kg", "Cada 8 horas", "IV"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "100 mg/kg", "Cada 12 horas", "IV"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "100 mg/kg", "Cada 8 horas", "IV"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "100 mg/kg", "Cada 8 horas", "IV"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Dosis expresada en base al componente de piperacilina. Se recomienda infundir en 30 minutos."
-    },
-    ceftazidima: {
-        title: "Ceftazidima — NeoFax 2026",
-        headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Sepsis / Meningitis)", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Dosis de 30 mg/kg es para infecciones usuales. Para sospecha o confirmación de meningitis bacteriana, la dosis recomendada es de 50 mg/kg/dosis cada 8 o 12 horas."
-    },
-    cefepima: {
-        title: "Cefepima — NeoFax 2026",
-        headers: ["Edad Posnatal (EPN)", "Dosis Usual", "Dosis Grave / Invasiva", "Intervalo", "Vía"],
-        rows: [
-            { cond: (eg, epn) => epn <= 28 && epn < 14, data: ["≤ 28 días (EPN < 14d)", "30 mg/kg", "50 mg/kg", "Cada 12 horas", "IV"] },
-            { cond: (eg, epn) => epn <= 28 && epn >= 14, data: ["≤ 28 días (EPN 14-28d)", "30 a 50 mg/kg", "50 mg/kg", "Cada 12 horas", "IV"] },
-            { cond: (eg, epn) => epn > 28, data: ["> 28 días", "50 mg/kg", "50 mg/kg", "Cada 8 a 12 horas", "IV"] }
-        ],
-        notes: "<strong>Nota clínica:</strong> Para patógenos con una CIM de 4 mcg/mL, se sugiere una dosis de 50 mg/kg cada 12 horas para optimizar el tiempo libre de fármaco sobre la CIM."
-    },
-    anfotericina_b: {
-        title: "Anfotericina B Deoxicolato \u2014 NeoFax 2026",
-        headers: ["Presentaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
-        rows: [
-            { cond: (eg, epn) => true, data: ["Anfotericina B convencional", "1 mg/kg", "Cada 24 horas", "IV (2\u20136 h)"] },
-            { cond: (eg, epn) => true, data: ["Anfotericina B liposomal", "2.5 a 5 mg/kg", "Cada 24 horas", "IV (60\u2013120 min)"] }
-        ],
-        notes: "<strong>Nota cl\u00ednica:</strong> No requiere ajuste por edad gestacional o posnatal a dosis est\u00e1ndar. Infundir la formulaci\u00f3n convencional en 2\u20136 horas (no exceder 0.1 mg/mL de concentraci\u00f3n). La formulaci\u00f3n liposomal se tolera mejor y puede administrarse en 60\u2013120 minutos. Nefrot\u00f3xico: monitorear funci\u00f3n renal y electrolitos."
-    },
-    fluconazol: {
-        title: "Fluconazol \u2014 NeoFax 2026",
-        headers: ["Indicaci\u00f3n", "Dosis Carga", "Dosis Mantenimiento", "Intervalo", "V\u00eda"],
-        rows: [
-            { cond: (eg, epn, ind) => ind !== "profilaxis", data: ["Tratamiento", "12 mg/kg", "6 a 12 mg/kg", "Cada 24 horas", "IV / Oral"] },
-            { cond: (eg, epn, ind) => ind === "profilaxis", data: ["Profilaxis (prematuros)", "\u2014", "3 a 6 mg/kg", "2 veces por semana", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota cl\u00ednica:</strong> La dosis de carga recomendada es de 12 mg/kg IV \u00fanica. Continuar con dosis de mantenimiento 24 horas despu\u00e9s. En menores de 30 semanas, considerar intervalo de 36\u201348 horas en los primeros 14 d\u00edas de vida por vida media prolongada. V\u00edas IV y oral son equivalentes."
-    },
-    aciclovir: {
-        title: "Aciclovir \u2014 NeoFax 2026",
-        headers: ["Edad Posmenstrual (PMA)", "Dosis", "Intervalo", "V\u00eda"],
-        rows: [
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30, data: ["< 30 semanas", "20 mg/kg", "Cada 12 horas", "IV (60 min)"] },
-            { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma < 34; }, data: ["30 a 33 semanas", "20 mg/kg", "Cada 12 horas", "IV (60 min)"] },
-            { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 34, data: ["\u2265 34 semanas", "20 mg/kg", "Cada 8 horas", "IV (60 min)"] }
-        ],
-        notes: "<strong>Nota cl\u00ednica:</strong> Tratar infecci\u00f3n localizada por HSV 14 d\u00edas; enfermedad diseminada o SNC 21 d\u00edas. Para supresi\u00f3n cr\u00f3nica oral posterior: 300 mg/m\u00b2/dosis c/8h por 6 meses. Mantener hidrataci\u00f3n adecuada."
     }
 };
 
@@ -605,7 +602,8 @@ function renderNeoFaxTable(abKey, eg, epn, indication) {
     
     if (!card || !table || !notesDiv) return;
     
-    const config = NEOFAX_TABLES[abKey];
+    const drug = ANTIBIOTICS_DB[abKey];
+    const config = drug ? drug.referenceTable : null;
     if (!config) {
         card.style.display = "none";
         return;
@@ -853,16 +851,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("indicacionSelect").addEventListener("change", calculateAntibiotic);
     document.getElementById("egSelect").addEventListener("change", calculateAntibiotic);
     
-    const pesoAb = document.getElementById("pesoAb");
-    if (pesoAb) {
-        const savedWeight = localStorage.getItem("neoCalcWeight_antibioticos");
-        pesoAb.value = savedWeight !== null ? savedWeight : "1.5";
-        
-        pesoAb.addEventListener("input", (e) => {
-            localStorage.setItem("neoCalcWeight_antibioticos", e.target.value);
-            calculateAntibiotic();
-        });
-    }
+    initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "1.5", calculateAntibiotic);
     document.getElementById("epnDays").addEventListener("input", calculateAntibiotic);
     document.getElementById("vialMg").addEventListener("input", calculateAntibiotic);
     document.getElementById("dilutionMl").addEventListener("input", calculateAntibiotic);
