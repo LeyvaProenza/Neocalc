@@ -662,6 +662,53 @@ header p {
         display: none;
     }
 }
+/* Collapsible input/result sections for mobile */
+.section-collapse {
+    margin: 0.5rem 0;
+    border-top: 1px solid var(--border-color, #e2e8f0);
+    padding-top: 0.5rem;
+}
+.section-collapse summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--text-secondary, #475569);
+    padding: 4px 0;
+    user-select: none;
+}
+.section-collapse summary::-webkit-details-marker {
+    display: none;
+}
+.collapse-indicator {
+    font-size: 0.7rem;
+    transition: transform 0.2s;
+    display: inline-block;
+}
+.section-collapse[open] .collapse-indicator {
+    transform: rotate(90deg);
+}
+@media (min-width: 769px) {
+    .section-collapse {
+        border-top: none;
+        padding-top: 0;
+    }
+    .section-collapse summary {
+        display: none;
+    }
+    .section-collapse .collapse-indicator {
+        display: none;
+    }
+}
+@media (max-width: 480px) {
+    .enterals-collapse:not([open]),
+    .elytes-collapse:not([open]),
+    .adequacy-collapse:not([open]) {
+        margin-bottom: 0.25rem;
+    }
+}
 
 .input-column, .result-column {
     display: flex;

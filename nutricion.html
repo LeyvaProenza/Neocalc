@@ -24,8 +24,9 @@
                     NeoCalc IESS
                 </h1>
                 <p class="header-subtitle-inner">Calculadora de Nutrición Parenteral en Neonatología</p>
-            </div>
-        </div>
+</div>
+                    </details>
+                </div>
         <div class="header-controls">
             <a href="configuracion.html" class="theme-btn" aria-label="Configuración" style="text-decoration:none;">
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
@@ -154,6 +155,11 @@
                 </div>
 
                 <h3 class="section-subtitle" data-translate="subTitleEnteral">Aportes Enterales (Fuera de NPT)</h3>
+                <details class="section-collapse enterals-collapse">
+                    <summary>
+                        <span class="collapse-indicator">▶</span>
+                        <span data-translate="showEnteral">Ver Aportes Enterales</span>
+                    </summary>
                 <div class="form-grid-3">
                     <div class="input-group">
                         <label for="lm" data-translate="lblLm">Leche Materna (LM)</label>
@@ -188,8 +194,14 @@
                         </div>
                     </div>
                 </div>
+                </details>
 
                 <h3 class="section-subtitle" data-translate="subTitleElectrolytes">Electrólitos y Micronutrientes</h3>
+                <details class="section-collapse elytes-collapse">
+                    <summary>
+                        <span class="collapse-indicator">▶</span>
+                        <span data-translate="showElytes">Ver Electrólitos y Micronutrientes</span>
+                    </summary>
                 <div class="form-grid-3">
                     <div class="input-group">
                         <label for="na" data-translate="lblNa">Sodio (NaCl)</label>
@@ -265,6 +277,7 @@
                         <li data-translate="recVitaminas"><strong>Vitaminas:</strong> 1000 - 1500 UI/día (según Vit. A)</li>
                         <li data-translate="recOligo"><strong>Oligoelementos:</strong> &lt;3kg: 400 ug/kg/d; &gt;3kg: 100 ug/kg/d</li>
                     </ul>
+                </details>
                 </details>
 
             </div>
@@ -432,6 +445,11 @@
 
                     <h3 class="section-subtitle" data-translate="lblAdequacySubtitle">Adecuación Nutricional (Guías
                         Clínicas ASPEN/ESPGHAN)</h3>
+                    <details class="section-collapse adequacy-collapse">
+                        <summary>
+                            <span class="collapse-indicator">▶</span>
+                            <span data-translate="showAdequacy">Ver Adecuación Nutricional</span>
+                        </summary>
                     <div class="adequacy-grid">
                         <div class="adequacy-card">
                             <span class="adequacy-card-label" data-translate="lblAdeqProtein">Proteínas (AA)</span>
