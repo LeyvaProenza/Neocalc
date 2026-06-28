@@ -109,7 +109,7 @@ const ANTIBIOTICS_DB = {
             let dose = 12.0;
             let interval = 24;
 
-            if (pma <= 29) {
+            if (pma < 30) {
                 if (epn <= 7) {
                     dose = 14.0;
                     interval = 48;
@@ -142,9 +142,9 @@ const ANTIBIOTICS_DB = {
             title: "Amikacina — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 7, data: ["≤ 29 semanas", "0 a 7 días", "14 mg/kg", "Cada 48 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 7 && epn <= 28, data: ["≤ 29 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn >= 29, data: ["≤ 29 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 7, data: ["< 30 semanas", "0 a 7 días", "14 mg/kg", "Cada 48 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 7 && epn <= 28, data: ["< 30 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn >= 29, data: ["< 30 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7 && epn <= 28; }, data: ["30 a 34 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn >= 29; }, data: ["30 a 34 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
@@ -247,7 +247,7 @@ const ANTIBIOTICS_DB = {
             const pma = eg + Math.floor(epn / 7);
             let interval = 12;
 
-            if (pma <= 29) {
+            if (pma < 30) {
                 interval = epn <= 14 ? 18 : 12;
             } else if (pma <= 36) {
                 interval = epn <= 14 ? 12 : 8;
@@ -263,8 +263,8 @@ const ANTIBIOTICS_DB = {
             title: "Vancomicina — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 14, data: ["≤ 29 semanas", "0 a 14 días", "10–15 mg/kg", "Cada 18 horas", "IV lenta"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 14, data: ["≤ 29 semanas", "> 14 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 14, data: ["< 30 semanas", "0 a 14 días", "10–15 mg/kg", "Cada 18 horas", "IV lenta"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 14, data: ["< 30 semanas", "> 14 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "10–15 mg/kg", "Cada 8 horas", "IV lenta"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "10–15 mg/kg", "Cada 12 horas", "IV lenta"] },
@@ -290,7 +290,7 @@ const ANTIBIOTICS_DB = {
             const pma = eg + Math.floor(epn / 7);
             let interval = 12;
 
-            if (pma <= 29) {
+            if (pma < 30) {
                 interval = epn <= 28 ? 12 : 8;
             } else if (pma <= 36) {
                 interval = epn <= 14 ? 12 : 8;
@@ -306,8 +306,8 @@ const ANTIBIOTICS_DB = {
             title: "Penicilina G Sódica — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Bacteremia / Meningitis)", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 28, data: ["< 30 semanas", "0 a 28 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 28, data: ["< 30 semanas", "> 28 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "25k–50k / 75k–100k UI/kg", "Cada 8 horas", "IV lenta"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "25k–50k / 75k–100k UI/kg", "Cada 12 horas", "IV lenta"] },
@@ -332,7 +332,7 @@ const ANTIBIOTICS_DB = {
             const pma = eg + Math.floor(epn / 7);
             let interval = 12;
 
-            if (pma <= 29) {
+            if (pma < 30) {
                 interval = epn <= 28 ? 12 : 8;
             } else if (pma <= 36) {
                 interval = epn <= 14 ? 12 : 8;
@@ -348,8 +348,8 @@ const ANTIBIOTICS_DB = {
             title: "Oxacilina — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Sepsis / Meningitis)", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 28, data: ["< 30 semanas", "0 a 28 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 28, data: ["< 30 semanas", "> 28 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
@@ -415,7 +415,7 @@ const ANTIBIOTICS_DB = {
             const pma = eg + Math.floor(epn / 7);
             let interval = 12;
 
-            if (pma <= 29) {
+            if (pma < 30) {
                 interval = epn <= 28 ? 12 : 8;
             } else if (pma <= 36) {
                 interval = epn <= 14 ? 12 : 8;
@@ -431,8 +431,8 @@ const ANTIBIOTICS_DB = {
             title: "Piperacilina/Tazobactam — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Piperacilina)", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "100 mg/kg", "Cada 12 horas", "IV"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "100 mg/kg", "Cada 8 horas", "IV"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 28, data: ["< 30 semanas", "0 a 28 días", "100 mg/kg", "Cada 12 horas", "IV"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 28, data: ["< 30 semanas", "> 28 días", "100 mg/kg", "Cada 8 horas", "IV"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "100 mg/kg", "Cada 12 horas", "IV"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "100 mg/kg", "Cada 8 horas", "IV"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "100 mg/kg", "Cada 12 horas", "IV"] },
@@ -457,7 +457,7 @@ const ANTIBIOTICS_DB = {
             const pma = eg + Math.floor(epn / 7);
             let interval = 12;
 
-            if (pma <= 29) {
+            if (pma < 30) {
                 interval = epn <= 28 ? 12 : 8;
             } else if (pma <= 36) {
                 interval = epn <= 14 ? 12 : 8;
@@ -473,8 +473,8 @@ const ANTIBIOTICS_DB = {
             title: "Ceftazidima — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Sepsis / Meningitis)", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn <= 28, data: ["≤ 29 semanas", "0 a 28 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) <= 29 && epn > 28, data: ["≤ 29 semanas", "> 28 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 28, data: ["< 30 semanas", "0 a 28 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 28, data: ["< 30 semanas", "> 28 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
                 { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
