@@ -685,7 +685,7 @@ function calculateDrug() {
     el("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
 
     const absoluteDose = weight * result.dose;
-    const volumeMl = absoluteDose / pres.conc;
+    const volumeMl = absoluteDose / concMgMl;
 
     el("calculatedMgDisplay").innerText = absoluteDose.toFixed(unit === "mEq" ? 2 : 2) + " " + unit;
     el("calculatedVolumeDisplay").innerText = volumeMl.toFixed(2);
@@ -724,8 +724,8 @@ function calculateDrug() {
         - Dosis asignada por guías: <strong>${result.dose.toFixed(result.dose % 1 === 0 ? 0 : 2)} ${unit}/kg</strong>, cada <strong>${result.interval || 'dosis única'}</strong> ${result.interval ? 'horas' : ''}<br><br>
         <strong>Cálculo Matemático:</strong><br>
         1. Dosis Absoluta (${unit}) = Peso (${weight.toFixed(3)} kg) × Dosis (${result.dose.toFixed(result.dose % 1 === 0 ? 0 : 2)} ${unit}/kg) = <strong>${absoluteDose.toFixed(2)} ${unit}</strong><br>
-        2. Concentración Presentación = ${pres.conc.toFixed(pres.conc < 1 ? 3 : pres.conc % 1 === 0 ? 0 : 1)} ${unit}/mL<br>
-        3. Volumen a administrar = Dosis (${absoluteDose.toFixed(2)} ${unit}) / Conc (${pres.conc.toFixed(pres.conc < 1 ? 3 : pres.conc % 1 === 0 ? 0 : 1)} ${unit}/mL) = <strong>${volumeMl.toFixed(2)} mL</strong>
+        2. Concentración Presentación = ${concMgMl.toFixed(concMgMl < 1 ? 3 : concMgMl % 1 === 0 ? 0 : 1)} ${unit}/mL<br>
+        3. Volumen a administrar = Dosis (${absoluteDose.toFixed(2)} ${unit}) / Conc (${concMgMl.toFixed(concMgMl < 1 ? 3 : concMgMl % 1 === 0 ? 0 : 1)} ${unit}/mL) = <strong>${volumeMl.toFixed(2)} mL</strong>
     `;
 
     if (pres.isDrops) {
@@ -801,12 +801,30 @@ function renderDrugTable(drugKey, indication) {
 
 // formatDoseValue() and copyIndicationToClipboard() are in utils.js
 
+function onPresentacionChange() {
+    const key = el("medSelect").value;
+    const drug = DRUGS_DB[key];
+    if (!drug) return;
+    const presIdx = parseInt(el("presentacionSelect").value) || 0;
+    const pres = drug.presentations[presIdx];
+    if (!pres) return;
+
+    if (presIdx === 0) {
+        el("vialMg").value = drug.defaultVial;
+        el("dilutionMl").value = drug.defaultDil;
+    } else {
+        el("vialMg").value = pres.conc;
+        el("dilutionMl").value = 1;
+    }
+    calculateDrug();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     populateMedications();
 
     el("medSelect").addEventListener("change", onMedicationChange);
     el("indicacionMedsSelect").addEventListener("change", calculateDrug);
-    el("presentacionSelect").addEventListener("change", calculateDrug);
+    el("presentacionSelect").addEventListener("change", onPresentacionChange);
 
     initWeightInput("pesoMeds", "neoCalcWeight_medicamentos", "1.5", calculateDrug);
 
