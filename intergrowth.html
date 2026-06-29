@@ -186,6 +186,90 @@
                 min-height: 44px !important;
             }
         }
+
+        /* SVG Chart styles */
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) {
+            .chart-wrapper {
+                height: 245px;
+            }
+        }
+        @media (max-width: 400px) {
+            .chart-wrapper {
+                height: 215px;
+            }
+        }
+        .svg-chart {
+            width: 100%;
+            height: 100%;
+        }
+        .grid-line {
+            stroke: var(--border-color);
+            stroke-dasharray: 4,4;
+            opacity: 0.35;
+        }
+        .axis-line {
+            stroke: var(--text-primary);
+            stroke-width: 1.5;
+        }
+        .axis-label {
+            font-size: 9px;
+            fill: var(--text-secondary);
+            font-family: inherit;
+        }
+        .curve-shading {
+            fill: var(--primary-light);
+            opacity: 0.6;
+        }
+        .curve-p50 {
+            stroke: var(--primary);
+            stroke-width: 2.5;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .curve-p10 {
+            stroke: var(--danger);
+            stroke-width: 1.5;
+            stroke-dasharray: 4,4;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .curve-p90 {
+            stroke: var(--success);
+            stroke-width: 1.5;
+            stroke-dasharray: 4,4;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .patient-dot {
+            cursor: default;
+        }
+        .patient-dot-outer {
+            fill: none;
+            stroke-width: 2;
+        }
+        .patient-dot-pulse {
+            animation: pulse 2.5s infinite;
+        }
+        @keyframes pulse {
+            0% {
+                r: 6px;
+                opacity: 0.7;
+            }
+            100% {
+                r: 16px;
+                opacity: 0;
+            }
+        }
     </style>
 </head>
 <body>
@@ -438,7 +522,39 @@
                         </div>
                     </div>
                 </div>
+            </div>
 
+            <!-- SVG Curves Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+                    </svg>
+                    <span>Curva de Crecimiento Intergrowth-21</span>
+                </h2>
+
+                <div class="unit-toggle-group" style="margin-top: 4px; margin-bottom: 10px;">
+                    <button type="button" id="tab_weight" class="unit-btn active" onclick="switchChartTab('weight')">Peso</button>
+                    <button type="button" id="tab_stature" class="unit-btn" onclick="switchChartTab('stature')">Talla</button>
+                    <button type="button" id="tab_head_circumference" class="unit-btn" onclick="switchChartTab('head_circumference')">PC</button>
+                </div>
+
+                <div class="chart-wrapper">
+                    <svg class="svg-chart" id="intergrowthChart" viewBox="0 0 600 320">
+                        <!-- Content generated dynamically -->
+                    </svg>
+                </div>
+
+                <div style="display:flex; justify-content:center; gap:20px; font-size:0.75rem; margin-top:10px; font-weight:600; color:var(--text-secondary);">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span style="display:inline-block; width:12px; height:12px; background:var(--primary-light); border:1.5px solid var(--primary); border-radius:3px;"></span>
+                        <span>Percentil 50 (Mediana)</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span style="display:inline-block; width:12px; height:0px; border-top:2px dashed var(--danger);"></span>
+                        <span>Percentil 10 / 90</span>
+                    </div>
+                </div>
             </div>
 
         </section>
