@@ -163,13 +163,13 @@ function calculate() {
             const isSGA = results.weight.cls && results.weight.cls.code === 'sga';
             
             if (isSGA) {
-                if (pi < 2.0) {
+                if (pi < 2.2) {
                     piClass = "PEG Asimétrico (Desproporcionado - sugerente de afectación tardía/placentaria)";
                 } else {
                     piClass = "PEG Simétrico (Proporcionado - sugerente de afectación precoz/genética)";
                 }
             } else {
-                if (pi < 2.0) {
+                if (pi < 2.2) {
                     piClass = "Asimétrico / Delgado";
                 } else if (pi > 3.0) {
                     piClass = "Robusto / Plétora";
