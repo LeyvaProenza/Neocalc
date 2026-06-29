@@ -319,14 +319,16 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
     svgContent += `<text class="axis-label" x="${paddingLeft + width/2}" y="${320 - paddingBottom + 32}" text-anchor="middle" font-weight="bold" fill="var(--text-primary)">Edad Gestacional Corregida (Semanas)</text>`;
     svgContent += `<text class="axis-label" x="${paddingLeft - 40}" y="${paddingTop - 12}" text-anchor="start" font-weight="bold" fill="var(--text-primary)">${bounds.label}</text>`;
 
-    // Generate Path points for Curves
-    let p10Points = [];
-    let p50Points = [];
-    let p90Points = [];
+    let p10Pre = [];
+    let p50Pre = [];
+    let p90Pre = [];
+    let p10Post = [];
+    let p50Post = [];
+    let p90Post = [];
 
-    for (let d = 168; d <= 294; d += 1) {
-        const ageGroup = d <= 230 ? 'very_preterm_newborn' : 'newborn';
-        const lms = getLMS(ageGroup, sex, param, d);
+    // Preterm curve (24 to 32+6 weeks, days 168 to 230)
+    for (let d = 168; d <= 230; d += 1) {
+        const lms = getLMS('very_preterm_newborn', sex, param, d);
         if (lms) {
             let [l, m, s] = lms;
             let val10 = getLMSValue(m, s, l, -1.28155);
@@ -340,39 +342,84 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
             }
 
             const w = d / 7;
-            p10Points.push({ x: getX(w), y: getY(val10, param) });
-            p50Points.push({ x: getX(w), y: getY(val50, param) });
-            p90Points.push({ x: getX(w), y: getY(val90, param) });
+            p10Pre.push({ x: getX(w), y: getY(val10, param) });
+            p50Pre.push({ x: getX(w), y: getY(val50, param) });
+            p90Pre.push({ x: getX(w), y: getY(val90, param) });
         }
     }
 
-    if (p10Points.length > 0) {
-        // Shading Area (Fill between p10 and p90)
-        let fillPath = `M ${p90Points[0].x},${p90Points[0].y}`;
-        for (let i = 1; i < p90Points.length; i++) {
-            fillPath += ` L ${p90Points[i].x},${p90Points[i].y}`;
+    // Newborn curve (33 to 42 weeks, days 231 to 294)
+    for (let d = 231; d <= 294; d += 1) {
+        const lms = getLMS('newborn', sex, param, d);
+        if (lms) {
+            let [l, m, s] = lms;
+            let val10 = getLMSValue(m, s, l, -1.28155);
+            let val50 = m;
+            let val90 = getLMSValue(m, s, l, 1.28155);
+
+            if (param === 'weight') {
+                val10 *= 1000;
+                val50 *= 1000;
+                val90 *= 1000;
+            }
+
+            const w = d / 7;
+            p10Post.push({ x: getX(w), y: getY(val10, param) });
+            p50Post.push({ x: getX(w), y: getY(val50, param) });
+            p90Post.push({ x: getX(w), y: getY(val90, param) });
         }
-        for (let i = p10Points.length - 1; i >= 0; i--) {
-            fillPath += ` L ${p10Points[i].x},${p10Points[i].y}`;
-        }
+    }
+
+    // Draw shaded areas for both curves
+    if (p10Pre.length > 0) {
+        let fillPath = `M ${p90Pre[0].x},${p90Pre[0].y}`;
+        for (let i = 1; i < p90Pre.length; i++) fillPath += ` L ${p90Pre[i].x},${p90Pre[i].y}`;
+        for (let i = p10Pre.length - 1; i >= 0; i--) fillPath += ` L ${p10Pre[i].x},${p10Pre[i].y}`;
         fillPath += ' Z';
-
         svgContent += `<path class="curve-shading" d="${fillPath}"></path>`;
+    }
+    if (p10Post.length > 0) {
+        let fillPath = `M ${p90Post[0].x},${p90Post[0].y}`;
+        for (let i = 1; i < p90Post.length; i++) fillPath += ` L ${p90Post[i].x},${p90Post[i].y}`;
+        for (let i = p10Post.length - 1; i >= 0; i--) fillPath += ` L ${p10Post[i].x},${p10Post[i].y}`;
+        fillPath += ' Z';
+        svgContent += `<path class="curve-shading" d="${fillPath}"></path>`;
+    }
 
-        // Draw Curve paths
-        let p10D = `M ${p10Points[0].x},${p10Points[0].y}`;
-        let p50D = `M ${p50Points[0].x},${p50Points[0].y}`;
-        let p90D = `M ${p90Points[0].x},${p90Points[0].y}`;
-        for (let i = 1; i < p10Points.length; i++) {
-            p10D += ` L ${p10Points[i].x},${p10Points[i].y}`;
-            p50D += ` L ${p50Points[i].x},${p50Points[i].y}`;
-            p90D += ` L ${p90Points[i].x},${p90Points[i].y}`;
+    // Draw Curve paths for Preterm (24-32+6 weeks)
+    if (p10Pre.length > 0) {
+        let p10D = `M ${p10Pre[0].x},${p10Pre[0].y}`;
+        let p50D = `M ${p50Pre[0].x},${p50Pre[0].y}`;
+        let p90D = `M ${p90Pre[0].x},${p90Pre[0].y}`;
+        for (let i = 1; i < p10Pre.length; i++) {
+            p10D += ` L ${p10Pre[i].x},${p10Pre[i].y}`;
+            p50D += ` L ${p50Pre[i].x},${p50Pre[i].y}`;
+            p90D += ` L ${p90Pre[i].x},${p90Pre[i].y}`;
         }
-
         svgContent += `<path class="curve-p10" d="${p10D}"></path>`;
         svgContent += `<path class="curve-p50" d="${p50D}"></path>`;
         svgContent += `<path class="curve-p90" d="${p90D}"></path>`;
     }
+
+    // Draw Curve paths for Newborn (33-42 weeks)
+    if (p10Post.length > 0) {
+        let p10D = `M ${p10Post[0].x},${p10Post[0].y}`;
+        let p50D = `M ${p50Post[0].x},${p50Post[0].y}`;
+        let p90D = `M ${p90Post[0].x},${p90Post[0].y}`;
+        for (let i = 1; i < p10Post.length; i++) {
+            p10D += ` L ${p10Post[i].x},${p10Post[i].y}`;
+            p50D += ` L ${p50Post[i].x},${p50Post[i].y}`;
+            p90D += ` L ${p90Post[i].x},${p90Post[i].y}`;
+        }
+        svgContent += `<path class="curve-p10" d="${p10D}"></path>`;
+        svgContent += `<path class="curve-p50" d="${p50D}"></path>`;
+        svgContent += `<path class="curve-p90" d="${p90D}"></path>`;
+    }
+
+    // Draw transition boundary line at 33 weeks
+    const x33 = getX(33);
+    svgContent += `<line x1="${x33}" y1="${paddingTop}" x2="${x33}" y2="${320 - paddingBottom}" stroke="var(--text-secondary)" stroke-dasharray="3,3" stroke-width="1.2" opacity="0.5"></line>`;
+    svgContent += `<text class="axis-label" x="${x33}" y="${paddingTop - 6}" text-anchor="middle" font-size="8px" fill="var(--text-secondary)">Límite 33s (Cambio de Cohorte)</text>`;
 
     // Draw Patient Data Point
     if (patientItem && patientItem.val > 0 && patientWeeks >= 24 && patientWeeks <= 42.85) {
