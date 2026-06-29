@@ -7,6 +7,30 @@
     <title>NeoCalc IESS — Percentiles Intergrowth-21</title>
     <link rel="stylesheet" href="styles.css">
     <style>
+        .unit-toggle-group {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--input-bg);
+            margin-top: 4px;
+        }
+        .unit-btn {
+            flex: 1;
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .unit-btn.active {
+            background: var(--primary);
+            color: white;
+        }
         .percentile-slider-container {
             margin-top: 8px;
             margin-bottom: 16px;
