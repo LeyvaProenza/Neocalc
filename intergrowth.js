@@ -290,14 +290,10 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
     const wMax = isPretermMode ? 33 : 42;
     const ageGroup = isPretermMode ? 'very_preterm_newborn' : 'newborn';
 
-    const yBoundsLocal = isPretermMode ? {
-        weight: { min: 0, max: 3000, step: 500, label: 'Peso (g)' },
-        stature: { min: 25, max: 50, step: 5, label: 'Talla (cm)' },
-        head_circumference: { min: 15, max: 35, step: 5, label: 'PC (cm)' }
-    } : {
-        weight: { min: 1000, max: 5000, step: 1000, label: 'Peso (g)' },
-        stature: { min: 35, max: 55, step: 5, label: 'Talla (cm)' },
-        head_circumference: { min: 25, max: 40, step: 5, label: 'PC (cm)' }
+    const yBoundsLocal = {
+        weight: { min: 0, max: 5000, step: 1000, label: 'Peso (g)' },
+        stature: { min: 25, max: 55, step: 5, label: 'Talla (cm)' },
+        head_circumference: { min: 20, max: 40, step: 5, label: 'PC (cm)' }
     };
 
     const bounds = yBoundsLocal[param];
