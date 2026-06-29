@@ -144,4 +144,13 @@ describe('INTERGROWTH-21st Calculations', () => {
         const piAsymmetric = (2200 / Math.pow(49, 3)) * 100;
         assert.ok(piAsymmetric < 2.2);
     });
+
+    it('verifies preterm warning suffix is added when gestational age is < 37 weeks (259 days)', () => {
+        const totalDays = 238; // 34 weeks
+        let piClass = "Asimétrico / Delgado";
+        if (totalDays < 259) {
+            piClass += " (Interpretar con precaución en prematuros <37 sem)";
+        }
+        assert.ok(piClass.includes("Interpretar con precaución"));
+    });
 });

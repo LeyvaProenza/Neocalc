@@ -178,6 +178,10 @@ function calculate() {
                 }
             }
             
+            if (totalDays < 259) {
+                piClass += " (Interpretar con precaución en prematuros <37 sem)";
+            }
+            
             rohrerClass.innerText = piClass;
             rohrerBox.style.display = "block";
         } else {
