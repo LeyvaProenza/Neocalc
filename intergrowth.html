@@ -129,6 +129,16 @@
             font-weight: 700;
             color: var(--text-primary);
         }
+        @media (max-width: 600px) {
+            .percentile-details-table th, .percentile-details-table td {
+                padding: 6px 8px;
+                font-size: 0.78rem;
+            }
+            .metric-badge {
+                padding: 2px 5px;
+                font-size: 0.7rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -155,7 +165,11 @@
         </div>
     </header>
 
-    <main class="app-container">
+    <main class="app-container active-tab-inputs">
+        <div class="mobile-tabs" id="mobileTabs">
+            <button class="mobile-tab-btn active" id="tabBtnInputs" onclick="switchMobileTab('inputs')">Datos</button>
+            <button class="mobile-tab-btn" id="tabBtnResults" onclick="switchMobileTab('results')">Resultados</button>
+        </div>
         
         <!-- Input Column -->
         <section class="input-column">
@@ -269,44 +283,46 @@
                     <span>Tabla de Resultados y Percentiles</span>
                 </h2>
                 
-                <table class="percentile-details-table">
-                    <thead>
-                        <tr>
-                            <th>Parámetro</th>
-                            <th>Paciente</th>
-                            <th>Mediana (p50)</th>
-                            <th>Z-Score</th>
-                            <th>Percentil</th>
-                            <th>Clasificación</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><strong>Peso</strong></td>
-                            <td id="tableWeightVal">-</td>
-                            <td id="tableWeightMed">-</td>
-                            <td id="tableWeightZ">-</td>
-                            <td id="tableWeightPct">-</td>
-                            <td><span id="tableWeightBadge" class="metric-badge">-</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>Talla</strong></td>
-                            <td id="tableLengthVal">-</td>
-                            <td id="tableLengthMed">-</td>
-                            <td id="tableLengthZ">-</td>
-                            <td id="tableLengthPct">-</td>
-                            <td><span id="tableLengthBadge" class="metric-badge">-</span></td>
-                        </tr>
-                        <tr>
-                            <td><strong>P. Cefálico</strong></td>
-                            <td id="tableHeadCircVal">-</td>
-                            <td id="tableHeadCircMed">-</td>
-                            <td id="tableHeadCircZ">-</td>
-                            <td id="tableHeadCircPct">-</td>
-                            <td><span id="tableHeadCircBadge" class="metric-badge">-</span></td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">
+                    <table class="percentile-details-table">
+                        <thead>
+                            <tr>
+                                <th>Parámetro</th>
+                                <th>Paciente</th>
+                                <th>Mediana (p50)</th>
+                                <th>Z-Score</th>
+                                <th>Percentil</th>
+                                <th>Clasificación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Peso</strong></td>
+                                <td id="tableWeightVal">-</td>
+                                <td id="tableWeightMed">-</td>
+                                <td id="tableWeightZ">-</td>
+                                <td id="tableWeightPct">-</td>
+                                <td><span id="tableWeightBadge" class="metric-badge">-</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Talla</strong></td>
+                                <td id="tableLengthVal">-</td>
+                                <td id="tableLengthMed">-</td>
+                                <td id="tableLengthZ">-</td>
+                                <td id="tableLengthPct">-</td>
+                                <td><span id="tableLengthBadge" class="metric-badge">-</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>P. Cefálico</strong></td>
+                                <td id="tableHeadCircVal">-</td>
+                                <td id="tableHeadCircMed">-</td>
+                                <td id="tableHeadCircZ">-</td>
+                                <td id="tableHeadCircPct">-</td>
+                                <td><span id="tableHeadCircBadge" class="metric-badge">-</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- Visual Percentiles Gauges Card -->
@@ -387,5 +403,23 @@
     <script src="theme.js"></script>
     <script src="utils.js"></script>
     <script src="intergrowth.js"></script>
+    <script>
+        function switchMobileTab(tab) {
+            const container = document.querySelector(".app-container");
+            const btnInputs = document.getElementById("tabBtnInputs");
+            const btnResults = document.getElementById("tabBtnResults");
+            if (tab === "inputs") {
+                container.classList.add("active-tab-inputs");
+                container.classList.remove("active-tab-results");
+                btnInputs.classList.add("active");
+                btnResults.classList.remove("active");
+            } else {
+                container.classList.add("active-tab-results");
+                container.classList.remove("active-tab-inputs");
+                btnInputs.classList.remove("active");
+                btnResults.classList.add("active");
+            }
+        }
+    </script>
 </body>
 </html>
