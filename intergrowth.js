@@ -12,9 +12,10 @@ function normalCDF(z) {
 }
 
 function getLMS(ageGroup, sex, mType, xDays) {
+    const normSex = (sex || 'M').toUpperCase();
     const group = INTERGROWTH_DATA[ageGroup];
     if (!group) return null;
-    const sexData = group[sex];
+    const sexData = group[normSex];
     if (!sexData) return null;
     const data = sexData[mType];
     if (!data) return null;
@@ -482,7 +483,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Load initial values from localStorage
     const savedSex = localStorage.getItem("neoCalcIntergrowth_sex");
     if (savedSex) {
-        currentSex = savedSex;
+        currentSex = savedSex.toUpperCase();
         if (currentSex === "M" && sexM) {
             sexM.classList.add("active");
             sexF.classList.remove("active");
