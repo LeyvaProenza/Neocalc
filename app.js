@@ -432,7 +432,7 @@ function updateAdequacyUI(cal, npcNRatio) {
     if (printSummaryAA) printSummaryAA.innerText = cal.actualProtein.toFixed(2) + " g/kg/d";
     if (printSummaryLipids) printSummaryLipids.innerText = cal.actualLipids.toFixed(2) + " g/kg/d";
     if (printSummaryVIG) printSummaryVIG.innerText = cal.actualGIR.toFixed(1) + " mg/kg/min";
-    if (printSummaryCal) printSummaryCal.innerText = cal.calKgDNpt.toFixed(1) + " kcal/kg/d";
+    if (printSummaryCal) printSummaryCal.innerText = cal.calKgD.toFixed(1) + " kcal/kg/d";
 
     function setBadge(id, val, fmt, low, high, unit) {
         const e = el(id);
@@ -445,7 +445,7 @@ function updateAdequacyUI(cal, npcNRatio) {
     setBadge("adeqProtein", cal.actualProtein, cal.actualProtein.toFixed(2), 1.5, 4.0, "g/kg/d");
     setBadge("adeqLipid", cal.actualLipids, cal.actualLipids.toFixed(2), 1.0, 3.5, "g/kg/d");
     setBadge("adeqGlucose", cal.actualGIR, cal.actualGIR.toFixed(1), 4.0, 12.0, "mg/kg/min");
-    setBadge("adeqEnergy", cal.calKgDNpt, cal.calKgDNpt.toFixed(1), 80.0, 120.0, "kcal/kg/d");
+    setBadge("adeqEnergy", cal.calKgD, cal.calKgD.toFixed(1), 80.0, 120.0, "kcal/kg/d");
 
     const adeqNpcN = el("adeqNpcN");
     if (adeqNpcN) {
