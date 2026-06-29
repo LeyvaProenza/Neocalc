@@ -260,14 +260,6 @@ function clearUI(msg) {
     drawIntergrowthChart(activeChartParam, currentSex, null, null);
 }
 
-// Chart Constants & Rendering logic
-const paddingLeft = 65;
-const paddingRight = 35;
-const paddingTop = 25;
-const paddingBottom = 45;
-const width = 500;
-const height = 250;
-
 const paddingLeft = 65;
 const paddingRight = 35;
 const paddingTop = 25;
