@@ -267,20 +267,12 @@ const paddingBottom = 45;
 const width = 500;
 const height = 250;
 
-const yBounds = {
-    weight: { min: 0, max: 5000, step: 1000, label: 'Peso (g)' },
-    stature: { min: 25, max: 55, step: 5, label: 'Talla (cm)' },
-    head_circumference: { min: 20, max: 40, step: 5, label: 'PC (cm)' }
-};
-
-function getX(w) {
-    return paddingLeft + ((w - 24) / (42 - 24)) * width;
-}
-
-function getY(val, param) {
-    const bounds = yBounds[param];
-    return paddingTop + (1 - (val - bounds.min) / (bounds.max - bounds.min)) * height;
-}
+const paddingLeft = 65;
+const paddingRight = 35;
+const paddingTop = 25;
+const paddingBottom = 45;
+const width = 500;
+const height = 250;
 
 function getLMSValue(M, S, L, z) {
     if (Math.abs(L) > 0.01) {
@@ -294,18 +286,48 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
     const chartSvg = el("intergrowthChart");
     if (!chartSvg) return;
 
-    const bounds = yBounds[param];
+    // Get current gestational age from input fields to determine mode
+    const weeks = parseInt(el("egWeeks").value) || 38;
+    const days = parseInt(el("egDays").value) || 0;
+    const totalDays = weeks * 7 + days;
+    
+    // Mode is Preterm if totalDays < 231 (less than 33 weeks)
+    const isPretermMode = totalDays < 231;
+    const wMin = isPretermMode ? 24 : 33;
+    const wMax = isPretermMode ? 33 : 42;
+    const ageGroup = isPretermMode ? 'very_preterm_newborn' : 'newborn';
+
+    const yBoundsLocal = isPretermMode ? {
+        weight: { min: 0, max: 3000, step: 500, label: 'Peso (g)' },
+        stature: { min: 25, max: 50, step: 5, label: 'Talla (cm)' },
+        head_circumference: { min: 15, max: 35, step: 5, label: 'PC (cm)' }
+    } : {
+        weight: { min: 1000, max: 5000, step: 1000, label: 'Peso (g)' },
+        stature: { min: 35, max: 55, step: 5, label: 'Talla (cm)' },
+        head_circumference: { min: 25, max: 40, step: 5, label: 'PC (cm)' }
+    };
+
+    const bounds = yBoundsLocal[param];
+
+    function getX(w) {
+        return paddingLeft + ((w - wMin) / (wMax - wMin)) * width;
+    }
+
+    function getY(val) {
+        return paddingTop + (1 - (val - bounds.min) / (bounds.max - bounds.min)) * height;
+    }
+
     let svgContent = '';
 
     // Draw Y-axis grid and labels
     for (let val = bounds.min; val <= bounds.max; val += bounds.step) {
-        const y = getY(val, param);
+        const y = getY(val);
         svgContent += `<line class="grid-line" x1="${paddingLeft}" y1="${y}" x2="${600 - paddingRight}" y2="${y}"></line>`;
         svgContent += `<text class="axis-label" x="${paddingLeft - 8}" y="${y + 3}" text-anchor="end">${val}</text>`;
     }
 
-    // Draw X-axis grid and labels (every 2 weeks)
-    for (let w = 24; w <= 42; w += 2) {
+    // Draw X-axis grid and labels
+    for (let w = wMin; w <= wMax; w += 1) {
         const x = getX(w);
         svgContent += `<line class="grid-line" x1="${x}" y1="${paddingTop}" x2="${x}" y2="${320 - paddingBottom}"></line>`;
         svgContent += `<text class="axis-label" x="${x}" y="${320 - paddingBottom + 15}" text-anchor="middle">${w}s</text>`;
@@ -324,51 +346,27 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
     let p50Points = [];
     let p90Points = [];
 
-    // Helper to calculate raw percentiles
-    function getRawPercentiles(ageGroup, d) {
+    const dMin = wMin * 7;
+    const dMax = wMax * 7;
+
+    for (let d = dMin; d <= dMax; d += 1) {
         const lms = getLMS(ageGroup, sex, param, d);
-        if (!lms) return null;
-        let [l, m, s] = lms;
-        let val10 = getLMSValue(m, s, l, -1.28155);
-        let val50 = m;
-        let val90 = getLMSValue(m, s, l, 1.28155);
+        if (lms) {
+            let [l, m, s] = lms;
+            let val10 = getLMSValue(m, s, l, -1.28155);
+            let val50 = m;
+            let val90 = getLMSValue(m, s, l, 1.28155);
 
-        if (param === 'weight') {
-            val10 *= 1000;
-            val50 *= 1000;
-            val90 *= 1000;
-        }
-        return { val10, val50, val90 };
-    }
-
-    for (let d = 168; d <= 294; d += 1) {
-        let val;
-        // Smooth/blend transition in a 20-day window around day 231 (from 221 to 241)
-        if (d < 221) {
-            val = getRawPercentiles('very_preterm_newborn', d);
-        } else if (d > 241) {
-            val = getRawPercentiles('newborn', d);
-        } else {
-            const t = (d - 221) / 20;
-            const valPre = getRawPercentiles('very_preterm_newborn', d);
-            const valPost = getRawPercentiles('newborn', d);
-            
-            if (valPre && valPost) {
-                val = {
-                    val10: valPre.val10 * (1 - t) + valPost.val10 * t,
-                    val50: valPre.val50 * (1 - t) + valPost.val50 * t,
-                    val90: valPre.val90 * (1 - t) + valPost.val90 * t
-                };
-            } else {
-                val = valPre || valPost;
+            if (param === 'weight') {
+                val10 *= 1000;
+                val50 *= 1000;
+                val90 *= 1000;
             }
-        }
 
-        if (val) {
             const w = d / 7;
-            p10Points.push({ x: getX(w), y: getY(val.val10, param) });
-            p50Points.push({ x: getX(w), y: getY(val.val50, param) });
-            p90Points.push({ x: getX(w), y: getY(val.val90, param) });
+            p10Points.push({ x: getX(w), y: getY(val10) });
+            p50Points.push({ x: getX(w), y: getY(val50) });
+            p90Points.push({ x: getX(w), y: getY(val90) });
         }
     }
 
@@ -401,10 +399,10 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
     }
 
     // Draw Patient Data Point
-    if (patientItem && patientItem.val > 0 && patientWeeks >= 24 && patientWeeks <= 42.85) {
+    if (patientItem && patientItem.val > 0 && patientWeeks >= wMin && patientWeeks <= (wMax + 0.85)) {
         const patientX = getX(patientWeeks);
         const plotVal = param === 'weight' ? patientItem.val * 1000 : patientItem.val;
-        const patientY = getY(plotVal, param);
+        const patientY = getY(plotVal);
 
         const isNormal = patientItem.cls && patientItem.cls.code === 'aga';
         let dotColor = 'var(--success)';
