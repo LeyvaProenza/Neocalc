@@ -324,10 +324,9 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
     let p50Points = [];
     let p90Points = [];
 
-    for (let w = 24; w <= 42; w += 1) {
-        const totalDays = w * 7;
-        const ageGroup = totalDays <= 230 ? 'very_preterm_newborn' : 'newborn';
-        const lms = getLMS(ageGroup, sex, param, totalDays);
+    for (let d = 168; d <= 294; d += 1) {
+        const ageGroup = d <= 230 ? 'very_preterm_newborn' : 'newborn';
+        const lms = getLMS(ageGroup, sex, param, d);
         if (lms) {
             let [l, m, s] = lms;
             let val10 = getLMSValue(m, s, l, -1.28155);
@@ -340,6 +339,7 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
                 val90 *= 1000;
             }
 
+            const w = d / 7;
             p10Points.push({ x: getX(w), y: getY(val10, param) });
             p50Points.push({ x: getX(w), y: getY(val50, param) });
             p90Points.push({ x: getX(w), y: getY(val90, param) });
