@@ -287,11 +287,15 @@ function computeSolubility(inp, vol) {
 
 function resetAllUI() {
     const ids = [
-        "rateNpt","rateLipids","rateTotal",
         "valLipids","valDaLow","valDaHigh","valAa","valNa","valAcNa",
         "valKcl","valKpo4","valCa","valMg","valMvc","valMte4","valHeparin","valTotalPrepared",
     ];
     ids.forEach(id => { const e = el(id); if (e) e.innerText = "0.00"; });
+
+    const summaryName = el("summaryName"); if (summaryName) summaryName.innerText = "-";
+    const summaryDate = el("summaryDate"); if (summaryDate) summaryDate.innerText = "-";
+    const summaryAge = el("summaryAge"); if (summaryAge) summaryAge.innerText = "-";
+    const summaryWeight = el("summaryWeight"); if (summaryWeight) summaryWeight.innerText = "-";
 
     ["printRateNpt","printRateLipids","printRateTotal"].forEach(id => {
         const e = el(id); if (e) e.innerText = "0.00";
@@ -475,6 +479,18 @@ function updateAdequacyUI(cal, npcNRatio) {
 function calculate() {
     const inp = fetchInputs();
     el("summaryName").innerText = inp.name.toUpperCase();
+    const summaryDate = el("summaryDate");
+    if (summaryDate) {
+        summaryDate.innerText = el("pacienteFecha")?.value || new Date().toISOString().split("T")[0];
+    }
+    const summaryAge = el("summaryAge");
+    if (summaryAge) {
+        summaryAge.innerText = el("pacienteEdad")?.value || "N/A";
+    }
+    const summaryWeight = el("summaryWeight");
+    if (summaryWeight) {
+        summaryWeight.innerText = inp.weight > 0 ? inp.weight.toFixed(3) : "-";
+    }
 
     if (inp.weight <= 0) {
         resetAllUI();
