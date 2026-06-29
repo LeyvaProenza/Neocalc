@@ -23,7 +23,8 @@ let currentSex = "M";
 let activeChartParam = "weight";
 
 function getInterpolatedMedian(param, sex, exactWeeks) {
-    const dataMap = FENTON_DATA[param][sex];
+    const normSex = (sex || 'M').toUpperCase();
+    const dataMap = FENTON_DATA[param][normSex];
     const weeksAvailable = Object.keys(dataMap).map(Number).sort((a,b)=>a-b);
     
     if (exactWeeks <= weeksAvailable[0]) return dataMap[weeksAvailable[0]];
@@ -437,7 +438,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Load initial values from localStorage
     const savedSex = localStorage.getItem("neoCalcFenton_sex");
     if (savedSex) {
-        currentSex = savedSex;
+        currentSex = savedSex.toUpperCase();
         if (currentSex === "M" && sexM) {
             sexM.classList.add("active");
             sexF.classList.remove("active");
