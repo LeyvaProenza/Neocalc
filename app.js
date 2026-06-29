@@ -25,9 +25,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const age = el("pacienteEdad").value || "N/A";
             const weight = safeWeight(el("peso").value);
             
-            const rateNpt = el("rateNpt").innerText;
-            const rateLipids = el("rateLipids").innerText;
-            const rateTotal = el("rateTotal").innerText;
+            const rateNpt = el("printRateNpt") ? el("printRateNpt").innerText : "0.00";
+            const rateLipids = el("printRateLipids") ? el("printRateLipids").innerText : "0.00";
+            const rateTotal = el("printRateTotal") ? el("printRateTotal").innerText : "0.00";
             
             let recipeText = `RECETA DE PREPARACIÓN DE NPT NEONATAL\n`;
             recipeText += `=====================================\n`;
@@ -35,9 +35,9 @@ document.addEventListener("DOMContentLoaded", () => {
             recipeText += `Fecha: ${date} | Edad: ${age} | Peso: ${weight.toFixed(3)} kg\n\n`;
             
             recipeText += `VELOCIDADES DE INFUSIÓN:\n`;
-            recipeText += `- NPT Base: ${rateNpt} mL/h\n`;
-            recipeText += `- Lípidos: ${rateLipids} mL/h\n`;
-            recipeText += `- Total IV: ${rateTotal} mL/h\n\n`;
+            recipeText += `- Solución Binaria: ${rateNpt} mL/h\n`;
+            recipeText += `- Solución de Lípidos: ${rateLipids} mL/h\n`;
+            recipeText += `- Flujo Total: ${rateTotal} mL/h\n\n`;
             
             recipeText += `FORMULACIÓN Y VOLÚMENES EN BOLSA:\n`;
             
@@ -51,6 +51,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     recipeText += `- ${compName}: ${compVol} ${compUnit}\n`;
                 }
             });
+            
+            const printSummaryAA = el("printSummaryAA");
+            const printSummaryLipids = el("printSummaryLipids");
+            const printSummaryVIG = el("printSummaryVIG");
+            const printSummaryCal = el("printSummaryCal");
+            
+            if (printSummaryAA || printSummaryLipids || printSummaryVIG || printSummaryCal) {
+                recipeText += `\nAPORTE CLÍNICO:\n`;
+                if (printSummaryAA) recipeText += `- Proteínas (AA): ${printSummaryAA.innerText}\n`;
+                if (printSummaryLipids) recipeText += `- Lípidos: ${printSummaryLipids.innerText}\n`;
+                if (printSummaryVIG) recipeText += `- Aporte Glucosa (VIG): ${printSummaryVIG.innerText}\n`;
+                if (printSummaryCal) recipeText += `- Calorías Totales: ${printSummaryCal.innerText}\n`;
+            }
             
             navigator.clipboard.writeText(recipeText).then(() => {
                 const origText = copyBtn.innerHTML;
