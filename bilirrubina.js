@@ -70,49 +70,44 @@ document.addEventListener("DOMContentLoaded", () => {
     // --- State and UI Sinks ---
     let currentUnit = 'mg/dL'; // mg/dL or umol/L
 
-    const egSelect = document.getElementById("egSelect");
-    const epnHours = document.getElementById("epnHours");
-    const bilirubinVal = document.getElementById("bilirubinVal");
+    const egSelect = el("egSelect");
+    const epnHours = el("epnHours");
+    const bilirubinVal = el("bilirubinVal");
     
-    const unitMgDlBtn = document.getElementById("unitMgDl");
-    const unitUmolLBtn = document.getElementById("unitUmolL");
+    const unitMgDlBtn = el("unitMgDl");
+    const unitUmolLBtn = el("unitUmolL");
 
-    const riskVisible24 = document.getElementById("riskVisible24");
-    const riskSibling = document.getElementById("riskSibling");
-    const riskFeeding = document.getElementById("riskFeeding");
-    const riskHemolysis = document.getElementById("riskHemolysis");
+    const riskVisible24 = el("riskVisible24");
+    const riskSibling = el("riskSibling");
+    const riskFeeding = el("riskFeeding");
+    const riskHemolysis = el("riskHemolysis");
 
     // Result elements
-    const riskLevelBadge = document.getElementById("riskLevelBadge");
-    const recommendationText = document.getElementById("recommendationText");
-    const recommendationTitle = document.getElementById("recommendationTitle");
-    const recommendationDesc = document.getElementById("recommendationDesc");
+    const riskLevelBadge = el("riskLevelBadge");
+    const recommendationText = el("recommendationText");
+    const recommendationTitle = el("recommendationTitle");
+    const recommendationDesc = el("recommendationDesc");
 
-    const patientBiliDisplay = document.getElementById("patientBiliDisplay");
-    const photoThresholdDisplay = document.getElementById("photoThresholdDisplay");
-    const exchangeThresholdDisplay = document.getElementById("exchangeThresholdDisplay");
-    const nextControlDisplay = document.getElementById("nextControlDisplay");
+    const patientBiliDisplay = el("patientBiliDisplay");
+    const photoThresholdDisplay = el("photoThresholdDisplay");
+    const exchangeThresholdDisplay = el("exchangeThresholdDisplay");
+    const nextControlDisplay = el("nextControlDisplay");
 
-    const niceChart = document.getElementById("niceChart");
-    const chartTooltip = document.getElementById("chartTooltip");
-    const legendPatientDotColor = document.getElementById("legendPatientDotColor");
+    const niceChart = el("niceChart");
+    const chartTooltip = el("chartTooltip");
+    const legendPatientDotColor = el("legendPatientDotColor");
 
     // Datetime Hour Calculator Elements
-    const birthDateInput = document.getElementById("birthDate");
-    const birthTimeInput = document.getElementById("birthTime");
-    const sampleDateInput = document.getElementById("sampleDate");
-    const sampleTimeInput = document.getElementById("sampleTime");
-    const btnCalculateHours = document.getElementById("btnCalculateHours");
+    const birthDateInput = el("birthDate");
+    const birthTimeInput = el("birthTime");
+    const sampleDateInput = el("sampleDate");
+    const sampleTimeInput = el("sampleTime");
+    const btnCalculateHours = el("btnCalculateHours");
 
     // Initialize default dates: birth = yesterday, sample = today. Default hours = 06:00
     if (birthDateInput && sampleDateInput) {
         const today = new Date();
-        const getLocalYYYYMMDD = (d) => {
-            const year = d.getFullYear();
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const day = String(d.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        };
+        // getLocalYYYYMMDD() is in utils.js
 
         const yesterday = new Date(today);
         yesterday.setDate(yesterday.getDate() - 1);

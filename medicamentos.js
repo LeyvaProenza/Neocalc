@@ -13,7 +13,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Solución IV/Oral (20 mg/mL)", conc: 20 },
             { name: "Solución Oral (20 mg/mL)", conc: 20 }
-        ]
+        ],
+        referenceTable: {
+            title: "Cafeína (Citrato) — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "carga", data: ["Dosis de carga", "20 mg/kg", "Dosis única", "IV / Oral"] },
+                { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "5–10 mg/kg/dosis", "Cada 24 horas", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Dosis de carga: 20 mg/kg de citrato de cafeína IV/oral. Iniciar mantenimiento 24h post-carga. Dosis expresada como citrato de cafeína (20 mg/mL = 10 mg/mL cafeína base)."
+        }
     },
 
     aminofilina: {
@@ -29,7 +38,16 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Solución IV (25 mg/mL)", conc: 25 }
-        ]
+        ],
+        referenceTable: {
+            title: "Aminofilina — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "carga", data: ["Dosis de carga", "5-8 mg/kg", "Dosis única", "IV lento"] },
+                { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "1.5–3 mg/kg/dosis", "Cada 8–12 horas", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Alternativa a cafeína. Monitorear niveles de teofilina sérica (rango: 5–15 mcg/mL)."
+        }
     },
 
     fenobarbital: {
@@ -50,7 +68,17 @@ const DRUGS_DB = {
             { name: "Solución IV (120 mg/2 mL = 60 mg/mL)", conc: 60 },
             { name: "Solución Oral (4 mg/mL)", conc: 4 },
             { name: "Solución Oral (2 mg/mL)", conc: 2 }
-        ]
+        ],
+        referenceTable: {
+            title: "Fenobarbital — NeoFax 2026",
+            headers: ["Edad / Peso", "Carga", "Mantenimiento", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "carga_prematuro", data: ["< 1500 g", "15 mg/kg IV (repetir 10 mg/kg si persisten)", "3–5 mg/kg/día en 1–2 dosis", "IV / Oral"] },
+                { cond: (ind) => ind === "carga", data: ["≥ 1500 g", "20 mg/kg IV (repetir 10–20 mg/kg si persisten)", "3–5 mg/kg/día en 1–2 dosis", "IV / Oral"] },
+                { cond: (ind) => ind !== "carga" && ind !== "carga_prematuro", data: ["Mantenimiento", "—", "5 mg/kg/día en 2 dosis", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Iniciar mantenimiento 12–24h post-carga. Monitoreo de niveles séricos: rango terapéutico 15–40 mcg/mL."
+        }
     },
 
     levetiracetam: {
@@ -67,7 +95,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Solución IV (100 mg/mL)", conc: 100 },
             { name: "Solución Oral (100 mg/mL)", conc: 100 }
-        ]
+        ],
+        referenceTable: {
+            title: "Levetiracetam — NeoFax 2026",
+            headers: ["Indicación", "Dosis Carga", "Mantenimiento", "Intervalo", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "carga", data: ["Convulsiones (carga)", "40 mg/kg", "40–60 mg/kg/día en 3 dosis", "Cada 8 horas", "IV / Oral"] },
+                { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "—", "40–60 mg/kg/día en 3 dosis", "Cada 8 horas", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Segunda línea para crisis neonatales. Menor perfil de efectos adversos vs fenobarbital. Vías IV y oral equivalentes (1:1 conversión)."
+        }
     },
     fenitoina: {
         name: "Fenito\u00edna S\u00f3dica",
@@ -84,7 +121,16 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Ampolla IV (50 mg/mL)", conc: 50 }
-        ]
+        ],
+        referenceTable: {
+            title: "Fenito\u00edna S\u00f3dica \u2014 NeoFax 2026",
+            headers: ["Indicaci\u00f3n", "Dosis Carga", "Mantenimiento", "Intervalo", "V\u00eda"],
+            rows: [
+                { cond: (ind) => ind === "carga", data: ["Crisis / Status", "15\u201320 mg/kg", "5 mg/kg/dosis (8\u201310 mg/kg/d\u00eda)", "Cada 12 horas", "IV lento"] },
+                { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "\u2014", "5 mg/kg/dosis (8\u201310 mg/kg/d\u00eda)", "Cada 12 horas", "IV lento"] }
+            ],
+            notes: "<strong>Nota:</strong> Fenito\u00edna s\u00f3dica 1 mg = 1 mg. Infundir a no m\u00e1s de 1 mg/kg/min. Diluir EXCLUSIVAMENTE en Soluci\u00f3n Salina 0.9% (precipita en Dextrosa). Usar filtro en l\u00ednea de 0.22 micras. Monitorizar FC, PA y ECG durante la administraci\u00f3n."
+        }
     },
 
     fentanilo: {
@@ -101,7 +147,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Ampolla IV (50 mcg/mL)", conc: 0.05 },
             { name: "Dilución Clínica IV (10 mcg/mL)", conc: 0.01 }
-        ]
+        ],
+        referenceTable: {
+            title: "Fentanilo — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "intubacion", data: ["Intubación", "1–4 mcg/kg/dosis", "IV lento"] },
+                { cond: (ind) => ind !== "intubacion", data: ["Analgesia / Sedación", "0.5–3 mcg/kg/dosis c/2–4h PRN", "IV lento"] }
+            ],
+            notes: "<strong>Nota:</strong> Riesgo de rigidez torácica con dosis altas o administración rápida. Monitorear depresión respiratoria. Tolerancia con uso prolongado."
+        }
     },
 
     morfina: {
@@ -118,7 +173,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Dilución Clínica IV (1 mg/mL)", conc: 1 },
             { name: "Ampolla IV (10 mg/mL)", conc: 10 }
-        ]
+        ],
+        referenceTable: {
+            title: "Morfina — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Frecuencia", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "carga", data: ["Ventilación (carga)", "0.025–0.1 mg/kg", "Seguido de infusión", "IV"] },
+                { cond: (ind) => ind !== "carga", data: ["Analgesia", "0.05–0.1 mg/kg/dosis", "Cada 4 horas PRN", "IV / IM / SC"] }
+            ],
+            notes: "<strong>Nota:</strong> Monitorear depresión respiratoria, hipotensión e íleo. Retención urinaria posible. Tolerancia y dependencia con uso prolongado."
+        }
     },
 
     midazolam: {
@@ -135,7 +199,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Ampolla IV (5 mg/mL)", conc: 5 },
             { name: "Dilución Clínica IV (1 mg/mL)", conc: 1 }
-        ]
+        ],
+        referenceTable: {
+            title: "Midazolam — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Frecuencia", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "intubacion", data: ["Intubación", "0.05–0.1 mg/kg/dosis", "Dosis única", "IV"] },
+                { cond: (ind) => ind !== "intubacion", data: ["Sedación / Convulsiones", "0.05–0.2 mg/kg/dosis", "PRN c/4–6h o infusión", "IV"] }
+            ],
+            notes: "<strong>Nota:</strong> PRECAUCIÓN en < 1500 g por riesgo aumentado de HIV/LPV. No recomendado como sedación de rutina en prematuros por algunos expertos. Evitar bolo/loading si hay labilidad hemodinámica."
+        }
     },
 
     dexametasona: {
@@ -152,7 +225,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Solución IV (4 mg/mL)", conc: 4 },
             { name: "Elixir (0.5 mg/5 mL = 0.1 mg/mL)", conc: 0.1 }
-        ]
+        ],
+        referenceTable: {
+            title: "Dexametasona — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "extubacion", data: ["Extubación / Edema VA", "0.25 mg/kg/dosis", "Cada 8 horas", "IV / Oral"] },
+                { cond: (ind) => ind !== "extubacion", data: ["DBP (Uso restringido)", "0.15 mg/kg/dosis", "Cada 12 horas con reducción progresiva", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> USO RESTRINGIDO según AAP. El uso rutinario de corticoesteroides postnatales para DBP no está recomendado. Individualizar decisión."
+        }
     },
 
     hidrocortisona: {
@@ -169,7 +251,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Polvo IV (50 mg/mL reconstituido)", conc: 50 },
             { name: "Suspensión Oral (10 mg/5 mL = 2 mg/mL)", conc: 2 }
-        ]
+        ],
+        referenceTable: {
+            title: "Hidrocortisona — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "hipotension", data: ["Hipotensión refractaria", "1–2 mg/kg bolo, luego 0.5–1 mg/kg/dosis", "Cada 6–12 horas", "IV"] },
+                { cond: (ind) => ind !== "hipotension", data: ["Insuficiencia suprarrenal", "8–10 mg/m²/día dividido en 3 dosis", "Cada 8 horas", "Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> En crisis suprarrenal: dosis de estrés IV. Aumentar dosis en episodios de enfermedad aguda, cirugía o trauma."
+        }
     },
 
     furosemida: {
@@ -186,7 +277,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Solución IV (10 mg/mL)", conc: 10 },
             { name: "Solución Oral (10 mg/mL)", conc: 10, isDrops: true, dropsPerMl: 20 }
-        ]
+        ],
+        referenceTable: {
+            title: "Furosemida — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "alcalosis", data: ["Alcalosis metabólica", "5 mg/kg/dosis", "Cada 6–8 horas", "IV"] },
+                { cond: (ind) => ind !== "alcalosis", data: ["Sobrecarga/EAP", "1–2 mg/kg/dosis", "Cada 12–24 horas", "IV / IM / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Monitorear electrolitos (K⁺, Na⁺, Cl⁻) y función renal. La administración IV lenta en 5–10 min reduce el riesgo de ototoxicidad."
+        }
     },
 
     espironolactona: {
@@ -203,7 +303,15 @@ const DRUGS_DB = {
             { name: "Suspensión Magistral (2 mg/mL)", conc: 2 },
             { name: "Suspensión Magistral (5 mg/mL)", conc: 5 },
             { name: "Tableta 25 mg (triturada/dispersa)", conc: 25 }
-        ]
+        ],
+        referenceTable: {
+            title: "Espironolactona — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: () => true, data: ["Diurético ahorrador K⁺ (DBP)", "1–2 mg/kg/dosis", "Cada 12 horas", "Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Usualmente combinado con clorotiazida en DBP. Monitorear K⁺ sérico. No administrar IV. Efecto diurético puede tardar 3–5 días."
+        }
     },
 
     ibuprofeno: {
@@ -220,7 +328,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Solución IV (NeoProfen 5 mg/mL)", conc: 5 },
             { name: "Suspensión Oral (100 mg/5 mL)", conc: 20 }
-        ]
+        ],
+        referenceTable: {
+            title: "Ibuprofeno (PCA) — NeoFax 2026",
+            headers: ["Esquema", "Dosis", "Frecuencia", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "carga", data: ["Dosis alta", "15–20 mg/kg inicial", "Luego 7.5–10 mg/kg/día × 2 dosis", "IV / Oral"] },
+                { cond: (ind) => ind !== "carga", data: ["Dosis estándar", "10 mg/kg, luego 5 mg/kg a las 24 y 48h", "3 dosis totales", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Contraindicado en oliguria (gasto urinario < 0.6 mL/kg/h), trombocitopenia, NEC, sangrado activo o sospecha de infección no tratada."
+        }
     },
 
     gluconato_calcio: {
@@ -235,7 +352,15 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Solución IV 10% (100 mg/mL)", conc: 100 }
-        ]
+        ],
+        referenceTable: {
+            title: "Gluconato de Calcio — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: () => true, data: ["Hipocalcemia neonatal", "100–200 mg/kg/dosis (1–2 mL/kg de sol. 10%)", "Cada 6–8 horas", "IV lento (10–15 min)"] }
+            ],
+            notes: "<strong>Nota:</strong> Dosis de calcio elemental: 20–80 mg/kg/día dividido. Monitorear FC durante infusión (riesgo de bradicardia). Extravasación = necrosis tisular grave. NO administrar IM."
+        }
     },
 
     bicarbonato: {
@@ -252,7 +377,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Dilución Clínica IV (0.5 mEq/mL = 4.2%)", conc: 0.5 },
             { name: "Ampolla IV (1 mEq/mL = 8.4%)", conc: 1 }
-        ]
+        ],
+        referenceTable: {
+            title: "Bicarbonato de Sodio — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Administración", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "deficit", data: ["Déficit de HCO₃⁻", "Déficit × 0.3 × peso (kg) = mEq; administrar ½ dosis", "Diluir con agua destilada 1:1 en < 2 kg", "IV lento"] },
+                { cond: (ind) => ind !== "deficit", data: ["Acidosis metabólica", "1 mEq/kg/dosis", "En 10–15 minutos", "IV lento"] }
+            ],
+            notes: "<strong>Nota:</strong> Usar solución al 4.2% (0.5 mEq/mL) en neonatos. RUTINA NO RECOMENDADA en reanimación. Reevaluar gasometría post-administración."
+        }
     },
 
     adenosina: {
@@ -269,7 +403,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Solución IV (3 mg/mL)", conc: 3 },
             { name: "Solución IV (6 mg/2 mL)", conc: 3 }
-        ]
+        ],
+        referenceTable: {
+            title: "Adenosina — NeoFax 2026",
+            headers: ["Dosis", "Incremento", "Máximo", "Vía"],
+            rows: [
+                { cond: (ind) => ind !== "dosis2", data: ["0.05–0.1 mg/kg IV bolo rápido", "+ 0.05–0.1 mg/kg c/1–2 min", "0.3 mg/kg/dosis", "IV bolo rápido + flush SS"] },
+                { cond: (ind) => ind === "dosis2", data: ["0.1–0.2 mg/kg IV bolo rápido", "+ 0.05–0.1 mg/kg c/1–2 min", "0.3 mg/kg/dosis", "IV bolo rápido + flush SS"] }
+            ],
+            notes: "<strong>Nota:</strong> Administrar en bolo IV r\u00e1pido (1\u20132 seg) lo m\u00e1s cerca posible del sitio venoso, seguido inmediatamente de flush con SS 0.9%. Monitoreo ECG continuo."
+        }
     },
     lidocaina: {
         name: "Lidoca\u00edna",
@@ -284,7 +427,16 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Soluci\u00f3n IV 2% (20 mg/mL)", conc: 20 }
-        ]
+        ],
+        referenceTable: {
+            title: "Lidocaína — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Frecuencia", "Vía"],
+            rows: [
+                { cond: (ind) => ind === "carga", data: ["Arritmia ventricular / Crisis refractaria", "1–2 mg/kg", "Dosis única; repetir c/10 min si necesario", "IV bolo lento"] },
+                { cond: (ind) => ind !== "carga", data: ["Arritmia ventricular", "0.5–1 mg/kg", "Repetir c/10 min; máx total 5 mg/kg", "IV bolo lento"] }
+            ],
+            notes: "<strong>Nota:</strong> Administrar en bolo IV lento en 2–5 minutos. Para mantenimiento: infusión continua 10–50 mcg/kg/min (ver Infusiones Continuas). Anticonvulsivante de tercera línea. Monitorear niveles (rango terapéutico: 2–6 mcg/mL)."
+        }
     },
     paracetamol: {
         name: "Paracetamol",
@@ -303,7 +455,17 @@ const DRUGS_DB = {
             { name: "Gotas Orales (100 mg/mL)", conc: 100 },
             { name: "Jarabe Oral (160 mg/5 mL = 32 mg/mL)", conc: 32 },
             { name: "Supositorio Rectal (125 mg)", conc: 125 }
-        ]
+        ],
+        referenceTable: {
+            title: "Paracetamol \u2014 NeoFax 2026",
+            headers: ["Indicaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
+            rows: [
+                { cond: (ind) => ind === "pca", data: ["Cierre de PCA", "15 mg/kg/dosis", "Cada 6 horas \u00d7 3 d\u00edas", "IV / Oral"] },
+                { cond: (ind) => ind === "carga", data: ["Analgesia (dosis carga oral)", "20\u201325 mg/kg", "Dosis \u00fanica", "Oral / Rectal"] },
+                { cond: (ind) => ind !== "carga" && ind !== "pca", data: ["Analgesia / Fiebre (mantenimiento)", "10\u201312.5 mg/kg/dosis", "Cada 6 horas", "IV / Oral / Rectal"] }
+            ],
+            notes: "<strong>Nota:</strong> IV: 10 mg/kg c/6h en < 32s EG, 12.5 mg/kg c/6h en \u2265 32s EG. No exceder 40\u201350 mg/kg/d\u00eda. Para PCA: 15 mg/kg c/6h por 3 d\u00edas."
+        }
     },
     vitamina_k: {
         name: "Vitamina K (Fitomenadiona)",
@@ -318,7 +480,15 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Soluci\u00f3n IM/IV (10 mg/mL)", conc: 10 }
-        ]
+        ],
+        referenceTable: {
+            title: "Vitamina K (Fitomenadiona) \u2014 NeoFax 2026",
+            headers: ["Peso", "Dosis", "Frecuencia", "V\u00eda"],
+            rows: [
+                { cond: () => true, data: ["< 1500 g: 0.5 mg; \u2265 1500 g: 1 mg", "0.5\u20131 mg", "Dosis \u00fanica al nacer", "IM (IV solo emergencia)"] }
+            ],
+            notes: "<strong>Nota:</strong> Profilaxis universal de enfermedad hemorr\u00e1gica del RN. Administrar IM en cara anterolateral del muslo dentro de las primeras 6 horas de vida."
+        }
     },
     atropina: {
         name: "Atropina",
@@ -333,7 +503,16 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Soluci\u00f3n IV/IM (1 mg/mL)", conc: 1 }
-        ]
+        ],
+        referenceTable: {
+            title: "Atropina \u2014 NeoFax 2026",
+            headers: ["Indicaci\u00f3n", "Dosis", "Frecuencia", "V\u00eda"],
+            rows: [
+                { cond: (ind) => ind === "intubacion", data: ["Premedicaci\u00f3n intubaci\u00f3n", "0.01\u20130.02 mg/kg/dosis", "Dosis \u00fanica", "IV / IM"] },
+                { cond: (ind) => ind !== "intubacion", data: ["Bradicardia", "0.01\u20130.03 mg/kg/dosis", "Repetir c/10\u201315 min; m\u00e1x acumulado 0.04 mg/kg", "IV / ET / IM"] }
+            ],
+            notes: "<strong>Nota:</strong> Dosis m\u00ednima: 0.1 mg. V\u00eda ET: 0.01\u20130.03 mg/kg seguido de 1 mL SS. Para organofosforados: dosis mayores con titulaci\u00f3n."
+        }
     },
     naloxona: {
         name: "Naloxona",
@@ -347,7 +526,15 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Soluci\u00f3n IV (0.4 mg/mL)", conc: 0.4 }
-        ]
+        ],
+        referenceTable: {
+            title: "Naloxona \u2014 NeoFax 2026",
+            headers: ["Indicaci\u00f3n", "Dosis", "Frecuencia", "V\u00eda"],
+            rows: [
+                { cond: () => true, data: ["Reversi\u00f3n de opioides", "0.1 mg/kg/dosis", "Repetir c/2\u20133 min si es necesario", "IV / IM / Intranasal"] }
+            ],
+            notes: "<strong>Nota:</strong> Dosis de emergencia para depresi\u00f3n respiratoria por opioides. Puede repetirse hasta revertir. Considerar infusi\u00f3n si vida media del opioide es prolongada."
+        }
     },
     sildenafil: {
         name: "Sildenafil",
@@ -363,7 +550,16 @@ const DRUGS_DB = {
         presentations: [
             { name: "Suspensi\u00f3n Oral (10 mg/mL \u2014 magistral)", conc: 10 },
             { name: "Soluci\u00f3n IV (0.8 mg/mL)", conc: 0.8 }
-        ]
+        ],
+        referenceTable: {
+            title: "Sildenafil \u2014 NeoFax 2026",
+            headers: ["Indicaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
+            rows: [
+                { cond: (ind) => ind === "carga", data: ["HTPP (inicio)", "0.5 mg/kg/dosis", "Cada 8 horas", "Oral"] },
+                { cond: (ind) => ind !== "carga", data: ["HTPP (mantenimiento)", "0.5\u20131 mg/kg/dosis", "Cada 8 horas", "Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Requiere vascularizaci\u00f3n retiniana establecida en prematuros extremos. IV: carga 0.4 mg/kg en 3h, luego 1.6 mg/kg/d\u00eda en infusi\u00f3n. Titular seg\u00fan respuesta y PA."
+        }
     },
     indometacina: {
         name: "Indometacina",
@@ -379,7 +575,16 @@ const DRUGS_DB = {
         },
         presentations: [
             { name: "Polvo IV (1 mg/vial \u2192 1 mg/mL)", conc: 1 }
-        ]
+        ],
+        referenceTable: {
+            title: "Indometacina \u2014 NeoFax 2026",
+            headers: ["Esquema", "Dosis", "Intervalo", "V\u00eda"],
+            rows: [
+                { cond: (ind) => ind === "pca_dosis1", data: ["PCA (primeras 48h)", "0.2 mg/kg \u2192 0.1 \u2192 0.1 mg/kg", "Cada 12\u201324 horas \u00d7 3 dosis", "IV"] },
+                { cond: (ind) => ind !== "pca_dosis2", data: ["PCA (est\u00e1ndar)", "0.2 mg/kg/dosis", "Cada 12 horas \u00d7 3 dosis", "IV"] }
+            ],
+            notes: "<strong>Nota:</strong> Mismas contraindicaciones que ibuprofeno: oliguria, trombocitopenia, NEC, hemorragia. Proteger de la luz. Infundir en 30 minutos."
+        }
     },
 
     omeprazol: {
@@ -395,244 +600,20 @@ const DRUGS_DB = {
         presentations: [
             { name: "Suspensión Oral (2 mg/mL)", conc: 2 },
             { name: "Polvo IV (40 mg/vial)", conc: 4 }
-        ]
-    }
-};
-
-const DRUG_TABLES = {
-    cafeina: {
-        title: "Cafeína (Citrato) — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "carga", data: ["Dosis de carga", "20 mg/kg", "Dosis única", "IV / Oral"] },
-            { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "5–10 mg/kg/dosis", "Cada 24 horas", "IV / Oral"] }
         ],
-        notes: "<strong>Nota:</strong> Dosis de carga: 20 mg/kg de citrato de cafeína IV/oral. Iniciar mantenimiento 24h post-carga. Dosis expresada como citrato de cafeína (20 mg/mL = 10 mg/mL cafeína base)."
-    },
-
-    aminofilina: {
-        title: "Aminofilina — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "carga", data: ["Dosis de carga", "5-8 mg/kg", "Dosis única", "IV lento"] },
-            { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "1.5–3 mg/kg/dosis", "Cada 8–12 horas", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Alternativa a cafeína. Monitorear niveles de teofilina sérica (rango: 5–15 mcg/mL)."
-    },
-
-    fenobarbital: {
-        title: "Fenobarbital — NeoFax 2026",
-        headers: ["Edad / Peso", "Carga", "Mantenimiento", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "carga_prematuro", data: ["< 1500 g", "15 mg/kg IV (repetir 10 mg/kg si persisten)", "3–5 mg/kg/día en 1–2 dosis", "IV / Oral"] },
-            { cond: (ind) => ind === "carga", data: ["≥ 1500 g", "20 mg/kg IV (repetir 10–20 mg/kg si persisten)", "3–5 mg/kg/día en 1–2 dosis", "IV / Oral"] },
-            { cond: (ind) => ind !== "carga" && ind !== "carga_prematuro", data: ["Mantenimiento", "—", "5 mg/kg/día en 2 dosis", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Iniciar mantenimiento 12–24h post-carga. Monitoreo de niveles séricos: rango terapéutico 15–40 mcg/mL."
-    },
-
-    levetiracetam: {
-        title: "Levetiracetam — NeoFax 2026",
-        headers: ["Indicación", "Dosis Carga", "Mantenimiento", "Intervalo", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "carga", data: ["Convulsiones (carga)", "40 mg/kg", "40–60 mg/kg/día en 3 dosis", "Cada 8 horas", "IV / Oral"] },
-            { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "—", "40–60 mg/kg/día en 3 dosis", "Cada 8 horas", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Segunda l\u00ednea para crisis neonatales. Menor perfil de efectos adversos vs fenobarbital. V\u00edas IV y oral equivalentes (1:1 conversi\u00f3n)."
-    },
-    fenitoina: {
-        title: "Fenito\u00edna S\u00f3dica \u2014 NeoFax 2026",
-        headers: ["Indicaci\u00f3n", "Dosis Carga", "Mantenimiento", "Intervalo", "V\u00eda"],
-        rows: [
-            { cond: (ind) => ind === "carga", data: ["Crisis / Status", "15\u201320 mg/kg", "5 mg/kg/dosis (8\u201310 mg/kg/d\u00eda)", "Cada 12 horas", "IV lento"] },
-            { cond: (ind) => ind !== "carga", data: ["Mantenimiento", "\u2014", "5 mg/kg/dosis (8\u201310 mg/kg/d\u00eda)", "Cada 12 horas", "IV lento"] }
-        ],
-        notes: "<strong>Nota:</strong> Fenito\u00edna s\u00f3dica 1 mg = 1 mg. Infundir a no m\u00e1s de 1 mg/kg/min. Diluir EXCLUSIVAMENTE en Soluci\u00f3n Salina 0.9% (precipita en Dextrosa). Usar filtro en l\u00ednea de 0.22 micras. Monitorizar FC, PA y ECG durante la administraci\u00f3n."
-    },
-
-    fentanilo: {
-        title: "Fentanilo — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "intubacion", data: ["Intubación", "1–4 mcg/kg/dosis", "IV lento"] },
-            { cond: (ind) => ind !== "intubacion", data: ["Analgesia / Sedación", "0.5–3 mcg/kg/dosis c/2–4h PRN", "IV lento"] }
-        ],
-        notes: "<strong>Nota:</strong> Riesgo de rigidez torácica con dosis altas o administración rápida. Monitorear depresión respiratoria. Tolerancia con uso prolongado."
-    },
-
-    morfina: {
-        title: "Morfina — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Frecuencia", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "carga", data: ["Ventilación (carga)", "0.025–0.1 mg/kg", "Seguido de infusión", "IV"] },
-            { cond: (ind) => ind !== "carga", data: ["Analgesia", "0.05–0.1 mg/kg/dosis", "Cada 4 horas PRN", "IV / IM / SC"] }
-        ],
-        notes: "<strong>Nota:</strong> Monitorear depresión respiratoria, hipotensión e íleo. Retención urinaria posible. Tolerancia y dependencia con uso prolongado."
-    },
-
-    midazolam: {
-        title: "Midazolam — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Frecuencia", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "intubacion", data: ["Intubación", "0.05–0.1 mg/kg/dosis", "Dosis única", "IV"] },
-            { cond: (ind) => ind !== "intubacion", data: ["Sedación / Convulsiones", "0.05–0.2 mg/kg/dosis", "PRN c/4–6h o infusión", "IV"] }
-        ],
-        notes: "<strong>Nota:</strong> PRECAUCIÓN en < 1500 g por riesgo aumentado de HIV/LPV. No recomendado como sedación de rutina en prematuros por algunos expertos. Evitar bolo/loading si hay labilidad hemodinámica."
-    },
-
-    dexametasona: {
-        title: "Dexametasona — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "extubacion", data: ["Extubación / Edema VA", "0.25 mg/kg/dosis", "Cada 8 horas", "IV / Oral"] },
-            { cond: (ind) => ind !== "extubacion", data: ["DBP (Uso restringido)", "0.15 mg/kg/dosis", "Cada 12 horas con reducción progresiva", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> USO RESTRINGIDO según AAP. El uso rutinario de corticoesteroides postnatales para DBP no está recomendado. Individualizar decisión."
-    },
-
-    hidrocortisona: {
-        title: "Hidrocortisona — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "hipotension", data: ["Hipotensión refractaria", "1–2 mg/kg bolo, luego 0.5–1 mg/kg/dosis", "Cada 6–12 horas", "IV"] },
-            { cond: (ind) => ind !== "hipotension", data: ["Insuficiencia suprarrenal", "8–10 mg/m²/día dividido en 3 dosis", "Cada 8 horas", "Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> En crisis suprarrenal: dosis de estrés IV. Aumentar dosis en episodios de enfermedad aguda, cirugía o trauma."
-    },
-
-    furosemida: {
-        title: "Furosemida — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "alcalosis", data: ["Alcalosis metabólica", "5 mg/kg/dosis", "Cada 6–8 horas", "IV"] },
-            { cond: (ind) => ind !== "alcalosis", data: ["Sobrecarga/EAP", "1–2 mg/kg/dosis", "Cada 12–24 horas", "IV / IM / Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Monitorear electrolitos (K⁺, Na⁺, Cl⁻) y función renal. La administración IV lenta en 5–10 min reduce el riesgo de ototoxicidad."
-    },
-
-    espironolactona: {
-        title: "Espironolactona — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: () => true, data: ["Diurético ahorrador K⁺ (DBP)", "1–2 mg/kg/dosis", "Cada 12 horas", "Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Usualmente combinado con clorotiazida en DBP. Monitorear K⁺ sérico. No administrar IV. Efecto diurético puede tardar 3–5 días."
-    },
-
-    ibuprofeno: {
-        title: "Ibuprofeno (PCA) — NeoFax 2026",
-        headers: ["Esquema", "Dosis", "Frecuencia", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "carga", data: ["Dosis alta", "15–20 mg/kg inicial", "Luego 7.5–10 mg/kg/día × 2 dosis", "IV / Oral"] },
-            { cond: (ind) => ind !== "carga", data: ["Dosis estándar", "10 mg/kg, luego 5 mg/kg a las 24 y 48h", "3 dosis totales", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Contraindicado en oliguria (gasto urinario < 0.6 mL/kg/h), trombocitopenia, NEC, sangrado activo o sospecha de infección no tratada."
-    },
-
-    gluconato_calcio: {
-        title: "Gluconato de Calcio — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: () => true, data: ["Hipocalcemia neonatal", "100–200 mg/kg/dosis (1–2 mL/kg de sol. 10%)", "Cada 6–8 horas", "IV lento (10–15 min)"] }
-        ],
-        notes: "<strong>Nota:</strong> Dosis de calcio elemental: 20–80 mg/kg/día dividido. Monitorear FC durante infusión (riesgo de bradicardia). Extravasación = necrosis tisular grave. NO administrar IM."
-    },
-
-    bicarbonato: {
-        title: "Bicarbonato de Sodio — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Administración", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "deficit", data: ["Déficit de HCO₃⁻", "Déficit × 0.3 × peso (kg) = mEq; administrar ½ dosis", "Diluir con agua destilada 1:1 en < 2 kg", "IV lento"] },
-            { cond: (ind) => ind !== "deficit", data: ["Acidosis metabólica", "1 mEq/kg/dosis", "En 10–15 minutos", "IV lento"] }
-        ],
-        notes: "<strong>Nota:</strong> Usar solución al 4.2% (0.5 mEq/mL) en neonatos. RUTINA NO RECOMENDADA en reanimación. Reevaluar gasometría post-administración."
-    },
-
-    adenosina: {
-        title: "Adenosina — NeoFax 2026",
-        headers: ["Dosis", "Incremento", "Máximo", "Vía"],
-        rows: [
-            { cond: (ind) => ind !== "dosis2", data: ["0.05–0.1 mg/kg IV bolo rápido", "+ 0.05–0.1 mg/kg c/1–2 min", "0.3 mg/kg/dosis", "IV bolo rápido + flush SS"] },
-            { cond: (ind) => ind === "dosis2", data: ["0.1–0.2 mg/kg IV bolo rápido", "+ 0.05–0.1 mg/kg c/1–2 min", "0.3 mg/kg/dosis", "IV bolo rápido + flush SS"] }
-        ],
-        notes: "<strong>Nota:</strong> Administrar en bolo IV r\u00e1pido (1\u20132 seg) lo m\u00e1s cerca posible del sitio venoso, seguido inmediatamente de flush con SS 0.9%. Monitoreo ECG continuo."
-    },
-        lidocaina: {
-        title: "Lidocaína — NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Frecuencia", "Vía"],
-        rows: [
-            { cond: (ind) => ind === "carga", data: ["Arritmia ventricular / Crisis refractaria", "1–2 mg/kg", "Dosis única; repetir c/10 min si necesario", "IV bolo lento"] },
-            { cond: (ind) => ind !== "carga", data: ["Arritmia ventricular", "0.5–1 mg/kg", "Repetir c/10 min; máx total 5 mg/kg", "IV bolo lento"] }
-        ],
-        notes: "<strong>Nota:</strong> Administrar en bolo IV lento en 2–5 minutos. Para mantenimiento: infusión continua 10–50 mcg/kg/min (ver Infusiones Continuas). Anticonvulsivante de tercera línea. Monitorear niveles (rango terapéutico: 2–6 mcg/mL)."
-    },
-
-    paracetamol: {
-        title: "Paracetamol \u2014 NeoFax 2026",
-        headers: ["Indicaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
-        rows: [
-            { cond: (ind) => ind === "pca", data: ["Cierre de PCA", "15 mg/kg/dosis", "Cada 6 horas \u00d7 3 d\u00edas", "IV / Oral"] },
-            { cond: (ind) => ind === "carga", data: ["Analgesia (dosis carga oral)", "20\u201325 mg/kg", "Dosis \u00fanica", "Oral / Rectal"] },
-            { cond: (ind) => ind !== "carga" && ind !== "pca", data: ["Analgesia / Fiebre (mantenimiento)", "10\u201312.5 mg/kg/dosis", "Cada 6 horas", "IV / Oral / Rectal"] }
-        ],
-        notes: "<strong>Nota:</strong> IV: 10 mg/kg c/6h en < 32s EG, 12.5 mg/kg c/6h en \u2265 32s EG. No exceder 40\u201350 mg/kg/d\u00eda. Para PCA: 15 mg/kg c/6h por 3 d\u00edas."
-    },
-    vitamina_k: {
-        title: "Vitamina K (Fitomenadiona) \u2014 NeoFax 2026",
-        headers: ["Peso", "Dosis", "Frecuencia", "V\u00eda"],
-        rows: [
-            { cond: () => true, data: ["< 1500 g: 0.5 mg; \u2265 1500 g: 1 mg", "0.5\u20131 mg", "Dosis \u00fanica al nacer", "IM (IV solo emergencia)"] }
-        ],
-        notes: "<strong>Nota:</strong> Profilaxis universal de enfermedad hemorr\u00e1gica del RN. Administrar IM en cara anterolateral del muslo dentro de las primeras 6 horas de vida."
-    },
-    atropina: {
-        title: "Atropina \u2014 NeoFax 2026",
-        headers: ["Indicaci\u00f3n", "Dosis", "Frecuencia", "V\u00eda"],
-        rows: [
-            { cond: (ind) => ind === "intubacion", data: ["Premedicaci\u00f3n intubaci\u00f3n", "0.01\u20130.02 mg/kg/dosis", "Dosis \u00fanica", "IV / IM"] },
-            { cond: (ind) => ind !== "intubacion", data: ["Bradicardia", "0.01\u20130.03 mg/kg/dosis", "Repetir c/10\u201315 min; m\u00e1x acumulado 0.04 mg/kg", "IV / ET / IM"] }
-        ],
-        notes: "<strong>Nota:</strong> Dosis m\u00ednima: 0.1 mg. V\u00eda ET: 0.01\u20130.03 mg/kg seguido de 1 mL SS. Para organofosforados: dosis mayores con titulaci\u00f3n."
-    },
-    naloxona: {
-        title: "Naloxona \u2014 NeoFax 2026",
-        headers: ["Indicaci\u00f3n", "Dosis", "Frecuencia", "V\u00eda"],
-        rows: [
-            { cond: () => true, data: ["Reversi\u00f3n de opioides", "0.1 mg/kg/dosis", "Repetir c/2\u20133 min si es necesario", "IV / IM / Intranasal"] }
-        ],
-        notes: "<strong>Nota:</strong> Dosis de emergencia para depresi\u00f3n respiratoria por opioides. Puede repetirse hasta revertir. Considerar infusi\u00f3n si vida media del opioide es prolongada."
-    },
-    sildenafil: {
-        title: "Sildenafil \u2014 NeoFax 2026",
-        headers: ["Indicaci\u00f3n", "Dosis", "Intervalo", "V\u00eda"],
-        rows: [
-            { cond: (ind) => ind === "carga", data: ["HTPP (inicio)", "0.5 mg/kg/dosis", "Cada 8 horas", "Oral"] },
-            { cond: (ind) => ind !== "carga", data: ["HTPP (mantenimiento)", "0.5\u20131 mg/kg/dosis", "Cada 8 horas", "Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Requiere vascularizaci\u00f3n retiniana establecida en prematuros extremos. IV: carga 0.4 mg/kg en 3h, luego 1.6 mg/kg/d\u00eda en infusi\u00f3n. Titular seg\u00fan respuesta y PA."
-    },
-    indometacina: {
-        title: "Indometacina \u2014 NeoFax 2026",
-        headers: ["Esquema", "Dosis", "Intervalo", "V\u00eda"],
-        rows: [
-            { cond: (ind) => ind === "pca_dosis1", data: ["PCA (primeras 48h)", "0.2 mg/kg \u2192 0.1 \u2192 0.1 mg/kg", "Cada 12\u201324 horas \u00d7 3 dosis", "IV"] },
-            { cond: (ind) => ind !== "pca_dosis2", data: ["PCA (est\u00e1ndar)", "0.2 mg/kg/dosis", "Cada 12 horas \u00d7 3 dosis", "IV"] }
-        ],
-        notes: "<strong>Nota:</strong> Mismas contraindicaciones que ibuprofeno: oliguria, trombocitopenia, NEC, hemorragia. Proteger de la luz. Infundir en 30 minutos."
-    },
-
-    omeprazol: {
-        title: "Omeprazol \u2014 NeoFax 2026",
-        headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
-        rows: [
-            { cond: () => true, data: ["RGE / Úlceras por estrés", "0.5–1.5 mg/kg/dosis", "Cada 24 horas", "IV / Oral"] }
-        ],
-        notes: "<strong>Nota:</strong> Administrar en ayunas (oral). Los neonatos pueden requerir dosis más altas por metabolismo acelerado del CYP2C19. Reconstituir polvo IV con 10 mL de SS 0.9%."
+        referenceTable: {
+            title: "Omeprazol \u2014 NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: () => true, data: ["RGE / Úlceras por estrés", "0.5–1.5 mg/kg/dosis", "Cada 24 horas", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Administrar en ayunas (oral). Los neonatos pueden requerir dosis más altas por metabolismo acelerado del CYP2C19. Reconstituir polvo IV con 10 mL de SS 0.9%."
+        }
     }
 };
 
 function populateMedications() {
-    const medSelect = document.getElementById("medSelect");
+    const medSelect = el("medSelect");
     medSelect.innerHTML = "";
     for (const key in DRUGS_DB) {
         const opt = document.createElement("option");
@@ -644,14 +625,14 @@ function populateMedications() {
 }
 
 function onMedicationChange() {
-    const key = document.getElementById("medSelect").value;
+    const key = el("medSelect").value;
     const drug = DRUGS_DB[key];
     if (!drug) return;
 
-    document.getElementById("vialMg").value = drug.defaultVial;
-    document.getElementById("dilutionMl").value = drug.defaultDil;
+    el("vialMg").value = drug.defaultVial;
+    el("dilutionMl").value = drug.defaultDil;
 
-    const presSelect = document.getElementById("presentacionSelect");
+    const presSelect = el("presentacionSelect");
     presSelect.innerHTML = "";
     drug.presentations.forEach((p, idx) => {
         const opt = document.createElement("option");
@@ -664,17 +645,17 @@ function onMedicationChange() {
 }
 
 function calculateDrug() {
-    const weight = parseFloat(document.getElementById("pesoMeds").value) || 0;
-    const drugKey = document.getElementById("medSelect").value;
+    const weight = safeWeight(el("pesoMeds").value);
+    const drugKey = el("medSelect").value;
     const drug = DRUGS_DB[drugKey];
-    const indication = document.getElementById("indicacionMedsSelect").value;
-    const presIdx = parseInt(document.getElementById("presentacionSelect").value) || 0;
+    const indication = el("indicacionMedsSelect").value;
+    const presIdx = parseInt(el("presentacionSelect").value) || 0;
 
-    const vialMg = parseFloat(document.getElementById("vialMg").value) || 0;
-    const dilutionMl = parseFloat(document.getElementById("dilutionMl").value) || 0;
+    const vialMg = parseFloat(el("vialMg").value) || 0;
+    const dilutionMl = parseFloat(el("dilutionMl").value) || 0;
 
-    const safetyAlert = document.getElementById("safetyAlertDisplay");
-    const guideBox = document.getElementById("administrationGuideBox");
+    const safetyAlert = el("safetyAlertDisplay");
+    const guideBox = el("administrationGuideBox");
 
     if (!drug) return;
     const pres = drug.presentations[presIdx];
@@ -687,29 +668,29 @@ function calculateDrug() {
     if (weight <= 0) {
         clearResults(unit);
         safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v6H9V5zm0 8h2v2H9v-2z"/></svg> <span>Por favor, ingrese un peso mayor a 0 kg.</span>`;
+        safetyAlert.innerHTML = alertHTML("error", "Por favor, ingrese un peso mayor a 0 kg.");
         return;
     }
 
     if (vialMg <= 0 || dilutionMl <= 0) {
         clearResults(unit);
         safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v6H9V5zm0 8h2v2H9v-2z"/></svg> <span>La concentración es 0. Verifique el vial y volumen de disolución.</span>`;
+        safetyAlert.innerHTML = alertHTML("error", "La concentración es 0. Verifique el vial y volumen de disolución.");
         return;
     }
 
     const result = drug.calc(weight, indication);
 
     const concMgMl = vialMg / dilutionMl;
-    document.getElementById("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
+    el("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
 
     const absoluteDose = weight * result.dose;
     const volumeMl = absoluteDose / pres.conc;
 
-    document.getElementById("calculatedMgDisplay").innerText = absoluteDose.toFixed(unit === "mEq" ? 2 : 2) + " " + unit;
-    document.getElementById("calculatedVolumeDisplay").innerText = volumeMl.toFixed(2);
-    document.getElementById("suggestedDoseTextDisplay").innerText = result.dose.toFixed(result.dose % 1 === 0 ? 0 : 2) + " " + unit + "/kg";
-    document.getElementById("suggestedIntervalTextDisplay").innerText = result.interval === 0 ? "Dosis única / PRN" : `Cada ${result.interval} horas`;
+    el("calculatedMgDisplay").innerText = absoluteDose.toFixed(unit === "mEq" ? 2 : 2) + " " + unit;
+    el("calculatedVolumeDisplay").innerText = volumeMl.toFixed(2);
+    el("suggestedDoseTextDisplay").innerText = result.dose.toFixed(result.dose % 1 === 0 ? 0 : 2) + " " + unit + "/kg";
+    el("suggestedIntervalTextDisplay").innerText = result.interval === 0 ? "Dosis única / PRN" : `Cada ${result.interval} horas`;
 
     const absoluteFormatted = formatDoseValue(absoluteDose);
     const suggestedFormatted = formatDoseValue(result.dose);
@@ -734,7 +715,7 @@ function calculateDrug() {
         plainIndication = `${drugNameLower} administrar cada ${result.interval} horas ${absoluteFormatted} ${unit} ${adminMethod} (${suggestedFormatted} ${unit}/kg/dosis)`;
     }
 
-    const indicationEl = document.getElementById("medicalIndicationText");
+    const indicationEl = el("medicalIndicationText");
     indicationEl.innerHTML = displayIndication;
     indicationEl.dataset.plainText = plainIndication;
 
@@ -753,32 +734,33 @@ function calculateDrug() {
         ${volumeMl.toFixed(2)} mL × ${pres.dropsPerMl} gotas/mL = <strong>${Math.round(drops)} gotas</strong>`;
     }
 
-    document.getElementById("mathFormulaDisplay").innerHTML = mathHtml;
+    el("mathFormulaDisplay").innerHTML = mathHtml;
 
     safetyAlert.className = "alert-message safe";
-    safetyAlert.innerHTML = `<svg viewBox="0 0 20 20"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zm3.707 6.707l-4 4a1 1 0 01-1.414 0l-2-2a1 1 0 111.414-1.414L9 10.586l3.293-3.293a1 1 0 111.414 1.414z"/></svg> <span>Dosis dentro del rango terapéutico seguro según NeoFax/Micromedex 2026.</span>`;
+    safetyAlert.innerHTML = alertHTML("check", "Dosis dentro del rango terapéutico seguro según NeoFax/Micromedex 2026.");
 
     renderDrugTable(drugKey, indication);
 }
 
 function clearResults(unit) {
-    document.getElementById("calculatedVolumeDisplay").innerText = "0.00";
-    document.getElementById("calculatedMgDisplay").innerText = `0.00 ${unit}`;
-    document.getElementById("suggestedDoseTextDisplay").innerText = "-";
-    document.getElementById("suggestedIntervalTextDisplay").innerText = "-";
-    document.getElementById("reconstitutionConcDisplay").innerText = "-";
-    document.getElementById("mathFormulaDisplay").innerHTML = "";
-    document.getElementById("medicalIndicationText").innerHTML = "-";
+    el("calculatedVolumeDisplay").innerText = "0.00";
+    el("calculatedMgDisplay").innerText = `0.00 ${unit}`;
+    el("suggestedDoseTextDisplay").innerText = "-";
+    el("suggestedIntervalTextDisplay").innerText = "-";
+    el("reconstitutionConcDisplay").innerText = "-";
+    el("mathFormulaDisplay").innerHTML = "";
+    el("medicalIndicationText").innerHTML = "-";
 }
 
 function renderDrugTable(drugKey, indication) {
-    const card = document.getElementById("referenceTableCard");
-    const table = document.getElementById("drugReferenceTable");
-    const notesDiv = document.getElementById("drugReferenceNotes");
+    const card = el("referenceTableCard");
+    const table = el("drugReferenceTable");
+    const notesDiv = el("drugReferenceNotes");
 
     if (!card || !table || !notesDiv) return;
 
-    const config = DRUG_TABLES[drugKey];
+    const drug = DRUGS_DB[drugKey];
+    const config = drug ? drug.referenceTable : null;
     if (!config) {
         card.style.display = "none";
         return;
@@ -817,50 +799,19 @@ function renderDrugTable(drugKey, indication) {
     notesDiv.innerHTML = config.notes || "";
 }
 
-function formatDoseValue(val) {
-    if (val % 1 === 0) return val.toFixed(0);
-    return parseFloat(val.toFixed(2)).toString();
-}
-
-function copyIndicationToClipboard() {
-    const textEl = document.getElementById("medicalIndicationText");
-    const plainText = textEl ? textEl.dataset.plainText : "";
-    if (!plainText) return;
-
-    navigator.clipboard.writeText(plainText).then(() => {
-        const btnText = document.getElementById("copyBtnText");
-        const btn = document.getElementById("copyIndicationBtn");
-        if (btnText) {
-            const originalText = btnText.innerText;
-            btnText.innerText = "¡Copiado!";
-            if (btn) btn.style.color = "var(--success)";
-            setTimeout(() => {
-                btnText.innerText = originalText;
-                if (btn) btn.style.color = "";
-            }, 2000);
-        }
-    }).catch(err => console.error("Error al copiar: ", err));
-}
+// formatDoseValue() and copyIndicationToClipboard() are in utils.js
 
 document.addEventListener("DOMContentLoaded", () => {
     populateMedications();
 
-    document.getElementById("medSelect").addEventListener("change", onMedicationChange);
-    document.getElementById("indicacionMedsSelect").addEventListener("change", calculateDrug);
-    document.getElementById("presentacionSelect").addEventListener("change", calculateDrug);
+    el("medSelect").addEventListener("change", onMedicationChange);
+    el("indicacionMedsSelect").addEventListener("change", calculateDrug);
+    el("presentacionSelect").addEventListener("change", calculateDrug);
 
-    const pesoMeds = document.getElementById("pesoMeds");
-    if (pesoMeds) {
-        const savedWeight = localStorage.getItem("neoCalcWeight_medicamentos");
-        pesoMeds.value = savedWeight !== null ? savedWeight : "1.5";
-        pesoMeds.addEventListener("input", (e) => {
-            localStorage.setItem("neoCalcWeight_medicamentos", e.target.value);
-            calculateDrug();
-        });
-    }
+    initWeightInput("pesoMeds", "neoCalcWeight_medicamentos", "1.5", calculateDrug);
 
-    document.getElementById("vialMg").addEventListener("input", calculateDrug);
-    document.getElementById("dilutionMl").addEventListener("input", calculateDrug);
+    el("vialMg").addEventListener("input", calculateDrug);
+    el("dilutionMl").addEventListener("input", calculateDrug);
 
     onMedicationChange();
 });

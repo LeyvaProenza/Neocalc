@@ -170,8 +170,8 @@ function formatClinicalNumber(val) {
 
 // Logic for calculating and rendering the Ecuador Neodosis Matrix based on Excel sheet
 function calculateMatrix() {
-    const weight = parseFloat(document.getElementById("pesoInf").value) || 0;
-    const tbody = document.getElementById("matrixTableBody");
+    const weight = parseFloat(el("pesoInf").value) || 0;
+    const tbody = el("matrixTableBody");
     if (!tbody) return;
 
     tbody.innerHTML = "";
@@ -293,31 +293,31 @@ function calculateMatrix() {
 // Insulin calculations
 function updateInsulinCalculations(weight) {
     if (weight <= 0) {
-        const hyperLabel = document.getElementById("insHyperResultLabel");
+        const hyperLabel = el("insHyperResultLabel");
         if (hyperLabel) hyperLabel.innerText = "0.00 mL/h";
-        const hypoLabel = document.getElementById("insHypoResultLabel");
+        const hypoLabel = el("insHypoResultLabel");
         if (hypoLabel) hypoLabel.innerText = "0.00 mL/h";
         return;
     }
 
     // Hyperglicemia
-    const hyperDoseInput = parseFloat(document.getElementById("insHyperDose")?.value);
+    const hyperDoseInput = parseFloat(el("insHyperDose")?.value);
     const targetDoseHyper = isNaN(hyperDoseInput) ? 0.010 : Math.max(0, hyperDoseInput);
     const finalConcHyper = 0.108; // UI/mL (5.4 UI of Insulin / 50 mL total volume)
     const hyperRate = (targetDoseHyper * weight) / finalConcHyper; // mL/h
 
-    const hyperLabel = document.getElementById("insHyperResultLabel");
+    const hyperLabel = el("insHyperResultLabel");
     if (hyperLabel) {
         hyperLabel.innerText = `${hyperRate.toFixed(2)} mL/h`;
     }
 
     // Hyperpotasemia
-    const hypoDoseInput = parseFloat(document.getElementById("insHypoDose")?.value);
+    const hypoDoseInput = parseFloat(el("insHypoDose")?.value);
     const targetDoseHypo = isNaN(hypoDoseInput) ? 0.050 : Math.max(0, hypoDoseInput);
     const finalConcHypo = 0.135; // UI/mL (5.4 UI of Insulin / 40 mL total volume)
     const hypoRate = (targetDoseHypo * weight) / finalConcHypo; // mL/h
     
-    const hypoLabel = document.getElementById("insHypoResultLabel");
+    const hypoLabel = el("insHypoResultLabel");
     if (hypoLabel) {
         hypoLabel.innerText = `${hypoRate.toFixed(2)} mL/h`;
     }
@@ -325,16 +325,10 @@ function updateInsulinCalculations(weight) {
 
 // Initializing date
 function initDate() {
-    const dateSpan = document.getElementById("fechaActual");
+    const dateSpan = el("fechaActual");
     if (!dateSpan) return;
 
-    const date = new Date();
-    const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
-    const day = date.getDate();
-    const month = months[date.getMonth()];
-    const year = date.getFullYear().toString().substr(-2);
-
-    dateSpan.innerText = `${day}-${month}-${year}`;
+    dateSpan.innerText = formatShortDate(new Date());
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -342,29 +336,20 @@ document.addEventListener("DOMContentLoaded", () => {
     initDate();
 
     // Initialize global patient weight
-    const pesoInf = document.getElementById("pesoInf");
-    if (pesoInf) {
-        const savedWeight = localStorage.getItem("neoCalcWeight_infusiones");
-        pesoInf.value = savedWeight !== null ? savedWeight : "1.5";
-        
-        pesoInf.addEventListener("input", (e) => {
-            localStorage.setItem("neoCalcWeight_infusiones", e.target.value);
-            calculateMatrix();
-        });
-    }
+    initWeightInput("pesoInf", "neoCalcWeight_infusiones", "1.5", calculateMatrix);
 
-    const insHyperDose = document.getElementById("insHyperDose");
+    const insHyperDose = el("insHyperDose");
     if (insHyperDose) {
         insHyperDose.addEventListener("input", () => {
-            const weight = parseFloat(document.getElementById("pesoInf").value) || 0;
+            const weight = parseFloat(el("pesoInf").value) || 0;
             updateInsulinCalculations(weight);
         });
     }
 
-    const insHypoDose = document.getElementById("insHypoDose");
+    const insHypoDose = el("insHypoDose");
     if (insHypoDose) {
         insHypoDose.addEventListener("input", () => {
-            const weight = parseFloat(document.getElementById("pesoInf").value) || 0;
+            const weight = parseFloat(el("pesoInf").value) || 0;
             updateInsulinCalculations(weight);
         });
     }

@@ -663,6 +663,90 @@ header p {
     }
 }
 
+/* Mobile NPT: compact layout, hide redundant sections */
+@media (max-width: 768px) {
+    .input-column .form-grid-3,
+    .input-column .form-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .input-column .form-grid-3.form-grid-margin,
+    .input-column .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+    }
+    .chart-container {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    #donutChart {
+        width: 60px;
+        height: 60px;
+    }
+    .chart-legend {
+        flex-direction: row;
+        gap: 0.4rem;
+    }
+    .legend-item {
+        font-size: 0.75rem;
+    }
+}
+@media (max-width: 480px) {
+    .input-column .form-grid-3,
+    .input-column .form-grid-4,
+    .input-column .form-grid-2,
+    .input-column .form-grid-3.form-grid-margin {
+        grid-template-columns: 1fr 1fr;
+    }
+    .hide-mobile {
+        display: none !important;
+    }
+    /* Hide redundant/print-only sections */
+    .print-rates-container,
+    .print-summary-container,
+    .recipe-footer-metrics {
+        display: none;
+    }
+    .adequacy-grid {
+        display: none;
+    }
+    .nutrition-grid {
+        gap: 0.3rem;
+    }
+    .calorie-summary-box {
+        padding: 0.4rem;
+    }
+    .cal-item {
+        font-size: 0.75rem;
+        padding: 1px 0;
+    }
+    .chart-container svg#donutChart {
+        display: none;
+    }
+    .chart-legend {
+        flex-direction: row;
+        justify-content: center;
+        gap: 0.6rem;
+    }
+    .legend-item {
+        font-size: 0.75rem;
+    }
+    #donutChart {
+        display: none;
+    }
+    .recipe-table {
+        font-size: 0.7rem;
+    }
+    .recipe-table th, .recipe-table td {
+        padding: 0.2rem 0.3rem;
+    }
+    .patient-summary-label {
+        font-size: 0.75rem;
+    }
+    .print-rates-container {
+        display: none;
+    }
+}
+
 .input-column, .result-column {
     display: flex;
     flex-direction: column;
@@ -854,8 +938,17 @@ input[type=number] {
 
 @media (max-width: 768px) {
     .infusion-rates-container {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(3, 1fr);
         gap: 0.5rem;
+    }
+    .rate-box {
+        padding: 0.4rem 0.5rem;
+    }
+    .rate-box-title {
+        font-size: 0.6rem;
+    }
+    .rate-box-value {
+        font-size: 0.95rem;
     }
 }
 
@@ -954,8 +1047,9 @@ table.recipe-table tr.lipid-row {
 /* Nutrition layout specifics */
 .nutrition-grid {
     display: grid;
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 1fr 1.3fr;
     gap: 0.8rem;
+    align-items: center;
 }
 
 @media (max-width: 768px) {
@@ -2799,6 +2893,26 @@ footer {
     line-height: 1.3;
 }
 
+@media (max-width: 768px) {
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .result-column .active-dose-display {
+        font-size: 1.3rem;
+    }
+    .result-column .justify-between-font-9 {
+        font-size: 0.75rem;
+    }
+    details.guide-details summary {
+        font-size: 0.85rem;
+    }
+    details.guide-details .info-box {
+        font-size: 0.74rem;
+        padding: 0.5rem 0.6rem;
+    }
+}
+
 @media (max-width: 480px) {
     footer {
         padding: 0.4rem;
@@ -2819,5 +2933,81 @@ footer {
     .glucose-main-input input {
         font-size: 1.05rem;
         padding: 8px 6px;
+    }
+    /* Antibiotics mobile */
+    .result-column .active-dose-display {
+        font-size: 1.2rem;
+    }
+    .result-column .justify-between-font-9 {
+        font-size: 0.72rem;
+    }
+    .result-column .info-box {
+        padding: 0.5rem 0.6rem;
+    }
+    .result-column .formula-display {
+        font-size: 0.7rem;
+        padding: 0.5rem;
+    }
+    .result-column .actions-panel {
+        gap: 4px;
+    }
+    details.guide-details summary {
+        font-size: 0.82rem;
+        padding: 0.4rem 0;
+    }
+    details.guide-details .info-box {
+        font-size: 0.72rem;
+        padding: 0.5rem;
+    }
+    #neofaxReferenceTable {
+        font-size: 0.68rem;
+    }
+    #neofaxReferenceTable th,
+    #neofaxReferenceTable td {
+        padding: 0.2rem 0.3rem;
+    }
+}
+
+/* Mobile Tab Switcher */
+.mobile-tabs {
+    display: none;
+    width: 100%;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    padding: 4px;
+    gap: 4px;
+    box-sizing: border-box;
+}
+
+.mobile-tab-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.mobile-tab-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+@media screen and (max-width: 768px) {
+    .mobile-tabs {
+        display: flex;
+    }
+    .app-container.active-tab-inputs .result-column {
+        display: none !important;
+    }
+    .app-container.active-tab-results .input-column {
+        display: none !important;
     }
 }
