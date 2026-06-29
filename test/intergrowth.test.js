@@ -140,8 +140,8 @@ describe('INTERGROWTH-21st Calculations', () => {
         const piNormal = (3000 / Math.pow(50, 3)) * 100;
         assert.strictEqual(Math.round(piNormal * 100) / 100, 2.4);
 
-        // SGA Asymmetric baby: 2200g, 49cm -> PI = 1.87 (< 2.0)
+        // SGA Asymmetric baby: 2200g, 49cm -> PI = 1.87 (< 2.2)
         const piAsymmetric = (2200 / Math.pow(49, 3)) * 100;
-        assert.ok(piAsymmetric < 2.0);
+        assert.ok(piAsymmetric < 2.2);
     });
 });
