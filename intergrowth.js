@@ -148,6 +148,42 @@ function calculate() {
         classificationTitle.innerText = "Adecuado para la Edad Gestacional (AEG)";
         classificationDesc.innerText = "Las medidas de peso, talla y perímetro cefálico del recién nacido se encuentran dentro del rango percentilar normal (percentiles 10 a 90).";
     }
+
+    // Calcular índice de Rohrer
+    const rohrerBox = el("rohrerBox");
+    const rohrerVal = el("rohrerVal");
+    const rohrerClass = el("rohrerClass");
+
+    if (rohrerBox && rohrerVal && rohrerClass) {
+        if (weightG > 0 && lengthCm > 0) {
+            const pi = (weightG / Math.pow(lengthCm, 3)) * 100;
+            rohrerVal.innerText = pi.toFixed(2);
+            
+            let piClass = "";
+            const isSGA = results.weight.cls && results.weight.cls.code === 'sga';
+            
+            if (isSGA) {
+                if (pi < 2.0) {
+                    piClass = "PEG Asimétrico (Desproporcionado - sugerente de afectación tardía/placentaria)";
+                } else {
+                    piClass = "PEG Simétrico (Proporcionado - sugerente de afectación precoz/genética)";
+                }
+            } else {
+                if (pi < 2.0) {
+                    piClass = "Asimétrico / Delgado";
+                } else if (pi > 3.0) {
+                    piClass = "Robusto / Plétora";
+                } else {
+                    piClass = "Simétrico / Armónico";
+                }
+            }
+            
+            rohrerClass.innerText = piClass;
+            rohrerBox.style.display = "block";
+        } else {
+            rohrerBox.style.display = "none";
+        }
+    }
 }
 
 function updateTableRow(prefix, item, unit) {
@@ -208,6 +244,9 @@ function clearUI(msg) {
     classificationBox.className = "summary-classification-box sga";
     el("classificationTitle").innerText = "Evaluación Imposible";
     el("classificationDesc").innerText = msg;
+
+    const rohrerBox = el("rohrerBox");
+    if (rohrerBox) rohrerBox.style.display = "none";
 }
 
 document.addEventListener("DOMContentLoaded", () => {
