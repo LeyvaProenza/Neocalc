@@ -279,8 +279,10 @@ Su presencia disminuye los umbrales de tratamiento (se pasa de la curva estánda
 
 ### Estructura de Curvas (mg/dL)
 *   **Edad Gestacional (EG):** Curvas específicas por semana desde las 35 hasta las 40 semanas o más.
-*   **Umbral de Fototerapia ($T_{photo}$):** Obtenido por interpolación lineal piecewise en base a los datos tabulados de PediTools.
-*   **Umbral de Exanguinotransfusión ($T_{exchange}$):** Obtenido por interpolación lineal piecewise.
+*   **Capping de Horas posnatales ($h_{capped}$):** Para estabilizar la meseta (plateau) de las curvas y suprimir las fluctuaciones por redondeo decimal del set de datos original, la edad posnatal se trunca a un rango de 0 a 96 horas para los cálculos de umbrales:
+    $$h_{capped} = \max(0, \min(96, horas))$$
+*   **Umbral de Fototerapia ($T_{photo}$):** Obtenido por interpolación lineal piecewise para la edad $h_{capped}$ en base a los datos tabulados.
+*   **Umbral de Exanguinotransfusión ($T_{exchange}$):** Obtenido por interpolación lineal piecewise para la edad $h_{capped}$ en base a los datos tabulados.
 *   **Umbral de Escalación de Cuidados ($T_{escalation}$):** Definido exactamente como:
     $$T_{escalation} = T_{exchange} - 2.0 \text{ mg/dL}$$
 
