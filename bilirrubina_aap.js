@@ -4233,12 +4233,17 @@ document.addEventListener("DOMContentLoaded", () => {
             legendPatientDotColor.style.backgroundColor = dotColor;
         }
 
+        const patientBili = currentUnit === 'mg/dL' ? biliMgDl : biliUmol;
+        const photoThreshold = currentUnit === 'mg/dL' ? photoThresholdMgDl : photoThresholdUmol;
+        const escalationThreshold = currentUnit === 'mg/dL' ? escalationThresholdMgDl : escalationThresholdUmol;
+        const exchangeThreshold = currentUnit === 'mg/dL' ? exchangeThresholdMgDl : exchangeThresholdUmol;
+
         // --- Draw SVG Chart ---
-        drawChart(eg, hours, biliMgDl, photoThresholdMgDl, escalationThresholdMgDl, exchangeThresholdMgDl, status, hasRiskFactors);
+        drawChart(eg, hours, patientBili, photoThreshold, escalationThreshold, exchangeThreshold, status, hasRiskFactors);
     }
 
     // --- Dynamic SVG Chart Drawing ---
-    function drawChart(eg, patientHours, patientBiliMgDl, photoThreshold, escalationThreshold, exchangeThreshold, status, hasRiskFactors) {
+    function drawChart(eg, patientHours, patientBili, photoThreshold, escalationThreshold, exchangeThreshold, status, hasRiskFactors) {
         if (!niceChart) return;
 
         const paddingLeft = 65;
@@ -4250,8 +4255,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const height = 250;
 
         const maxHours = 336;
-        // Bilirubin Y-scale max locked at 30 mg/dL (since AAP standard curves go up to ~27 mg/dL)
-        const maxBili = 30;
+        
+        // Dynamic Y-scale based on selected unit
+        const isUmol = currentUnit === 'µmol/L';
+        const maxBili = isUmol ? 500 : 30;
+        const stepBili = isUmol ? 100 : 5;
+        const unitLabel = isUmol ? 'µmol/L' : 'mg/dL';
 
         function getX(h) {
             return paddingLeft + (h / maxHours) * width;
@@ -4263,8 +4272,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         let svgContent = '';
 
-        // Draw Y-axis grid lines and labels (every 5 mg/dL)
-        for (let b = 5; b <= maxBili; b += 5) {
+        // Draw Y-axis grid lines and labels
+        for (let b = stepBili; b <= maxBili; b += stepBili) {
             const y = getY(b);
             svgContent += `<line class="grid-line" x1="${paddingLeft}" y1="${y}" x2="${600 - paddingRight}" y2="${y}"></line>`;
             svgContent += `<text class="axis-label" x="${paddingLeft - 8}" y="${y + 3}" text-anchor="end">${b}</text>`;
@@ -4283,7 +4292,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Axes titles
         svgContent += `<text class="axis-label" x="${paddingLeft + width/2}" y="${320 - paddingBottom + 32}" text-anchor="middle" font-weight="bold">Edad Posnatal (Horas)</text>`;
-        svgContent += `<text class="axis-label" x="${paddingLeft - 45}" y="${paddingTop - 12}" text-anchor="start" font-weight="bold">Bilirrubina Sérica (mg/dL)</text>`;
+        svgContent += `<text class="axis-label" x="${paddingLeft - 45}" y="${paddingTop - 12}" text-anchor="start" font-weight="bold">Bilirrubina Sérica (${unitLabel})</text>`;
 
         // Generate Path Points for Curves
         let photoPathPoints = [];
@@ -4292,31 +4301,40 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const sampleStep = 6;
         for (let h = 0; h <= maxHours; h += sampleStep) {
-            const pt = calculateThreshold(eg, h, 'photo', hasRiskFactors);
-            const et = calculateThreshold(eg, h, 'exchange', hasRiskFactors);
-            const esc = et - 2.0;
+            const ptMgDl = calculateThreshold(eg, h, 'photo', hasRiskFactors);
+            const etMgDl = calculateThreshold(eg, h, 'exchange', hasRiskFactors);
+            const escMgDl = etMgDl - 2.0;
+
+            const pt = isUmol ? ptMgDl * 17.1 : ptMgDl;
+            const et = isUmol ? etMgDl * 17.1 : etMgDl;
+            const esc = isUmol ? escMgDl * 17.1 : escMgDl;
+
             photoPathPoints.push(`${getX(h)},${getY(pt)}`);
             escalationPathPoints.push(`${getX(h)},${getY(esc)}`);
             exchangePathPoints.push(`${getX(h)},${getY(et)}`);
         }
 
-        // Final endpoint
-        const ptFinal = calculateThreshold(eg, maxHours, 'photo', hasRiskFactors);
-        const etFinal = calculateThreshold(eg, maxHours, 'exchange', hasRiskFactors);
-        const escFinal = etFinal - 2.0;
+        const ptFinalMgDl = calculateThreshold(eg, maxHours, 'photo', hasRiskFactors);
+        const etFinalMgDl = calculateThreshold(eg, maxHours, 'exchange', hasRiskFactors);
+        const escFinalMgDl = etFinalMgDl - 2.0;
+
+        const ptFinal = isUmol ? ptFinalMgDl * 17.1 : ptFinalMgDl;
+        const etFinal = isUmol ? etFinalMgDl * 17.1 : etFinalMgDl;
+        const escFinal = isUmol ? escFinalMgDl * 17.1 : escFinalMgDl;
+
         photoPathPoints.push(`${getX(maxHours)},${getY(ptFinal)}`);
         escalationPathPoints.push(`${getX(maxHours)},${getY(escFinal)}`);
         exchangePathPoints.push(`${getX(maxHours)},${getY(etFinal)}`);
 
         // Draw Curve Paths
         svgContent += `<path class="curve-photo" d="M ${photoPathPoints.join(' L ')}"></path>`;
-        svgContent += `<path class="curve-photo" d="M ${escalationPathPoints.join(' L ')}" stroke="#d97706" style="stroke:#d97706; stroke-dasharray: 4,4;"></path>`;
+        svgContent += `<path class="curve-escalation" d="M ${escalationPathPoints.join(' L ')}"></path>`;
         svgContent += `<path class="curve-exchange" d="M ${exchangePathPoints.join(' L ')}"></path>`;
 
         // Draw Patient's Position Dot
-        if (patientHours >= 0 && patientBiliMgDl >= 0) {
+        if (patientHours >= 0 && patientBili >= 0) {
             const patientX = getX(patientHours);
-            const patientY = getY(patientBiliMgDl);
+            const patientY = getY(patientBili);
 
             let dotColor = 'var(--success)';
             if (status === 'monitor') dotColor = 'var(--warning)';
