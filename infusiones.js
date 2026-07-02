@@ -13,6 +13,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml",
         calcRate: (dose, w) => dose / 20,
         calcDrugVol: (prep) => prep / 40, // Dopamina 40 mg/mL
+        ampInfo: "Ampolla: 40 mg/mL (200 mg / 5 mL)",
         label: "DPM",
         note: (w) => "Monitoreo de PA. Vigilar extravasación (riesgo de necrosis)."
     },
@@ -28,6 +29,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml",
         calcRate: (dose, w) => dose / 20,
         calcDrugVol: (prep) => prep / 50, // Dobutamina 50 mg/mL
+        ampInfo: "Ampolla: 50 mg/mL (250 mg / 5 mL)",
         label: "DBT",
         note: (w) => "Vigilar taquicardia y arritmias."
     },
@@ -35,7 +37,7 @@ const MATRIX_DRUGS = [
         id: "adrenalina",
         category: "Bloque Cardiovascular",
         name: "Adrenalina",
-        range: "0.1 - 1(2) ug/kg/min",
+        range: "0.05 - 1(2) ug/kg/min",
         defaultDose: 0.1,
         unit: "ug/kg/min",
         prepFormula: (w) => 1.5 * w, // mg
@@ -43,6 +45,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 25 ml",
         calcRate: (dose, w) => dose / 1,
         calcDrugVol: (prep) => prep / 1, // Adrenalina 1 mg/mL
+        ampInfo: "Ampolla: 1 mg/mL (1 mg / 1 mL)",
         label: "ADR",
         note: (w) => "Monitoreo invasivo. Administrar preferiblemente por vía central."
     },
@@ -58,6 +61,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml",
         calcRate: (dose, w) => dose / 0.1,
         calcDrugVol: (prep) => prep / 1, // Noradrenalina 1 mg/mL
+        ampInfo: "Ampolla: 1 mg/mL (4 mg / 4 mL)",
         label: "NADR",
         note: (w) => "Administrar estrictamente por vía central. Monitoreo invasivo de PA."
     },
@@ -73,6 +77,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml",
         calcRate: (dose, w) => dose / 0.75,
         calcDrugVol: (prep) => prep / 1, // Milrinona 1 mg/mL
+        ampInfo: "Ampolla: 1 mg/mL (10 mg / 10 mL)",
         label: "MLR",
         note: (w) => `Vigilar hipotensión. Dosis carga: 50-75 ug/kg IV en 60 min (Total: ${(50 * w).toFixed(1)}-${(75 * w).toFixed(1)} ug)`
     },
@@ -89,6 +94,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml [10 ug/ml]",
         calcRate: (dose, w) => (dose * w) / 10,
         calcDrugVol: (prep) => 10.0, // 500 ug = 10 mL of 50 ug/mL fentanyl
+        ampInfo: "Ampolla: 50 ug/mL (250 ug / 5 mL)",
         label: "FNT",
         note: (w) => "Riesgo de tórax rígido en bolos rápidos. Vigilar depresión respiratoria."
     },
@@ -104,6 +110,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml",
         calcRate: (dose, w) => dose / 60,
         calcDrugVol: (prep) => prep / 5, // Midazolam 5 mg/mL
+        ampInfo: "Ampolla: 5 mg/mL (15 mg / 3 mL)",
         label: "MDZ",
         note: (w) => "Vigilar hipotensión y depresión respiratoria."
     },
@@ -119,6 +126,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml",
         calcRate: (dose, w) => dose / 0.5,
         calcDrugVol: (prep) => prep / 100, // Dexmedetomidina 100 ug/mL
+        ampInfo: "Ampolla: 100 ug/mL (200 ug / 2 mL)",
         label: "DEX",
         note: (w) => "Vigilar bradicardia e hipotensión profunda."
     },
@@ -134,6 +142,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml",
         calcRate: (dose, w) => dose / 400,
         calcDrugVol: (prep) => prep / 5, // Midazolam 5 mg/mL
+        ampInfo: "Ampolla: 5 mg/mL (15 mg / 3 mL)",
         label: "MDZ",
         note: (w) => "Monitoreo continuo de ventilación."
     },
@@ -150,6 +159,7 @@ const MATRIX_DRUGS = [
         diluent: "en Dx 5% o SS 0.9% hasta 50 ml [10 ug/ml]",
         calcRate: (dose, w) => dose * w * 6,
         calcDrugVol: (prep) => 1.0, // 500 ug = 1 mL of 500 ug/mL prostin
+        ampInfo: "Ampolla: 500 ug/mL (500 ug / 1 mL)",
         label: "PGE1",
         note: (w) => "Riesgo de apnea (iniciar aminofilina IV si ocurre), fiebre y vasodilatación."
     }
@@ -204,11 +214,11 @@ function calculateMatrix() {
         // Format dose value for inputs depending on the drug's typical precision
         let formattedDose = dose;
         if (d.id === 'noradrenalina') {
-            formattedDose = dose.toFixed(3);
+            formattedDose = parseFloat(dose.toFixed(3)).toString();
         } else if (d.id === 'dexmedetomidina') {
-            formattedDose = dose.toFixed(1);
+            formattedDose = parseFloat(dose.toFixed(1)).toString();
         } else if (d.id === 'milrinona' || d.id === 'prostaglandina') {
-            formattedDose = dose.toFixed(2);
+            formattedDose = parseFloat(dose.toFixed(2)).toString();
         }
         
         // Calculate drug amount in syringe
@@ -234,6 +244,7 @@ function calculateMatrix() {
             <td class="cell-vol" style="text-align: center; font-weight: 700; color: var(--primary); padding: 10px 12px;">
                 <span class="cell-label-mobile">Fármaco (mL)</span>
                 <span class="cell-value">${volDrug.toFixed(2)} mL</span>
+                ${d.ampInfo ? `<div class="amp-info-text" style="font-size: 0.65rem; color: var(--text-muted); font-weight: normal; margin-top: 2px; line-height: 1.1;">${d.ampInfo}</div>` : ''}
             </td>
             <td class="cell-diluent" style="color: var(--text-secondary); font-size: 0.82rem; padding: 10px 12px;">
                 <span class="cell-label-mobile">Diluyente</span>
@@ -250,7 +261,7 @@ function calculateMatrix() {
                         <input type="number" class="table-input" value="${formattedDose}" step="any" data-drug-id="${d.id}">
                         <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: normal;">${d.unit}</span>
                     </div>
-                    <div style="font-weight: 800; color: var(--success); font-size: 0.88rem; margin-top: 2px; padding: 2px 6px; background-color: var(--success-light); border-radius: 4px;">
+                    <div class="rate-display" style="font-weight: 800; color: var(--success); font-size: 0.88rem; margin-top: 2px; padding: 2px 6px; background-color: var(--success-light); border-radius: 4px;">
                         &rArr; ${rateMlH.toFixed(2)} mL/h
                     </div>
                 </div>
@@ -265,24 +276,22 @@ function calculateMatrix() {
         input.addEventListener("input", (e) => {
             const drugId = e.target.getAttribute("data-drug-id");
             const newVal = parseFloat(e.target.value) || 0;
-            matrixState[drugId] = newVal;
-
-            // Record focus state
-            const selectionStart = e.target.selectionStart;
-            const selectionEnd = e.target.selectionEnd;
-
-            calculateMatrix();
-
-            // Restore focus state
-            const restoredInput = tbody.querySelector(`input[data-drug-id="${drugId}"]`);
-            if (restoredInput) {
-                restoredInput.focus();
-                try {
-                    restoredInput.setSelectionRange(selectionStart, selectionEnd);
-                } catch (err) {
-                    // Ignore for browsers/input-types that do not support selection range (like number inputs)
+            
+            const d = MATRIX_DRUGS.find(x => x.id === drugId);
+            if (d) {
+                const rateMlH = d.calcRate(newVal, weight);
+                const rateDisplay = e.target.closest("td").querySelector(".rate-display");
+                if (rateDisplay) {
+                    rateDisplay.innerHTML = `&rArr; ${rateMlH.toFixed(2)} mL/h`;
                 }
             }
+        });
+
+        input.addEventListener("change", (e) => {
+            const drugId = e.target.getAttribute("data-drug-id");
+            const newVal = parseFloat(e.target.value) || 0;
+            matrixState[drugId] = newVal;
+            calculateMatrix();
         });
     });
 

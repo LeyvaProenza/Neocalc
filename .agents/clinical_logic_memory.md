@@ -98,10 +98,12 @@ Cada volumen se multiplica por la `constante` de excedente:
     $$Vol_{Na} = \frac{Peso(kg) \times NaTarget(mEq/kg/d)}{3.5} \times constante$$
 3.  **Acetato de Sodio (2 mEq/mL):**
     $$Vol_{acNa} = \frac{Peso(kg) \times AcNaTarget(mEq/kg/d)}{2} \times constante$$
-4.  **Fósforo / Potasio (Fosfato Potásico = 4.4 mEq/mL de K+ y 3.0 mmol/mL de P):**
-    $$Vol_{KPO4} = \frac{Peso(kg) \times KPO4Target(mEq/kg/d)}{4.4} \times constante$$
-5.  **Potasio Neto (KCl al 20% = 2 mEq/mL):**
-    $$Vol_{KCl} = \frac{Peso(kg) \times \max(0, KclTarget - KPO4Target)}{2} \times constante$$
+4.  **Fósforo (Fosfato Potásico = 3.0 mmol/mL de P, aporta 4.4 mEq/mL de K+):**
+    $$Vol_{KPO4} = \frac{Peso(kg) \times KPO4Target(mmol/kg/d)}{3.0} \times constante$$
+    *La ampolla de Fosfato de Potasio aporta $4.4\text{ mEq}$ de Potasio ($K^+$) por cada $3.0\text{ mmol}$ de Fósforo ($P$). La relación molar/peso es de $1.4667\text{ mEq K / mmol P}$.*
+5.  **Potasio Neto (KCl al 20% = 2 mEq/mL, deduciendo el aporte de K+ del KPO4):**
+    $$Vol_{KCl} = \frac{Peso(kg) \times \max(0, KclTarget - (KPO4Target \times 1.4667))}{2} \times constante$$
+    *Se resta el Potasio ya aportado por el KPO4 de la meta total de Potasio (`KclTarget`) del paciente para evitar sobredosificación. El volumen resultante se calcula en base a la ampolla de KCl al 20% (que contiene $2\text{ mEq/mL}$ de Potasio). Si el aporte de KPO4 iguala o supera la meta total, no se dosifica KCl ($Vol_{KCl} = 0$).*
 6.  **Calcio (Gluconato de Calcio 10% = 0.465 mEq/mL de Ca++):**
     $$Vol_{Ca} = \frac{Peso(kg) \times CaTarget(mg/kg/d)}{100} \times constante$$
 7.  **Magnesio (Sulfato de Magnesio 20% = 1.62 mEq/mL de Mg++):**
@@ -245,4 +247,19 @@ Determina los umbrales de fototerapia y exanguinotransfusión según la edad pos
 *   Si la bilirrubina medida está a menos de $50\text{ }\mu mol/L$ del umbral de fototerapia:
     *   Si tiene factores de riesgo (hermano con fototerapia o lactancia exclusiva): control en 18 horas.
     *   Sin factores de riesgo: control en 24 horas.
-*   Si la bilirrubina es $\ge 340\text{ }\mu mol/L$ en $\ge 37$ semanas: alerta roja de riesgo elevado de **Kernicterus**.
+*   Si la bilirrubina es &ge; 340&mu;mol/L en &ge; 37 semanas: alerta roja de riesgo elevado de **Kernicterus**.
+
+---
+
+## 7. Contexto de Práctica y Disponibilidad en Ecuador
+
+### Micronutrientes y Complejo B (Ajustes Futuros Planificados)
+*   **Disponibilidad en Ecuador:** Debido a quiebres de stock habituales de preparados multivitamínicos completos específicos para NPT neonatal (como *M.V.I. Pediatric*), es sumamente común el uso alternativo de **ampollas de Complejo B** (hidrosolubles) y **viales plásticos de oligoelementos** (como *Peditrace* o *Infutraze*) por separado en las farmacias de los hospitales.
+*   **Ajustes Futuros en NPT (Dejar Guardado para Próxima Implementación):**
+    *   **Vitaminas:** Cambiar el input actual de `Vitamina (MVC Pediatric) (UI/d)` a **`Complejo B (mL/d)`** (volumen directo a sumar en la bolsa, escalado por la constante de excedente).
+    *   **Oligoelementos:** Cambiar el input actual de `Oligoelementos (MTE-4) (ug/kg/d)` a **`Oligoelementos (mL/kg/d)`** (calculando el volumen en la receta final como `Dosis * Peso * Constante`).
+*   **Criterio Actual:** Para conservar la fidelidad matemática con el Excel validado original de tu hospital, en esta versión no se modifican estas dos fórmulas de micronutrientes y se mantiene el cálculo tradicional, pero queda registrado este detalle clínico para la siguiente fase.
+
+### Aportes Enterales (LM / Fórmula)
+*   **Unidad actual:** Se registra en volumen total diario de mililitros (**mL/día**).
+*   **Futura implementación:** Se planea unificar a **mL/kg/día** (lo cual calcula dinámicamente el volumen en mL según el peso del neonato) para alinearse completamente con el pensamiento habitual de los neonatólogos en el punto de atención.

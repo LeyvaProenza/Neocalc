@@ -164,8 +164,8 @@ function computeVolumes(inp) {
     const c18_acNa = inp.weight * inp.acNaTarget;
     const acNaVol = (c18_acNa / 2) * constante;
     const c20_kpo4 = inp.weight * inp.kpo4Target;
-    const kpo4Vol = (c20_kpo4 / 4.4) * constante;
-    const netKclTarget = Math.max(0, inp.kclTarget - inp.kpo4Target);
+    const kpo4Vol = (c20_kpo4 / 3.0) * constante;
+    const netKclTarget = Math.max(0, inp.kclTarget - (inp.kpo4Target * 1.4667));
     const c19_kcl = inp.weight * netKclTarget;
     const kclVol = (c19_kcl / 2) * constante;
     const c21_ca = inp.weight * inp.caTarget;
@@ -271,7 +271,7 @@ function computeOsmolarity(inp, vol) {
     const aaOsm = aaFinalPct * 100;
     const totalNaMeq = vol.c17_na + vol.c18_acNa;
     const naOsm = vol.vr > 0 ? (totalNaMeq / (vol.vr / 1000)) * 2 : 0;
-    const totalKMeq = vol.c19_kcl + vol.c20_kpo4;
+    const totalKMeq = vol.c19_kcl + (vol.c20_kpo4 * 1.4667);
     const kOsm = vol.vr > 0 ? (totalKMeq / (vol.vr / 1000)) * 2 : 0;
     const caOsm = vol.preparedTotalVolume > 0 ? (vol.caVol * 700) / vol.preparedTotalVolume : 0;
     const mgOsm = vol.preparedTotalVolume > 0 ? (vol.mgVol * 1620) / vol.preparedTotalVolume : 0;
