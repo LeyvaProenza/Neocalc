@@ -263,3 +263,38 @@ Determina los umbrales de fototerapia y exanguinotransfusión según la edad pos
 ### Aportes Enterales (LM / Fórmula)
 *   **Unidad actual:** Se registra en volumen total diario de mililitros (**mL/día**).
 *   **Futura implementación:** Se planea unificar a **mL/kg/día** (lo cual calcula dinámicamente el volumen en mL según el peso del neonato) para alinearse completamente con el pensamiento habitual de los neonatólogos en el punto de atención.
+
+---
+
+## 8. Curvas de Bilirrubina (Guía AAP 2022)
+Establece los umbrales de intervención para recién nacidos de 35 o más semanas de gestación.
+
+### Factores de Riesgo de Neurotoxicidad (AAP 2022)
+Su presencia disminuye los umbrales de tratamiento (se pasa de la curva estándar `none` a la curva de riesgo `any`):
+*   Enfermedad hemolítica isoinmune (Coombs/DAT +).
+*   Deficiencia de G6PD u otros defectos enzimáticos de eritrocitos.
+*   Sepsis neonatal confirmada o sospechada.
+*   Inestabilidad clínica significativa en las últimas 24 horas.
+*   Albúmina sérica < 3.0 g/dL.
+
+### Estructura de Curvas (mg/dL)
+*   **Edad Gestacional (EG):** Curvas específicas por semana desde las 35 hasta las 40 semanas o más.
+*   **Umbral de Fototerapia ($T_{photo}$):** Obtenido por interpolación lineal piecewise en base a los datos tabulados de PediTools.
+*   **Umbral de Exanguinotransfusión ($T_{exchange}$):** Obtenido por interpolación lineal piecewise.
+*   **Umbral de Escalación de Cuidados ($T_{escalation}$):** Definido exactamente como:
+    $$T_{escalation} = T_{exchange} - 2.0 \text{ mg/dL}$$
+
+### Algoritmo de Recomendación Post-Alta (Bajo el Umbral de Fototerapia)
+Determinado por la diferencia: $Diff = T_{photo} - Bilirrubina_{paciente}$ (en mg/dL):
+1.  **$0.1 \le Diff \le 1.9$:**
+    *   Si $horas < 24$: Retrasar alta, considerar fototerapia, repetir TSB en 4-8 horas.
+    *   Si $horas \ge 24$: Repetir TSB en 4-24 horas. Iniciar fototerapia (incluyendo domiciliaria si aplica) o alta con control muy estrecho.
+2.  **$2.0 \le Diff \le 3.4$:** Control de TSB o TcB en 4 a 24 horas.
+3.  **$3.5 \le Diff \le 5.4$:** Control de TSB o TcB en 1 a 2 días.
+4.  **$5.5 \le Diff \le 6.9$:**
+    *   Alta < 72h: Control en 2 días.
+    *   Alta ≥ 72h: Criterio clínico habitual.
+5.  **$Diff \ge 7.0$:**
+    *   Alta < 72h: Control en 3 días.
+    *   Alta ≥ 72h: Criterio clínico habitual.
+
