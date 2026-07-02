@@ -298,3 +298,35 @@ Determinado por la diferencia: $Diff = T_{photo} - Bilirrubina_{paciente}$ (en m
     *   Alta < 72h: Control en 3 días.
     *   Alta ≥ 72h: Criterio clínico habitual.
 
+### Tablas de Referencia de Umbrales Clínicos (mg/dL)
+Para calibración, validación y control de regresión matemática. Los datos completos de las curvas se encuentran en [bilirrubina_aap.js](file:///C:/Users/leyva/Documents/antigravity/bold-chandrasekhar/bilirrubina_aap.js) en la constante `AAP_2022_CURVES`.
+
+#### 1. Neonatos a Término (EG $\ge 40$ semanas)
+
+*   **Sin factores de riesgo de neurotoxicidad (`risk=none`):**
+    *   **24 Horas:** Fototerapia = $13.3$ | Exanguino = $21.4$
+    *   **48 Horas:** Fototerapia = $17.0$ | Exanguino = $24.0$
+    *   **72 Horas:** Fototerapia = $19.8$ | Exanguino = $25.9$
+    *   **96 Horas:** Fototerapia = $21.8$ | Exanguino = $27.0$
+
+*   **Con factores de riesgo de neurotoxicidad (`risk=any`):**
+    *   **24 Horas:** Fototerapia = $10.5$ | Exanguino = $17.7$
+    *   **48 Horas:** Fototerapia = $14.0$ | Exanguino = $20.1$
+    *   **72 Horas:** Fototerapia = $16.6$ | Exanguino = $22.1$
+    *   **96 Horas:** Fototerapia = $18.2$ | Exanguino = $23.5$
+
+#### 2. Neonatos Prematuros Límites (EG = $35$ semanas)
+
+*   **Sin factores de riesgo adicionales (`risk=none`):**
+    *   **24 Horas:** Fototerapia = $10.6$ | Exanguino = $17.9$
+    *   **48 Horas:** Fototerapia = $14.2$ | Exanguino = $20.7$
+    *   **72 Horas:** Fototerapia = $16.8$ | Exanguino = $22.9$
+    *   **96 Horas:** Fototerapia = $18.6$ | Exanguino = $24.5$
+
+*   **Con factores de riesgo adicionales (`risk=any`):**
+    *   **24 Horas:** Fototerapia = $8.9$ | Exanguino = $16.1$
+    *   **48 Horas:** Fototerapia = $12.2$ | Exanguino = $18.5$
+    *   **72 Horas:** Fototerapia = $14.6$ | Exanguino = $20.1$
+    *   **96 Horas:** Fototerapia = $16.1$ | Exanguino = $21.1$
+
+
