@@ -269,6 +269,17 @@
             font-weight: 700;
             color: var(--text-primary);
         }
+        .status-badge-lg.escalation {
+            background-color: rgba(217, 119, 6, 0.08);
+            color: #d97706;
+            border: 2px solid #d97706;
+        }
+        .recommendation-box.escalation {
+            border-left-color: #d97706;
+        }
+        .recommendation-box.escalation .recommendation-title {
+            color: #d97706;
+        }
     </style>
 </head>
 <body>
@@ -311,22 +322,12 @@
                     <div class="input-group">
                         <label for="egSelect">Edad Gestacional (EG)</label>
                         <select id="egSelect" class="calc-input">
-                            <option value="23">23 Semanas</option>
-                            <option value="24">24 Semanas</option>
-                            <option value="25">25 Semanas</option>
-                            <option value="26">26 Semanas</option>
-                            <option value="27">27 Semanas</option>
-                            <option value="28">28 Semanas</option>
-                            <option value="29">29 Semanas</option>
-                            <option value="30">30 Semanas</option>
-                            <option value="31">31 Semanas</option>
-                            <option value="32">32 Semanas</option>
-                            <option value="33">33 Semanas</option>
-                            <option value="34">34 Semanas</option>
                             <option value="35">35 Semanas</option>
                             <option value="36">36 Semanas</option>
                             <option value="37">37 Semanas</option>
-                            <option value="38" selected>38 Semanas o más</option>
+                            <option value="38">38 Semanas</option>
+                            <option value="39">39 Semanas</option>
+                            <option value="40" selected>40 Semanas o más</option>
                         </select>
                     </div>
 
@@ -399,24 +400,28 @@
                 </h2>
                 <div class="checkbox-group">
                     <label class="checkbox-row">
-                        <input type="checkbox" id="riskVisible24" value="1">
-                        <span>Ictericia visible en las primeras 24 horas de vida</span>
-                    </label>
-                    <label class="checkbox-row">
-                        <input type="checkbox" id="riskSibling" value="1">
-                        <span>Hermano con antecedentes de ictericia que requirió fototerapia</span>
-                    </label>
-                    <label class="checkbox-row">
-                        <input type="checkbox" id="riskFeeding" value="1">
-                        <span>Lactancia materna exclusiva</span>
-                    </label>
-                    <label class="checkbox-row">
                         <input type="checkbox" id="riskHemolysis" value="1">
-                        <span>Enfermedad hemolítica sospechada/confirmada (incompatibilidad Rh/ABO, déficit de G6PD)</span>
+                        <span>Enfermedad hemolítica isoinmune sospechada/confirmada (p. ej., Coombs/DAT directo positivo)</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="riskG6PD" value="1">
+                        <span>Deficiencia de G6PD u otro defecto enzimático eritrocitario</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="riskSepsis" value="1">
+                        <span>Sepsis neonatal sospechada o confirmada clínicamente</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="riskInstability" value="1">
+                        <span>Inestabilidad clínica significativa en las últimas 24 horas</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="riskAlbumin" value="1">
+                        <span>Albúmina sérica &lt; 3.0 g/dL</span>
                     </label>
                 </div>
                 <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px;border-top:1px solid var(--border-color);padding-top:8px;">
-                    <strong>NICE 1.4.1:</strong> Para decidir intervalo de control (18h vs 24h) cuando la bilirrubina está a &lt;50 µmol/L del umbral, solo se consideran: lactancia materna exclusiva y antecedente hermano con fototerapia.
+                    <strong>AAP 2022:</strong> La presencia de cualquiera de los factores arriba indicados define un riesgo neurotóxico elevado, lo cual disminuye el umbral clínico de fototerapia y exanguinotransfusión (línea discontinua en el gráfico). La prematurez está integrada en curvas separadas por semana de gestación.
                 </p>
             </div>
 
@@ -453,10 +458,14 @@
                         <span id="photoThresholdDisplay">--</span>
                     </div>
                     <div class="detail-item">
+                        <span>Escalación Cuidados:</span>
+                        <span id="escalationThresholdDisplay">--</span>
+                    </div>
+                    <div class="detail-item">
                         <span>Umbral Exanguino:</span>
                         <span id="exchangeThresholdDisplay">--</span>
                     </div>
-                    <div class="detail-item">
+                    <div class="detail-item" style="grid-column: 1 / -1;">
                         <span>Próximo Control:</span>
                         <span id="nextControlDisplay">Monitoreo habitual</span>
                     </div>
@@ -484,6 +493,10 @@
                     <div class="legend-indicator">
                         <div class="legend-line line-exchange"></div>
                         <span>Exanguinotransfusión</span>
+                    </div>
+                    <div class="legend-indicator">
+                        <div class="legend-line" style="width: 20px; height: 3px; border-radius: 1.5px; background-color: #d97706; border: 1px dashed #d97706;"></div>
+                        <span>Escalación Cuidados</span>
                     </div>
                     <div class="legend-indicator">
                         <div class="legend-line line-patient" id="legendPatientDotColor" style="background-color: var(--success);"></div>
