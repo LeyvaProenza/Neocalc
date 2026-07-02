@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+<circle cx="60" cy="22" r="12" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<ellipse cx="60" cy="50" rx="16" ry="20" fill="none" stroke="#1e293b" stroke-width="2.5"/>
+<circle cx="68" cy="18" r="4" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<line x1="52" y1="68" x2="50" y2="28" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+<line x1="50" y1="28" x2="62" y2="36" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="50" cy="28" r="4" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+<text x="60" y="112" font-size="6.5" font-family="sans-serif" font-weight="normal" fill="#475569" text-anchor="middle">Talón a oreja
+rodilla extendida</text>
+</svg>

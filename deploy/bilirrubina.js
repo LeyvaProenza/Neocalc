@@ -1,0 +1,541 @@
+document.addEventListener("DOMContentLoaded", () => {
+
+    // --- NICE CG98 Guideline Curve Data ---
+
+    // Piecewise points for infants >= 38 weeks
+    const termPhotoPoints = [
+        [0, 100], [6, 125], [12, 150], [18, 175], [24, 200],
+        [30, 212], [36, 225], [42, 237], [48, 250], [54, 262],
+        [60, 275], [66, 287], [72, 300], [78, 312], [84, 325],
+        [90, 337], [96, 350]
+    ];
+
+    const termExchangePoints = [
+        [0, 100], [6, 150], [12, 200], [18, 250], [24, 300],
+        [30, 350], [36, 400], [42, 450], [48, 450], [54, 450],
+        [60, 450], [66, 450], [72, 450], [78, 450], [84, 450],
+        [90, 450], [96, 450]
+    ];
+
+    // Function to calculate bilirubin thresholds (in umol/L)
+    function calculateThreshold(eg, hours, type) {
+        // Cap hours at 336 (14 days) as per guideline scope
+        const h = Math.max(0, Math.min(336, hours));
+
+        if (eg >= 38) {
+            // Term curves
+            if (type === 'photo') {
+                if (h >= 96) return 350;
+                // Interpolate
+                return interpolatePiecewise(h, termPhotoPoints);
+            } else { // exchange
+                if (h >= 96) return 450;
+                // Interpolate
+                return interpolatePiecewise(h, termExchangePoints);
+            }
+        } else {
+            // Preterm curves (<38 weeks)
+            // Phototherapy starts at 40 umol/L, exchange starts at 80 umol/L.
+            // Plateau at 72 hours:
+            // Photo plateau: eg * 10 - 100
+            // Exchange plateau: eg * 10
+            const photoPlateau = (eg * 10) - 100;
+            const exchangePlateau = eg * 10;
+
+            if (type === 'photo') {
+                if (h >= 72) return photoPlateau;
+                // Linear rise from 40 to photoPlateau
+                return 40 + (h / 72) * (photoPlateau - 40);
+            } else { // exchange
+                if (h >= 72) return exchangePlateau;
+                // Linear rise from 80 to exchangePlateau
+                return 80 + (h / 72) * (exchangePlateau - 80);
+            }
+        }
+    }
+
+    // Helper to interpolate points
+    function interpolatePiecewise(h, points) {
+        for (let i = 0; i < points.length - 1; i++) {
+            const p1 = points[i];
+            const p2 = points[i+1];
+            if (h >= p1[0] && h <= p2[0]) {
+                const ratio = (h - p1[0]) / (p2[0] - p1[0]);
+                return p1[1] + ratio * (p2[1] - p1[1]);
+            }
+        }
+        return points[points.length - 1][1];
+    }
+
+    // --- State and UI Sinks ---
+    let currentUnit = 'mg/dL'; // mg/dL or umol/L
+
+    const egSelect = el("egSelect");
+    const epnHours = el("epnHours");
+    const bilirubinVal = el("bilirubinVal");
+    
+    const unitMgDlBtn = el("unitMgDl");
+    const unitUmolLBtn = el("unitUmolL");
+
+    const riskVisible24 = el("riskVisible24");
+    const riskSibling = el("riskSibling");
+    const riskFeeding = el("riskFeeding");
+    const riskHemolysis = el("riskHemolysis");
+
+    // Result elements
+    const riskLevelBadge = el("riskLevelBadge");
+    const recommendationText = el("recommendationText");
+    const recommendationTitle = el("recommendationTitle");
+    const recommendationDesc = el("recommendationDesc");
+
+    const patientBiliDisplay = el("patientBiliDisplay");
+    const photoThresholdDisplay = el("photoThresholdDisplay");
+    const exchangeThresholdDisplay = el("exchangeThresholdDisplay");
+    const nextControlDisplay = el("nextControlDisplay");
+
+    const niceChart = el("niceChart");
+    const chartTooltip = el("chartTooltip");
+    const legendPatientDotColor = el("legendPatientDotColor");
+
+    // Datetime Hour Calculator Elements
+    const birthDateInput = el("birthDate");
+    const birthTimeInput = el("birthTime");
+    const sampleDateInput = el("sampleDate");
+    const sampleTimeInput = el("sampleTime");
+    const btnCalculateHours = el("btnCalculateHours");
+
+    // Initialize default dates: birth = yesterday, sample = today. Default hours = 06:00
+    if (birthDateInput && sampleDateInput) {
+        const today = new Date();
+        // getLocalYYYYMMDD() is in utils.js
+
+        const yesterday = new Date(today);
+        yesterday.setDate(yesterday.getDate() - 1);
+
+        birthDateInput.value = getLocalYYYYMMDD(yesterday);
+        sampleDateInput.value = getLocalYYYYMMDD(today);
+        
+        birthTimeInput.value = "06:00";
+        sampleTimeInput.value = "06:00";
+    }
+
+    // Helper to calculate hours posnatales from date inputs in real-time
+    function updateHoursFromDateTime(showAlerts = false) {
+        const birthDateVal = birthDateInput.value;
+        const birthTimeVal = birthTimeInput.value;
+        const sampleDateVal = sampleDateInput.value;
+        const sampleTimeVal = sampleTimeInput.value;
+
+        if (!birthDateVal || !birthTimeVal || !sampleDateVal || !sampleTimeVal) {
+            return;
+        }
+
+        const birthStr = `${birthDateVal}T${birthTimeVal}`;
+        const sampleStr = `${sampleDateVal}T${sampleTimeVal}`;
+
+        const birthDate = new Date(birthStr);
+        const sampleDate = new Date(sampleStr);
+        
+        if (isNaN(birthDate.getTime()) || isNaN(sampleDate.getTime())) {
+            return; // Incomplete date formats while typing
+        }
+
+        const diffMs = sampleDate - birthDate;
+
+        if (diffMs < 0) {
+            if (showAlerts) {
+                alert("Error: La fecha/hora de la muestra es anterior a la fecha/hora de nacimiento.");
+            }
+            return;
+        }
+
+        const hours = diffMs / (1000 * 60 * 60);
+        const roundedHours = Math.round(hours * 10) / 10;
+
+        if (roundedHours > 336) {
+            if (showAlerts) {
+                alert("Nota: La edad posnatal calculada es de " + roundedHours + " horas. Las curvas de NICE se aplican clínicamente hasta las 336 horas (14 días). Se limitará el valor a 336 horas para los cálculos.");
+            }
+            epnHours.value = 336;
+        } else {
+            epnHours.value = roundedHours;
+        }
+
+        calculate();
+    }
+
+    // Helper to calculate sample date/time from hours and birth date/time in real-time
+    function updateSampleDateTimeFromHours() {
+        const birthDateVal = birthDateInput.value;
+        const birthTimeVal = birthTimeInput.value;
+        const hours = parseFloat(epnHours.value);
+
+        if (!birthDateVal || !birthTimeVal || isNaN(hours) || hours < 0) {
+            return;
+        }
+
+        const birthStr = `${birthDateVal}T${birthTimeVal}`;
+        const birthDate = new Date(birthStr);
+        
+        if (isNaN(birthDate.getTime())) {
+            return;
+        }
+
+        const sampleTimeMs = birthDate.getTime() + (hours * 60 * 60 * 1000);
+        const sampleDate = new Date(sampleTimeMs);
+
+        const year = sampleDate.getFullYear();
+        const month = String(sampleDate.getMonth() + 1).padStart(2, '0');
+        const day = String(sampleDate.getDate()).padStart(2, '0');
+        sampleDateInput.value = `${year}-${month}-${day}`;
+
+        const hoursStr = String(sampleDate.getHours()).padStart(2, '0');
+        const minutesStr = String(sampleDate.getMinutes()).padStart(2, '0');
+        sampleTimeInput.value = `${hoursStr}:${minutesStr}`;
+    }
+
+    // Auto-calculate on initial load
+    updateHoursFromDateTime(false);
+
+    // Auto-calculate on date/time inputs in real time
+    [birthDateInput, birthTimeInput, sampleDateInput, sampleTimeInput].forEach(el => {
+        if (el) {
+            el.addEventListener("input", () => updateHoursFromDateTime(false));
+            el.addEventListener("change", () => updateHoursFromDateTime(false));
+        }
+    });
+
+    // Manually trigger via button (with alerts)
+    if (btnCalculateHours) {
+        btnCalculateHours.addEventListener("click", () => {
+            updateHoursFromDateTime(true);
+        });
+    }
+
+    // Toggle unit buttons
+    if (unitMgDlBtn && unitUmolLBtn) {
+        unitMgDlBtn.addEventListener("click", () => {
+            if (currentUnit === 'mg/dL') return;
+            currentUnit = 'mg/dL';
+            unitMgDlBtn.classList.add("active");
+            unitUmolLBtn.classList.remove("active");
+            
+            // Convert current input value
+            const currentVal = parseFloat(bilirubinVal.value);
+            if (!isNaN(currentVal)) {
+                bilirubinVal.value = (currentVal / 17.1).toFixed(2);
+            }
+            calculate();
+        });
+
+        unitUmolLBtn.addEventListener("click", () => {
+            if (currentUnit === 'µmol/L') return;
+            currentUnit = 'µmol/L';
+            unitUmolLBtn.classList.add("active");
+            unitMgDlBtn.classList.remove("active");
+
+            // Convert current input value
+            const currentVal = parseFloat(bilirubinVal.value);
+            if (!isNaN(currentVal)) {
+                bilirubinVal.value = (currentVal * 17.1).toFixed(1);
+            }
+            calculate();
+        });
+    }
+
+    // Input change listeners
+    [egSelect, bilirubinVal, riskVisible24, riskSibling, riskFeeding, riskHemolysis].forEach(el => {
+        if (el) {
+            el.addEventListener("input", calculate);
+            el.addEventListener("change", calculate);
+        }
+    });
+
+    if (bilirubinVal) {
+        bilirubinVal.addEventListener("blur", () => {
+            let val = parseFloat(bilirubinVal.value);
+            if (isNaN(val) || val < 0) {
+                val = 0;
+            }
+            const maxVal = currentUnit === 'mg/dL' ? 29.2 : 500;
+            if (val > maxVal) {
+                val = maxVal;
+            }
+            bilirubinVal.value = currentUnit === 'mg/dL' ? val.toFixed(1) : Math.round(val);
+            calculate();
+        });
+    }
+
+    if (epnHours) {
+        epnHours.addEventListener("input", () => {
+            updateSampleDateTimeFromHours();
+            calculate();
+        });
+        epnHours.addEventListener("change", () => {
+            updateSampleDateTimeFromHours();
+            calculate();
+        });
+        epnHours.addEventListener("blur", () => {
+            let val = parseFloat(epnHours.value);
+            if (isNaN(val) || val < 0) {
+                val = 0;
+            }
+            if (val > 336) {
+                val = 336;
+            }
+            epnHours.value = val;
+            updateSampleDateTimeFromHours();
+            calculate();
+        });
+    }
+
+    // Auto-check risk factor for premature babies
+    egSelect.addEventListener("change", () => {
+        const eg = parseInt(egSelect.value);
+        if (eg < 38) {
+            // Premature babies automatically have risk factors as per NICE
+            riskFeeding.disabled = false; // keep other options customizable
+        }
+    });
+
+    // --- Main Calculation Logic ---
+    function calculate() {
+        const eg = parseInt(egSelect.value);
+        let hours = parseFloat(epnHours.value);
+        let biliInput = parseFloat(bilirubinVal.value);
+
+        // Sanitize values (internally for logic, without forcing UI overwrite immediately)
+        if (isNaN(hours) || hours < 0) {
+            hours = 0;
+        }
+        if (hours > 336) {
+            hours = 336;
+        }
+        if (isNaN(biliInput) || biliInput < 0) {
+            biliInput = 0;
+        }
+
+        // Convert patient bilirubin to umol/L for clinical checks and clamp to max 500
+        let biliUmol = currentUnit === 'mg/dL' ? biliInput * 17.1 : biliInput;
+        if (biliUmol > 500) {
+            biliUmol = 500;
+        }
+        const biliMgDl = currentUnit === 'mg/dL' ? (biliInput > 29.2 ? 29.2 : biliInput) : biliUmol / 17.1;
+
+        // Calculate thresholds
+        const photoThreshold = calculateThreshold(eg, hours, 'photo');
+        const exchangeThreshold = calculateThreshold(eg, hours, 'exchange');
+
+        // Determine if risk factors are present (NICE 1.2.1)
+        const hasRiskFactors = (eg < 38) || 
+                               riskVisible24.checked || 
+                               riskSibling.checked || 
+                               riskFeeding.checked || 
+                               riskHemolysis.checked;
+
+        // Risk factors for monitoring interval (NICE 1.4.1): only sibling + breastfeeding
+        const hasMonitoringRiskFactors = riskSibling.checked || riskFeeding.checked;
+
+        let status = 'safe';
+        let badgeText = 'Normal / Bajo Riesgo';
+        let recTitle = 'Evaluación Segura';
+        let recDesc = 'El nivel de bilirrubina está en un rango seguro para las horas de vida del neonato. Continuar con el monitoreo clínico habitual.';
+        let nextControl = 'Monitoreo clínico normal';
+        let kernicterusWarning = '';
+
+        // Kernicterus risk check (NICE 1.5.1)
+        if (eg >= 37 && biliUmol > 340) {
+            kernicterusWarning = 'ALERTA: Bilirrubina >340 µmol/L — riesgo elevado de kernicterus. Evaluar signos de encefalopatía bilirrubínica aguda.';
+        }
+
+        // Check against thresholds
+        if (biliUmol >= exchangeThreshold) {
+            status = 'danger';
+            badgeText = 'URGENCIA: Exanguinotransfusión';
+            recTitle = 'Exanguinotransfusión Indicada';
+            recDesc = 'El nivel de bilirrubina sérica está en o por encima del umbral de exanguinotransfusión. Iniciar fototerapia múltiple intensiva de inmediato y preparar el procedimiento de exanguinotransfusión de urgencia en cuidados intensivos neonatales.';
+            nextControl = 'Control inmediato y continuo';
+        } else if (biliUmol >= photoThreshold) {
+            status = 'photo';
+            badgeText = 'Fototerapia Indicada';
+            recTitle = 'Fototerapia Requerida';
+            recDesc = 'El nivel de bilirrubina excede el umbral de tratamiento. Iniciar fototerapia convencional o intensiva según el protocolo local. Asegurar hidratación y exposición máxima.';
+            // Criterios de fototerapia intensificada (NICE 1.4.9)
+            if (hours >= 72) {
+                const distToExchange = exchangeThreshold - biliUmol;
+                if (distToExchange <= 50) {
+                    recDesc += ' <b>ALERTA:</b> Bilirrubina a ≤50 µmol/L del umbral de exanguinotransfusión (NICE 1.4.9). Considere fototerapia intensificada.';
+                }
+            }
+            nextControl = 'Repetir bilirrubina sérica en 4 - 6 horas para valorar respuesta.';
+        } else {
+            const diff = photoThreshold - biliUmol;
+            if (diff <= 50) {
+                status = 'monitor';
+                badgeText = 'Monitoreo Estrecho';
+                recTitle = 'Cercano al Umbral de Fototerapia';
+                if (hasMonitoringRiskFactors) {
+                    recDesc = 'El nivel de bilirrubina está a menos de 50 µmol/L del umbral. Según NICE 1.4.1, al contar con factores de riesgo (lactancia materna exclusiva o antecedente hermano con fototerapia), repetir bilirrubina en 18 horas.';
+                    nextControl = 'Repetir bilirrubina en un intervalo de 18 horas.';
+                } else {
+                    recDesc = 'El nivel de bilirrubina está a menos de 50 µmol/L del umbral. Según NICE 1.4.1, sin factores de riesgo específicos, repetir bilirrubina en 24 horas.';
+                    nextControl = 'Repetir bilirrubina en un intervalo de 24 horas.';
+                }
+            } else {
+                status = 'safe';
+                badgeText = 'Normal / Bajo Riesgo';
+                recTitle = 'Bajo el Umbral de Tratamiento';
+                recDesc = 'El nivel de bilirrubina se encuentra en rango seguro. No se requiere intervención terapéutica activa.';
+                nextControl = 'Monitoreo clínico normal y control de lactancia.';
+            }
+        }
+
+        // Prepend kernicterus warning to description if applicable
+        if (kernicterusWarning) {
+            recDesc = kernicterusWarning + '<br><br>' + recDesc;
+        }
+
+        // --- Update UI ---
+        updateUI(status, badgeText, recTitle, recDesc, biliMgDl, biliUmol, photoThreshold, exchangeThreshold, nextControl);
+
+        // --- Draw SVG Chart ---
+        drawChart(eg, hours, biliUmol, photoThreshold, exchangeThreshold, status);
+    }
+
+    function updateUI(status, badgeText, recTitle, recDesc, biliMgDl, biliUmol, photoThreshold, exchangeThreshold, nextControl) {
+        // Reset classes
+        riskLevelBadge.className = 'status-badge-lg ' + status;
+        riskLevelBadge.textContent = badgeText;
+
+        recommendationText.className = 'recommendation-box ' + status;
+        recommendationTitle.textContent = recTitle;
+        recommendationDesc.innerHTML = recDesc;
+
+        patientBiliDisplay.textContent = `${biliMgDl.toFixed(1)} mg/dL (${biliUmol.toFixed(1)} µmol/L)`;
+        
+        // Threshold display conversions
+        const photoMgDl = photoThreshold / 17.1;
+        const exchangeMgDl = exchangeThreshold / 17.1;
+
+        photoThresholdDisplay.textContent = `${photoMgDl.toFixed(1)} mg/dL (${photoThreshold.toFixed(1)} µmol/L)`;
+        exchangeThresholdDisplay.textContent = `${exchangeMgDl.toFixed(1)} mg/dL (${exchangeThreshold.toFixed(1)} µmol/L)`;
+        nextControlDisplay.textContent = nextControl;
+
+        // Sync legend dot color
+        if (legendPatientDotColor) {
+            let dotColor = 'var(--success)';
+            if (status === 'monitor') dotColor = 'var(--warning)';
+            if (status === 'photo') dotColor = 'var(--primary)';
+            if (status === 'danger') dotColor = 'var(--danger)';
+            legendPatientDotColor.style.backgroundColor = dotColor;
+        }
+    }
+
+    // --- Dynamic SVG Chart Drawing ---
+    function drawChart(eg, patientHours, patientBiliUmol, photoThreshold, exchangeThreshold, status) {
+        if (!niceChart) return;
+
+        // Chart dimensions mapping viewBox 0 0 600 320 with square cells:
+        // Height: 250px (5 divisions of 100 µmol/L = 50px per division)
+        // Width: 500px (14 divisions of 24h = 35.7px per division)
+        // Total range: 14 days = 336 hours
+        const paddingLeft = 65;
+        const paddingRight = 35;
+        const paddingTop = 25;
+        const paddingBottom = 45;
+
+        const width = 500;
+        const height = 250;
+
+        // Time Scale (X-axis): Fixed to 336 hours (14 days)
+        const maxHours = 336;
+
+        // Fixed Bilirubin Scale (Y-axis): Locked at 500 µmol/L
+        const maxBili = 500;
+
+        // Helper to convert data values to SVG coordinates
+        function getX(h) {
+            return paddingLeft + (h / maxHours) * width;
+        }
+
+        function getY(b) {
+            return paddingTop + (1 - b / maxBili) * height;
+        }
+
+        // Reset SVG HTML
+        let svgContent = '';
+
+        // Draw Grid Lines and Axes Labels
+        // Y-axis grid lines (every 100 umol/L)
+        for (let b = 100; b <= maxBili; b += 100) {
+            const y = getY(b);
+            svgContent += `<line class="grid-line" x1="${paddingLeft}" y1="${y}" x2="${600 - paddingRight}" y2="${y}"></line>`;
+            svgContent += `<text class="axis-label" x="${paddingLeft - 8}" y="${y + 3}" text-anchor="end">${b}</text>`;
+        }
+
+        // X-axis grid lines (every 24 hours for 10 days)
+        const stepHours = 24;
+        for (let h = 0; h <= maxHours; h += stepHours) {
+            const x = getX(h);
+            svgContent += `<line class="grid-line" x1="${x}" y1="${paddingTop}" x2="${x}" y2="${320 - paddingBottom}"></line>`;
+            svgContent += `<text class="axis-label" x="${x}" y="${320 - paddingBottom + 15}" text-anchor="middle">${h}h</text>`;
+        }
+
+        // Draw Axes
+        svgContent += `<line class="axis-line" x1="${paddingLeft}" y1="${320 - paddingBottom}" x2="${600 - paddingRight}" y2="${320 - paddingBottom}"></line>`; // X axis
+        svgContent += `<line class="axis-line" x1="${paddingLeft}" y1="${paddingTop}" x2="${paddingLeft}" y2="${320 - paddingBottom}"></line>`; // Y axis
+
+        // Axes titles
+        svgContent += `<text class="axis-label" x="${paddingLeft + width/2}" y="${320 - paddingBottom + 32}" text-anchor="middle" font-weight="bold">Edad Posnatal (Horas)</text>`;
+        svgContent += `<text class="axis-label" x="${paddingLeft - 40}" y="${paddingTop - 12}" text-anchor="start" font-weight="bold">Bilirrubina Sérica (µmol/L)</text>`;
+
+        // Generate Path Points for Curves
+        let photoPathPoints = [];
+        let exchangePathPoints = [];
+
+        // Sample points along the curves to draw smooth lines
+        const sampleStep = 1;
+        for (let h = 0; h <= maxHours; h += sampleStep) {
+            const pt = calculateThreshold(eg, h, 'photo');
+            const et = calculateThreshold(eg, h, 'exchange');
+            photoPathPoints.push(`${getX(h)},${getY(pt)}`);
+            exchangePathPoints.push(`${getX(h)},${getY(et)}`);
+        }
+
+        // Ensure we draw the final endpoint accurately
+        const ptFinal = calculateThreshold(eg, maxHours, 'photo');
+        const etFinal = calculateThreshold(eg, maxHours, 'exchange');
+        photoPathPoints.push(`${getX(maxHours)},${getY(ptFinal)}`);
+        exchangePathPoints.push(`${getX(maxHours)},${getY(etFinal)}`);
+
+        // Draw Curve Paths
+        svgContent += `<path class="curve-photo" d="M ${photoPathPoints.join(' L ')}"></path>`;
+        svgContent += `<path class="curve-exchange" d="M ${exchangePathPoints.join(' L ')}"></path>`;
+
+        // Draw Patient's Position Dot if age & bili are within range
+        if (patientHours >= 0 && patientBiliUmol >= 0) {
+            const patientX = getX(patientHours);
+            const patientY = getY(patientBiliUmol);
+
+            let dotColor = 'var(--success)';
+            if (status === 'monitor') dotColor = 'var(--warning)';
+            if (status === 'photo') dotColor = 'var(--primary)';
+            if (status === 'danger') dotColor = 'var(--danger)';
+
+            // Draw pulsing outer circle for warning/danger
+            if (status !== 'safe') {
+                svgContent += `<circle class="patient-dot-pulse" cx="${patientX}" cy="${patientY}" r="12" fill="${dotColor}" opacity="0.3"></circle>`;
+            }
+
+            // Draw outer border dot
+            svgContent += `<circle class="patient-dot-outer" cx="${patientX}" cy="${patientY}" r="7" stroke="${dotColor}" fill="none"></circle>`;
+            // Draw inner filled dot
+            svgContent += `<circle class="patient-dot" cx="${patientX}" cy="${patientY}" r="5" fill="${dotColor}" stroke="white" stroke-width="1.5"></circle>`;
+        }
+
+        niceChart.innerHTML = svgContent;
+    }
+
+    // Run initial calculation on load
+    calculate();
+});

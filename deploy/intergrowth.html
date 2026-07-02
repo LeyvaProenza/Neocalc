@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NeoCalc IESS — Percentiles de Crecimiento del Recién Nacido según Curvas INTERGROWTH-21st.">
+    <title>NeoCalc IESS — Percentiles Intergrowth-21</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .unit-toggle-group {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: var(--input-bg);
+            margin-top: 4px;
+        }
+        .unit-btn {
+            flex: 1;
+            padding: 6px 12px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .unit-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        .percentile-slider-container {
+            margin-top: 8px;
+            margin-bottom: 16px;
+        }
+        .percentile-slider-track {
+            position: relative;
+            height: 8px;
+            background: linear-gradient(to right, 
+                var(--danger) 0%, var(--danger) 3%, 
+                var(--warning) 3%, var(--warning) 10%, 
+                var(--success) 10%, var(--success) 90%, 
+                var(--warning) 90%, var(--warning) 97%, 
+                var(--danger) 97%, var(--danger) 100%
+            );
+            border-radius: 4px;
+            margin: 10px 0;
+            border: 1px solid var(--border-color);
+        }
+        .percentile-slider-marker {
+            position: absolute;
+            top: -4px;
+            width: 16px;
+            height: 16px;
+            background-color: var(--text-primary);
+            border: 2px solid white;
+            border-radius: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+            transition: left 0.3s cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+        .percentile-slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 0 2px;
+        }
+        .percentile-details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .percentile-details-table th, .percentile-details-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .percentile-details-table th {
+            font-weight: 700;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+        }
+        .percentile-details-table td {
+            font-size: 0.9rem;
+        }
+        .metric-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.78rem;
+        }
+        .metric-badge.sga {
+            background-color: var(--danger-light);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+        .metric-badge.aga {
+            background-color: var(--success-light);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+        .metric-badge.lga {
+            background-color: var(--warning-light);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+        .summary-classification-box {
+            background: var(--input-bg);
+            border-radius: var(--radius-md);
+            padding: 15px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            border-left: 4px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+        .summary-classification-box.sga { border-left-color: var(--danger); }
+        .summary-classification-box.aga { border-left-color: var(--success); }
+        .summary-classification-box.lga { border-left-color: var(--warning); }
+        
+        .classification-title {
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-size: 1rem;
+        }
+        .summary-classification-box.sga .classification-title { color: var(--danger); }
+        .summary-classification-box.aga .classification-title { color: var(--success); }
+        .summary-classification-box.lga .classification-title { color: var(--warning); }
+        
+        .gauge-section {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+        .gauge-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+        .gauge-title {
+            font-weight: 600;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .gauge-val {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        @media (max-width: 600px) {
+            .percentile-details-table th, .percentile-details-table td {
+                padding: 6px 8px;
+                font-size: 0.78rem;
+            }
+            .metric-badge {
+                padding: 2px 5px;
+                font-size: 0.7rem;
+            }
+        }
+        @media screen and (max-width: 768px) {
+            .app-container {
+                margin: 0.3rem auto !important;
+                padding: 0 1.6rem !important;
+                gap: 0.8rem !important;
+                align-content: start !important;
+            }
+            .card {
+                padding: 1rem !important;
+                gap: 0.7rem !important;
+            }
+            .percentile-slider-container {
+                margin-top: 4px !important;
+                margin-bottom: 8px !important;
+            }
+            .header-subtitle-inner {
+                display: none !important;
+            }
+            header {
+                padding: 0.4rem 0.8rem !important;
+                min-height: 44px !important;
+            }
+        }
+
+        /* SVG Chart styles */
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) {
+            .chart-wrapper {
+                height: 245px;
+            }
+        }
+        @media (max-width: 400px) {
+            .chart-wrapper {
+                height: 215px;
+            }
+        }
+        .svg-chart {
+            width: 100%;
+            height: 100%;
+        }
+        .grid-line {
+            stroke: var(--border-color);
+            stroke-dasharray: 4,4;
+            opacity: 0.35;
+        }
+        .axis-line {
+            stroke: var(--text-primary);
+            stroke-width: 1.5;
+        }
+        .axis-label {
+            font-size: 9px;
+            fill: var(--text-secondary);
+            font-family: inherit;
+        }
+        .curve-shading {
+            fill: var(--primary-light);
+            opacity: 0.6;
+        }
+        .curve-p50 {
+            stroke: var(--primary);
+            stroke-width: 2.5;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .curve-p10 {
+            stroke: var(--danger);
+            stroke-width: 1.5;
+            stroke-dasharray: 4,4;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .curve-p90 {
+            stroke: var(--success);
+            stroke-width: 1.5;
+            stroke-dasharray: 4,4;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .patient-dot {
+            cursor: default;
+        }
+        .patient-dot-outer {
+            fill: none;
+            stroke-width: 2;
+        }
+        .patient-dot-pulse {
+            animation: pulse 2.5s infinite;
+        }
+        @keyframes pulse {
+            0% {
+                r: 6px;
+                opacity: 0.7;
+            }
+            100% {
+                r: 16px;
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-brand-container">
+            <a href="index.html" class="theme-btn header-back-btn" aria-label="Volver al inicio">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </a>
+            <div>
+                <h1 class="header-title-inner">NeoCalc IESS</h1>
+                <p class="header-subtitle-inner">Percentiles Recién Nacido (INTERGROWTH-21st)</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <a href="configuracion.html" class="theme-btn" aria-label="Configuración" style="text-decoration:none;">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                </svg>
+            </a>
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <main class="app-container active-tab-inputs">
+        <div class="mobile-tabs" id="mobileTabs">
+            <button class="mobile-tab-btn active" id="tabBtnInputs" onclick="switchMobileTab('inputs')">Datos</button>
+            <button class="mobile-tab-btn" id="tabBtnResults" onclick="switchMobileTab('results')">Resultados</button>
+        </div>
+        
+        <!-- Input Column -->
+        <section class="input-column">
+            
+            <!-- Patient Parameters Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>Datos del Neonato</span>
+                </h2>
+                
+                <div class="input-group">
+                    <label>Sexo del Neonato</label>
+                    <div class="unit-toggle-group" style="margin-top: 4px;">
+                        <button type="button" id="sexM" class="unit-btn active">Masculino (M)</button>
+                        <button type="button" id="sexF" class="unit-btn">Femenino (F)</button>
+                    </div>
+                </div>
+
+                <div class="form-grid-2 margin-top-10">
+                    <div class="input-group">
+                        <label for="egWeeks">Edad Gestacional (Semanas)</label>
+                        <div class="input-row">
+                            <input type="number" id="egWeeks" class="calc-input" min="24" max="42" value="38">
+                            <span class="input-unit">sem</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="egDays">Días Adicionales</label>
+                        <div class="input-row">
+                            <input type="number" id="egDays" class="calc-input" min="0" max="6" value="0">
+                            <span class="input-unit">días</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Antropometria Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                    <span>Medidas Antropométricas</span>
+                </h2>
+                
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label for="weightInput">Peso al Nacer</label>
+                        <div class="input-row">
+                            <input type="number" id="weightInput" class="calc-input" min="100" max="6000" step="10" value="3200">
+                            <span class="input-unit">g</span>
+                        </div>
+                    </div>
+                    <div class="input-group" style="opacity: 0.85;">
+                        <label>Peso en Kilogramos</label>
+                        <div class="input-row">
+                            <span id="weightKgDisplay" class="calc-input" style="display:flex;align-items:center;background:var(--bg-primary);border-color:transparent;font-weight:600;">3.20</span>
+                            <span class="input-unit">kg</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2 margin-top-10">
+                    <div class="input-group">
+                        <label for="lengthInput">Longitud / Talla</label>
+                        <div class="input-row">
+                            <input type="number" id="lengthInput" class="calc-input" min="20" max="65" step="0.1" value="49.5">
+                            <span class="input-unit">cm</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="headCircInput">Perímetro Cefálico</label>
+                        <div class="input-row">
+                            <input type="number" id="headCircInput" class="calc-input" min="15" max="45" step="0.1" value="34.0">
+                            <span class="input-unit">cm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+        
+        <!-- Result Column -->
+        <section class="result-column">
+            
+            <!-- Interpretation Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    <span>Interpretación del Crecimiento</span>
+                </h2>
+
+                <div id="classificationBox" class="summary-classification-box aga">
+                    <div class="classification-title" id="classificationTitle">Adecuado para la Edad Gestacional (AEG)</div>
+                    <span id="classificationDesc">Las medidas de peso, talla y perímetro cefálico del recién nacido se encuentran dentro del rango percentilar normal para su edad gestacional.</span>
+                </div>
+
+                <div id="rohrerBox" style="margin-top:12px; padding:12px; background:var(--primary-light); border: 1px dashed var(--primary); border-radius: var(--radius-sm); font-size:0.88rem; display:none;">
+                    <strong>Índice Ponderal de Rohrer:</strong> <span id="rohrerVal" style="font-weight:700;">-</span> g/cm³ 
+                    <br><span style="font-size:0.8rem; color:var(--text-secondary); margin-top: 4px; display: block;">Proporcionalidad: <strong id="rohrerClass" style="color: var(--primary);">-</strong></span>
+                </div>
+
+                <div class="info-box" style="font-size:0.78rem;margin-bottom:10px;margin-top:12px;">
+                    <strong>Referencia:</strong> Estándares Internacionales INTERGROWTH-21st de tamaño al nacer. Cobertura desde las 24 semanas hasta las 42 semanas + 6 días.
+                </div>
+            </div>
+
+            <!-- Percentile Details Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 9.2h14V5.8H5v3.4zm0 4.8h14v-3.4H5V14zm0 4.8h14v-3.4H5v3.4z"/></svg>
+                    <span>Tabla de Resultados y Percentiles</span>
+                </h2>
+                
+                <div style="overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;">
+                    <table class="percentile-details-table">
+                        <thead>
+                            <tr>
+                                <th>Parámetro</th>
+                                <th>Paciente</th>
+                                <th>Mediana (p50)</th>
+                                <th>Z-Score</th>
+                                <th>Percentil</th>
+                                <th>Clasificación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Peso</strong></td>
+                                <td id="tableWeightVal">-</td>
+                                <td id="tableWeightMed">-</td>
+                                <td id="tableWeightZ">-</td>
+                                <td id="tableWeightPct">-</td>
+                                <td><span id="tableWeightBadge" class="metric-badge">-</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Talla</strong></td>
+                                <td id="tableLengthVal">-</td>
+                                <td id="tableLengthMed">-</td>
+                                <td id="tableLengthZ">-</td>
+                                <td id="tableLengthPct">-</td>
+                                <td><span id="tableLengthBadge" class="metric-badge">-</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>P. Cefálico</strong></td>
+                                <td id="tableHeadCircVal">-</td>
+                                <td id="tableHeadCircMed">-</td>
+                                <td id="tableHeadCircZ">-</td>
+                                <td id="tableHeadCircPct">-</td>
+                                <td><span id="tableHeadCircBadge" class="metric-badge">-</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Visual Percentiles Gauges Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 11.9 13 12.5 13 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.25z"/></svg>
+                    <span>Posición en Curvas de Percentiles</span>
+                </h2>
+
+                <!-- Weight Gauge -->
+                <div class="gauge-section">
+                    <div class="gauge-title">
+                        <span>Percentil Peso</span>
+                        <span id="gaugeWeightVal" class="gauge-val">-</span>
+                    </div>
+                    <div class="percentile-slider-container">
+                        <div class="percentile-slider-track">
+                            <div id="markerWeight" class="percentile-slider-marker" style="left: 50%;"></div>
+                        </div>
+                        <div class="percentile-slider-labels">
+                            <span>p3</span>
+                            <span>p10</span>
+                            <span>p50</span>
+                            <span>p90</span>
+                            <span>p97</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Length Gauge -->
+                <div class="gauge-section">
+                    <div class="gauge-title">
+                        <span>Percentil Talla</span>
+                        <span id="gaugeLengthVal" class="gauge-val">-</span>
+                    </div>
+                    <div class="percentile-slider-container">
+                        <div class="percentile-slider-track">
+                            <div id="markerLength" class="percentile-slider-marker" style="left: 50%;"></div>
+                        </div>
+                        <div class="percentile-slider-labels">
+                            <span>p3</span>
+                            <span>p10</span>
+                            <span>p50</span>
+                            <span>p90</span>
+                            <span>p97</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Head Circ Gauge -->
+                <div class="gauge-section">
+                    <div class="gauge-title">
+                        <span>Percentil Perímetro Cefálico</span>
+                        <span id="gaugeHeadCircVal" class="gauge-val">-</span>
+                    </div>
+                    <div class="percentile-slider-container">
+                        <div class="percentile-slider-track">
+                            <div id="markerHeadCirc" class="percentile-slider-marker" style="left: 50%;"></div>
+                        </div>
+                        <div class="percentile-slider-labels">
+                            <span>p3</span>
+                            <span>p10</span>
+                            <span>p50</span>
+                            <span>p90</span>
+                            <span>p97</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SVG Curves Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+                    </svg>
+                    <span>Curva de Crecimiento Intergrowth-21</span>
+                </h2>
+
+                <div class="unit-toggle-group" style="margin-top: 4px; margin-bottom: 10px;">
+                    <button type="button" id="tab_weight" class="unit-btn active" onclick="switchChartTab('weight')">Peso</button>
+                    <button type="button" id="tab_stature" class="unit-btn" onclick="switchChartTab('stature')">Talla</button>
+                    <button type="button" id="tab_head_circumference" class="unit-btn" onclick="switchChartTab('head_circumference')">PC</button>
+                </div>
+
+                <div class="chart-wrapper">
+                    <svg class="svg-chart" id="intergrowthChart" viewBox="0 0 600 320">
+                        <!-- Content generated dynamically -->
+                    </svg>
+                </div>
+
+                <div style="display:flex; justify-content:center; gap:20px; font-size:0.75rem; margin-top:10px; font-weight:600; color:var(--text-secondary);">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span style="display:inline-block; width:12px; height:12px; background:var(--primary-light); border:1.5px solid var(--primary); border-radius:3px;"></span>
+                        <span>Percentil 50 (Mediana)</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span style="display:inline-block; width:12px; height:0px; border-top:2px dashed var(--danger);"></span>
+                        <span>Percentil 10 / 90</span>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="theme.js"></script>
+    <script src="utils.js"></script>
+    <script src="intergrowth.js"></script>
+    <script>
+        function switchMobileTab(tab) {
+            const container = document.querySelector(".app-container");
+            const btnInputs = document.getElementById("tabBtnInputs");
+            const btnResults = document.getElementById("tabBtnResults");
+            if (tab === "inputs") {
+                container.classList.add("active-tab-inputs");
+                container.classList.remove("active-tab-results");
+                btnInputs.classList.add("active");
+                btnResults.classList.remove("active");
+            } else {
+                container.classList.add("active-tab-results");
+                container.classList.remove("active-tab-inputs");
+                btnInputs.classList.remove("active");
+                btnResults.classList.add("active");
+            }
+        }
+    </script>
+</body>
+</html>
