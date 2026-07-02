@@ -3834,8 +3834,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Function to calculate bilirubin thresholds (in mg/dL)
     function calculateThreshold(eg, hours, type, hasRiskFactors) {
-        // Cap hours at 336 (14 days)
-        const h = Math.max(0, Math.min(336, hours));
+        // Cap hours at 96 to ensure a perfectly flat plateau after 4 days
+        const h = Math.max(0, Math.min(96, hours));
         
         // Map EG to available curves (35 to 40)
         let mappedGA = Math.max(35, Math.min(40, eg));
