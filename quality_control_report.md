@@ -11,8 +11,8 @@ Se ha verificado la integridad de todos los módulos del sitio con resultados 10
 | Componente Auditado | Tipo de Verificación | Estado | Detalles / Resultados |
 | :--- | :---: | :---: | :--- |
 | **Pruebas Clínicas Unitarias** | Pruebas de Software (`npm test`) |  PASSED | **70/70 pruebas exitosas** (Fenton, Intergrowth, NPT, Glucosa, Vasoactivos, Bilirrubina NICE y AAP 2022, Scores, Drogas y Antibióticos). |
-| **Sintaxis de JavaScript** | Compilación Estática (`node -c`) |  PASSED | **14 de 14 archivos validados** con cero errores de sintaxis. |
-| **Integridad HTML y Enlaces** | Escaneo Estructural (`verify_project.js`) |  PASSED | **13 de 13 páginas HTML verificadas**. Cero IDs duplicados y cero enlaces rotos. |
+| **Sintaxis de JavaScript** | Compilación Estática (`node -c`) |  PASSED | **15 de 15 archivos validados** con cero errores de sintaxis. |
+| **Integridad HTML y Enlaces** | Escaneo Estructural (`verify_project.js`) |  PASSED | **14 de 14 páginas HTML verificadas**. Cero IDs duplicados y cero enlaces rotos. |
 | **Activos e Imágenes** | Validación de Recursos (Slices) |  PASSED | Todos los recursos locales referenciados en las páginas HTML se encuentran presentes en sus respectivas rutas. |
 
 ---
@@ -93,6 +93,7 @@ Auditando scripts en C:\Users\leyva\Documents\antigravity\bold-chandrasekhar
 - bilirrubina.js -> [OK]
 - bilirrubina_aap.js -> [OK]
 - fenton.js -> [OK]
+- formulas.js -> [OK]
 - glucosa.js -> [OK]
 - infusiones.js -> [OK]
 - intergrowth.js -> [OK]
@@ -101,7 +102,7 @@ Auditando scripts en C:\Users\leyva\Documents\antigravity\bold-chandrasekhar
 - server.js -> [OK]
 - theme.js -> [OK]
 - utils.js -> [OK]
->> [ÉXITO] Los 14 archivos JavaScript auditados pasaron el análisis estático.
+>> [ÉXITO] Los 15 archivos JavaScript auditados pasaron el análisis estático.
 ```
 
 ---
@@ -118,6 +119,7 @@ Scanning: bilirrubina.html... [OK] No duplicate IDs. [OK] All local file links e
 Scanning: bilirrubina_aap.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: configuracion.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: fenton.html... [OK] No duplicate IDs. [OK] All local file links exist.
+Scanning: formulas.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: glucosa.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: index.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: infusiones.html... [OK] No duplicate IDs. [OK] All local file links exist.
@@ -125,5 +127,5 @@ Scanning: intergrowth.html... [OK] No duplicate IDs. [OK] All local file links e
 Scanning: medicamentos.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: nutricion.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: scores.html... [OK] No duplicate IDs. [OK] All local file links exist.
-STATUS: ALL 13 HTML QC TESTS PASSED SUCCESSFULLY!
+STATUS: ALL 14 HTML QC TESTS PASSED SUCCESSFULLY!
 ```
