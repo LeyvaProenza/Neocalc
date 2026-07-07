@@ -30,3 +30,14 @@ __pycache__/
 
 extras/
 .env
+
+# Dependencias locales
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+__pycache__/
+*.pyc
+logs/
+*.log

@@ -1,0 +1,19 @@
+# Omitir de indexado y busqueda de IA (pero mantener en Git para deploys/entorno)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+poetry.lock
+docs/pdfs/
+data/raw/
+data/interim/
+exports/
+backups/
+.env
+.env.local
+.env.production
+.env.development
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.mp4
