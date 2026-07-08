@@ -331,4 +331,67 @@ Para calibración, validación y control de regresión matemática. Los datos co
     *   **72 Horas:** Fototerapia = $14.6$ | Exanguino = $20.1$
     *   **96 Horas:** Fototerapia = $16.1$ | Exanguino = $21.1$
 
+---
+
+## 9. Manejo de Líquidos e Infusión de Glucosa (VIG)
+Este módulo calcula los líquidos totales y tasas de infusión de glucosa, sodio, potasio y calcio para recién nacidos críticos.
+
+### Fórmulas Clínicas y Matemáticas
+1.  **Peso de Control ($Wt$):**
+    $$Wt = \begin{cases} Peso_{actual}(kg) & \text{si } Peso_{actual} > 0 \\ Peso_{nacimiento}(kg) & \text{si } Peso_{actual} \le 0 \end{cases}$$
+    *Donde:* $Peso_{actual}(kg) = Peso_{actual}(g) / 1000$.
+2.  **Volumen Total Diario ($Vol_{tot}$):**
+    $$Vol_{tot} = Wt \times Líquidos_{metas}(mL/kg/día)$$
+3.  **Tasa de Infusión Horaria ($Rate_{hora}$):**
+    $$Rate_{hora} = \frac{Vol_{tot}}{24} \text{ mL/h}$$
+4.  **Concentración de Dextrosa requerida ($D\%$):**
+    $$D\% = \frac{VIG(mg/kg/min) \times 144}{Líquidos_{metas}(mL/kg/día)}$$
+5.  **Carga de Glucosa Diaria ($Carga_{glucosa}$):**
+    $$Carga_{glucosa} = VIG \times 1.44 \text{ g/kg/día}$$
+6.  **Glucosa Total Diaria ($Glucosa_{tot}$):**
+    $$Glucosa_{tot} = Carga_{glucosa} \times Wt \text{ g/día}$$
+7.  **Requerimientos de Electrólitos Diarios:**
+    *   Sodio Absoluto: $Na_{tot} = Wt \times Na_{meta} \text{ mEq/día}$
+    *   Potasio Absoluto: $K_{tot} = Wt \times K_{meta} \text{ mEq/día}$
+    *   Calcio Gluconato 10% Absoluto: $Ca_{tot} = Wt \times Ca_{meta} \text{ mg/día}$
+
+### Formatos de Preparación (Orden Médica US-Style)
+*   **Formato por cada 100 mL:**
+    *   Sodio: $Na_{100} = \frac{Na_{meta}}{Líquidos_{metas}} \times 100 \text{ mEq/100mL}$
+    *   Potasio: $K_{100} = \frac{K_{meta}}{Líquidos_{metas}} \times 100 \text{ mEq/100mL}$
+    *   Calcio Gluconato: $Ca_{100} = \frac{Ca_{meta}}{Líquidos_{metas}} \times 100 \text{ mg/100mL}$
+*   **Formato por Litro (L):**
+    *   Sodio: $Na_{L} = \frac{Na_{meta}}{Líquidos_{metas}} \times 1000 \text{ mEq/L}$
+    *   Potasio: $K_{L} = \frac{K_{meta}}{Líquidos_{metas}} \times 1000 \text{ mEq/L}$
+    *   Calcio Gluconato (g/L): $Ca_{L} = \frac{Ca_{meta}}{Líquidos_{metas}} \text{ g/L}$
+
+### Límites de Seguridad Clínicos (Gomella)
+1.  **Vía de Acceso Venoso (Osmolaridad):**
+    *   Si $D\% > 12.5\%$, requiere acceso central obligatorio (UVC / PICC) debido al alto riesgo de tromboflebitis periférica.
+2.  **Regla de las 48 Horas:**
+    *   En los primeros 2 días de vida extracorpórea ($DOL \le 2$), no se debe dosificar Sodio ($Na$) ni Potasio ($K$) en los líquidos de mantenimiento para permitir la pérdida transepidérmica fisiológica de agua libre.
+3.  **Restricción de Potasio en Oliguria:**
+    *   Si el gasto urinario es $< 1.0 \text{ mL/kg/h}$, está contraindicado el uso de potasio para evitar hiperpotasemia iatrogénica.
+
+---
+
+## 10. Tensión Arterial Neonatal (Zubrow y Dionne / Harriet Lane)
+Establece los rangos de normalidad y desvíos tensionales según edad gestacional y posnatal.
+
+### Fórmulas Clínicas y Matemáticas
+1.  **Estimación de PAM Automática:**
+    $$\text{PAM} = \text{TAD} + \frac{\text{TAS} - \text{TAD}}{3}$$
+2.  **Cálculo de Percentiles 10 ($P10$) y 90 ($P90$):**
+    A partir de la mediana ($P50$) y percentil 95 ($P95$), asumiendo distribución normal ($\sigma = (P95 - P50)/1.645$ y $z_{90} = 1.282$):
+    $$P10 = P50 - 0.778 \times (P95 - P50)$$
+    $$P90 = P50 + 0.778 \times (P95 - P50)$$
+
+### Criterios Diagnósticos y Alertas
+*   **Hipotensión:** 
+    *   **Transicional ($\le 14$ días de vida):** Se define si $\text{PAM} < \text{Edad Gestacional}$ o si cualquier medida medida está por debajo de su correspondiente $P10$.
+    *   **Post-transicional ($> 14$ días de vida):** Cualquier medida por debajo de su correspondiente $P10$.
+*   **Hipertensión Límite:** Cualquier medida $\ge P90$.
+*   **Hipertensión Severa:** Cualquier medida $\ge P99$ (disponible para cohorte post-transicional).
+
+
 

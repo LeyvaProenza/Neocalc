@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="NeoCalc IESS Hub — Portal de herramientas de precisión y cálculo clínico en neonatología y pediatría.">
-    <title>NeoCalc IESS — Hub Clínico</title>
+    <meta name="description" content="NICU_Calc Hub — Portal de herramientas de precisión y cálculo clínico en neonatología y pediatría.">
+    <title>NICU_Calc — Hub Clínico</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         html, body {
@@ -310,6 +310,75 @@
                 text-align: left;
             }
         }
+
+        /* Estilos para Tarjeta de Paciente Activo en el Portal */
+        .hub-patient-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .hub-patient-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.8rem;
+        }
+        .hub-patient-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+        }
+        .hub-patient-input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .hub-patient-input-group label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+        .hub-patient-input-group input {
+            background: var(--input-bg, #fff);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .hub-patient-input-group input:focus {
+            border-color: var(--primary);
+        }
+        .hub-patient-footer {
+            margin-top: 0.6rem;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+        }
+        @media (max-width: 640px) {
+            .hub-patient-card {
+                padding: 0.8rem 1rem;
+                margin-bottom: 1rem;
+            }
+            .hub-patient-grid {
+                gap: 0.5rem;
+            }
+            .hub-patient-input-group label {
+                font-size: 0.65rem;
+            }
+            .hub-patient-input-group input {
+                padding: 0.4rem 0.5rem;
+                font-size: 0.8rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -329,7 +398,7 @@
                     <circle cx="8.5" cy="19" r="0.8" fill="currentColor"/>
                     <line x1="11" y1="19" x2="16" y2="19" stroke="currentColor" stroke-width="1.8"/>
                 </svg>
-                NeoCalc IESS
+                NICU_Calc
             </h1>
             <p>Portal de Herramientas Clínicas en Neonatología</p>
         </div>
@@ -343,19 +412,35 @@
         </div>
     </header>
 
-    <div class="hub-hero">
-        <h2>Herramientas Clínicas de Precisión</h2>
-        <p>Cálculo, dosificación y soporte clínico para pacientes neonatales y pediátricos críticos</p>
-        <div class="hub-stats">
-            <div class="hub-stat"><span class="hub-stat-val">37</span><span class="hub-stat-label">Fármacos</span></div>
-            <div class="hub-stat"><span class="hub-stat-val">10</span><span class="hub-stat-label">Herramientas</span></div>
-            <div class="hub-stat"><span class="hub-stat-val">NeoFax</span><span class="hub-stat-label">2026</span></div>
-        </div>
-    </div>
-
     <div class="hub-container">
 
-
+        <!-- Tarjeta de Paciente Activo -->
+        <div class="hub-patient-card">
+            <div class="hub-patient-title">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span>Paciente Activo (Pre-llenado de Calculadoras)</span>
+            </div>
+            <div class="hub-patient-grid">
+                <div class="hub-patient-input-group">
+                    <label for="hub-weight">Peso (gramos)</label>
+                    <input type="number" id="hub-weight" min="100" max="10000" placeholder="Ej. 1500">
+                </div>
+                <div class="hub-patient-input-group">
+                    <label for="hub-weeks">Edad Gestacional (sem)</label>
+                    <input type="number" id="hub-weeks" min="22" max="44" placeholder="Ej. 32">
+                </div>
+                <div class="hub-patient-input-group">
+                    <label for="hub-dol">Día de Vida (postnatal)</label>
+                    <input type="number" id="hub-dol" min="1" max="365" placeholder="Ej. 1">
+                </div>
+            </div>
+            <div class="hub-patient-footer">
+                ⚡ Los cambios se guardan al instante y se aplicarán automáticamente a todas las herramientas activas.
+            </div>
+        </div>
 
         <div class="hub-section-title">Herramientas Activas</div>
         <div class="hub-grid active">
@@ -392,6 +477,16 @@
                 </div>
                 <h3>Mezclas de Glucosa</h3>
                 <p>Doble mezcla con algoritmo de bracketing o prioridad de stock de dextrosas.</p>
+            </a>
+
+            <a href="liquidos.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"/>
+                    </svg>
+                </div>
+                <h3>Manejo de Líquidos / VIG</h3>
+                <p>Cálculo de velocidad de infusión de glucosa, metas hídricas y electrólitos con alertas de seguridad (Gomella).</p>
             </a>
 
             <a href="infusiones.html" class="hub-card">
@@ -455,20 +550,18 @@
                 <p>APGAR, Silverman-Andersen, Downes, NIPS y Finnegan en calculadora unificada.</p>
             </a>
 
-            <a href="formulas.html" class="hub-card">
-                <div class="hub-card-icon">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 12h6"/>
-                        <path d="M9 16h6"/>
-                        <path d="M10 8h4"/>
-                        <path d="M10 5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2"/>
-                        <path d="M9 8v12a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2V8"/>
-                    </svg>
-                </div>
-                <h3>Fórmulas Lácteas</h3>
-                <p>Guía de leches infantiles y comparador multimarca en Ecuador (NAN, Similac, Enfamil, Alula, etc.).</p>
-                <span class="hub-pill">30+ leches</span>
+            <a href="tension.html" class="hub-card">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 12l3-3"/></svg></div>
+                <h3>Tensión Arterial</h3>
+                <p>Clasificación de PA según percentiles de edad gestacional, posnatal y talla.</p>
             </a>
+
+            <a href="ballard.html" class="hub-card">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                <h3>Edad Gestacional (Ballard)</h3>
+                <p>Estimación por criterios físicos y neuromusculares con imágenes interactivas.</p>
+            </a>
+
 
         </div>
 
@@ -496,12 +589,6 @@
             </div>
 
             <div class="hub-card disabled">
-                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 12l3-3"/></svg></div>
-                <h3>Tensión Arterial</h3>
-                <p>Clasificación de PA según percentiles de edad gestacional, posnatal y talla.</p>
-            </div>
-
-            <div class="hub-card disabled">
                 <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><circle cx="4" cy="12" r="2"/><circle cx="12" cy="10" r="2"/></svg></div>
                 <h3>Vasoactivos</h3>
                 <p>Titulación dinámica y cálculo de velocidad de infusión para soporte inotrópico.</p>
@@ -513,17 +600,13 @@
                 <p>Parámetros de VM invasiva y no invasiva, índices de oxigenación y destete.</p>
             </div>
 
-            <a href="ballard.html" class="hub-card" style="display:none">
-                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-                <h3>Edad Gestacional (Ballard)</h3>
-                <p>Estimación por criterios físicos y neuromusculares con imágenes interactivas.</p>
-            </a>
+
 
         </div>
     </div>
 
     <footer>
-        <p>Neocalc 0.1</p>
+        <p>NICU_Calc 0.1</p>
     </footer>
 
     <script src="theme.js"></script>
@@ -534,6 +617,58 @@
             });
             if (window.innerWidth <= 640) {
                 document.getElementById("devGrid").classList.add("collapsed");
+            }
+
+            // Sync Patient Card
+            const inputWeight = document.getElementById("hub-weight");
+            const inputWeeks = document.getElementById("hub-weeks");
+            const inputDol = document.getElementById("hub-dol");
+
+            if (inputWeight) {
+                inputWeight.value = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "";
+                inputWeight.addEventListener("input", saveSharedValues);
+            }
+            if (inputWeeks) {
+                inputWeeks.value = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "";
+                inputWeeks.addEventListener("input", saveSharedValues);
+            }
+            if (inputDol) {
+                inputDol.value = localStorage.getItem("neoCalcShare_dol") || "";
+                inputDol.addEventListener("input", saveSharedValues);
+            }
+
+            function saveSharedValues() {
+                const w = parseFloat(inputWeight?.value) || 0;
+                const wk = parseInt(inputWeeks?.value) || 0;
+                const dol = parseInt(inputDol?.value) || 0;
+
+                if (w > 0) {
+                    localStorage.setItem("neoCalcShare_weight", w);
+                    localStorage.setItem("neoCalcFenton_weight", w);
+                    localStorage.setItem("neoCalcIntergrowth_weight", w);
+                    localStorage.setItem("neoCalcWeight_nutricion", (w / 1000).toFixed(3));
+                } else {
+                    localStorage.removeItem("neoCalcShare_weight");
+                    localStorage.removeItem("neoCalcFenton_weight");
+                    localStorage.removeItem("neoCalcIntergrowth_weight");
+                    localStorage.removeItem("neoCalcWeight_nutricion");
+                }
+
+                if (wk > 0) {
+                    localStorage.setItem("neoCalcShare_weeks", wk);
+                    localStorage.setItem("neoCalcFenton_weeks", wk);
+                    localStorage.setItem("neoCalcIntergrowth_weeks", wk);
+                } else {
+                    localStorage.removeItem("neoCalcShare_weeks");
+                    localStorage.removeItem("neoCalcFenton_weeks");
+                    localStorage.removeItem("neoCalcIntergrowth_weeks");
+                }
+
+                if (dol > 0) {
+                    localStorage.setItem("neoCalcShare_dol", dol);
+                } else {
+                    localStorage.removeItem("neoCalcShare_dol");
+                }
             }
         });
     </script>

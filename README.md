@@ -1,4 +1,4 @@
-# NeoCalc IESS
+# NICU_Calc
 
 Portal de herramientas clínicas de precisión para neonatología y pediatría.
 

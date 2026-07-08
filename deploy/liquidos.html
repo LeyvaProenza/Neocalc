@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora de Líquidos, VIG y Electrólitos Neonatales. NICU_Calc.">
+    <title>NICU_Calc — Líquidos y VIG</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .recipe-textarea {
+            width: 100%;
+            font-family: monospace;
+            font-size: 0.85rem;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            resize: none;
+            margin-bottom: 10px;
+        }
+        
+        .consensus-btn-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .clinical-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            margin-top: 10px;
+        }
+        
+        .clinical-table th, .clinical-table td {
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+        }
+
+        .clinical-table th {
+            background-color: var(--bg-secondary);
+            font-weight: 700;
+        }
+
+        .clinical-toggle-btn {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .clinical-toggle-btn svg {
+            transition: transform 0.2s ease;
+        }
+
+        .clinical-toggle-btn[aria-expanded="true"] svg {
+            transform: rotate(180deg);
+        }
+
+        .clinical-collapsible {
+            margin-top: 12px;
+            overflow: hidden;
+            transition: max-height 0.2s ease-out;
+        }
+
+        .clinical-collapsible.collapsed {
+            display: none;
+        }
+
+        .persistent-summary-card {
+            background: var(--bg-secondary) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: var(--radius-md);
+            padding: 12px 15px;
+            margin-top: 15px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .persistent-summary-title {
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.75rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            line-height: 1.4;
+        }
+
+        .checkbox-row input[type="checkbox"] {
+            margin-top: 3px;
+        }
+
+        @media screen and (max-width: 768px) {
+            .app-container {
+                margin: 0.3rem auto !important;
+                padding: 0 1.6rem !important;
+                gap: 0.8rem !important;
+                align-content: start !important;
+            }
+            .card {
+                padding: 1rem !important;
+                gap: 0.7rem !important;
+            }
+            .header-subtitle-inner {
+                display: none !important;
+            }
+            header {
+                padding: 0.4rem 0.8rem !important;
+                min-height: 44px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-brand-container">
+            <a href="index.html" class="theme-btn header-back-btn" aria-label="Volver al inicio">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </a>
+            <div>
+                <h1 class="header-title-inner">NICU_Calc</h1>
+                <p class="header-subtitle-inner">Manejo de Líquidos y VIG Neonatal</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <a href="configuracion.html" class="theme-btn" aria-label="Configuración" style="text-decoration:none;">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                </svg>
+            </a>
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <main class="app-container active-tab-inputs">
+        <div class="mobile-tabs" id="mobileTabs">
+            <button class="mobile-tab-btn active" id="tabBtnInputs" onclick="switchMobileTab('inputs')">Datos</button>
+            <button class="mobile-tab-btn" id="tabBtnResults" onclick="switchMobileTab('results')">Resultados</button>
+        </div>
+
+        <!-- Input Column -->
+        <section class="input-column">
+            
+            <!-- Datos del Neonato -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                    <span>Datos del Neonato</span>
+                </h2>
+                
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label for="in-birthweight">Peso al Nacer</label>
+                        <div class="input-row">
+                            <input type="number" id="in-birthweight" class="calc-input" min="300" max="6000" value="1500" inputmode="numeric">
+                            <span class="input-unit">g</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-currentweight">Peso Actual Hoy</label>
+                        <div class="input-row">
+                            <input type="number" id="in-currentweight" class="calc-input" min="300" max="6000" value="1450" inputmode="numeric">
+                            <span class="input-unit">g</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2 margin-top-10">
+                    <div class="input-group">
+                        <label for="in-ga">Edad Gestacional</label>
+                        <div class="input-row">
+                            <input type="number" id="in-ga" class="calc-input" min="22" max="43" value="32" inputmode="numeric">
+                            <span class="input-unit">sem</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-dol">Día de Vida</label>
+                        <select id="in-dol" class="calc-input">
+                            <option value="1">Día 1 (Primeras 24h)</option>
+                            <option value="2">Día 2 (24-48h)</option>
+                            <option value="3" selected>Día 3 (48-72h)</option>
+                            <option value="4">Día 4 o superior</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group margin-top-10">
+                    <label for="in-risk">Condición Metabólica Especial</label>
+                    <select id="in-risk" class="calc-input">
+                        <option value="none" selected>Sin condición especial (Basal)</option>
+                        <option value="idm">Hijo de Madre Diabética (HMD)</option>
+                        <option value="sga">Pequeño para Edad Gestacional (PEG/RCIU)</option>
+                        <option value="lga">Grande para Edad Gestacional (GEG)</option>
+                        <option value="sepsis">Estrés Fisiológico / Sepsis / Asfixia</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Condiciones Clínicas y Entorno -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                    <span>Condiciones Clínicas y Entorno</span>
+                </h2>
+
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label for="in-urine">Gasto Urinario</label>
+                        <div class="input-row">
+                            <input type="number" id="in-urine" class="calc-input" step="0.1" min="0" max="15" value="2.2" inputmode="decimal">
+                            <span class="input-unit">mL/kg/h</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-humidity">Humedad Incubadora</label>
+                        <select id="in-humidity" class="calc-input">
+                            <option value="40">Humedad baja (40%)</option>
+                            <option value="60">Humedad moderada (60%)</option>
+                            <option value="80" selected>Humedad alta (80%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="checkbox-group margin-top-10">
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="in-photo" class="calc-input">
+                        <span>Requiere fototerapia activa (+10 mL/kg/día sugeridos)</span>
+                    </label>
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="in-warmer" class="calc-input">
+                        <span>Se encuentra en cuna radiante abierta (+15 mL/kg/día sugeridos)</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Monitoreo Analítico -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5A2.5 2.5 0 0 0 6.5 22H20M4 19.5V3.5A2.5 2.5 0 0 1 6.5 1H20M14 6h6m-6 4h6m-6 4h6"/></svg>
+                    <span>Monitoreo Analítico</span>
+                </h2>
+
+                <div class="form-grid-3">
+                    <div class="input-group">
+                        <label for="in-glucose">Glucemia Capilar</label>
+                        <div class="input-row">
+                            <input type="number" id="in-glucose" class="calc-input" min="10" max="600" value="82" inputmode="numeric">
+                            <span class="input-unit">mg/dL</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-na">Sodio Sérico</label>
+                        <div class="input-row">
+                            <input type="number" id="in-na" class="calc-input" min="110" max="175" value="139" inputmode="numeric">
+                            <span class="input-unit">mEq/L</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-k">Potasio Sérico</label>
+                        <div class="input-row">
+                            <input type="number" id="in-k" class="calc-input" step="0.1" min="1.5" max="9.5" value="4.2" inputmode="decimal">
+                            <span class="input-unit">mEq/L</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metas Clínicas y de Soporte -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+                    <span>Metas Clínicas Programadas</span>
+                </h2>
+
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label for="in-targetfluid">Líquidos Totales</label>
+                        <div class="input-row">
+                            <input type="number" id="in-targetfluid" class="calc-input" min="30" max="250" value="100" inputmode="numeric">
+                            <span class="input-unit">mL/kg/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-targetgir">Meta VIG / GIR</label>
+                        <div class="input-row">
+                            <input type="number" id="in-targetgir" class="calc-input" step="0.1" min="2" max="20" value="5.5" inputmode="decimal">
+                            <span class="input-unit">mg/kg/min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-3 margin-top-10">
+                    <div class="input-group">
+                        <label for="in-targetna">Sodio</label>
+                        <div class="input-row">
+                            <input type="number" id="in-targetna" class="calc-input" step="0.1" min="0" max="6" value="2.0" inputmode="decimal">
+                            <span class="input-unit">mEq/kg/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-targetk">Potasio</label>
+                        <div class="input-row">
+                            <input type="number" id="in-targetk" class="calc-input" step="0.1" min="0" max="4" value="1.0" inputmode="decimal">
+                            <span class="input-unit">mEq/kg/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-targetca">Calcio Gluconato</label>
+                        <div class="input-row">
+                            <input type="number" id="in-targetca" class="calc-input" step="10" min="0" max="400" value="100" inputmode="numeric">
+                            <span class="input-unit">mg/kg/d</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-2 margin-top-10">
+                    <div class="input-group">
+                        <label for="in-calcium-route">Calcio en Infusión</label>
+                        <select id="in-calcium-route" class="calc-input">
+                            <option value="in" selected>Sí, dentro del fluido</option>
+                            <option value="out">No, por vía separada</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label for="in-recipe-format">Formato de Receta</label>
+                        <select id="in-recipe-format" class="calc-input">
+                            <option value="100ml" selected>Por cada 100 mL</option>
+                            <option value="liter">Por Litro (L)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="consensus-btn-container">
+                    <button type="button" class="btn btn-primary" id="btn-apply-consensus" style="width: 100%;">
+                        Cargar Sugerencia de Consenso
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Result Column -->
+        <section class="result-column">
+            
+            <!-- Resumen de Glucosa y VIG -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <span>Cálculo de Glucosa y VIG</span>
+                </h2>
+
+                <div class="form-grid-2">
+                    <div class="input-group">
+                        <label>VIG / GIR Activa</label>
+                        <div class="input-row">
+                            <span class="calc-input" style="background:var(--bg-primary); font-weight:700; color:var(--primary);" id="out-vig">5.5</span>
+                            <span class="input-unit">mg/kg/min</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Dextrosa Requerida</label>
+                        <div class="input-row">
+                            <span class="calc-input" style="background:var(--bg-primary); font-weight:700; color:var(--success);" id="out-dextrosepct">7.9</span>
+                            <span class="input-unit">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-grid-3 margin-top-10">
+                    <div class="input-group">
+                        <label>Carga Glucosa</label>
+                        <div class="input-row">
+                            <span class="calc-input" style="background:var(--bg-primary);" id="out-glucoseload">7.9</span>
+                            <span class="input-unit">g/kg/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Glucosa Total</label>
+                        <div class="input-row">
+                            <span class="calc-input" style="background:var(--bg-primary);" id="out-totalglucose">11.5</span>
+                            <span class="input-unit">g/d</span>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Tasa Infusión</label>
+                        <div class="input-row">
+                            <span class="calc-input" style="background:var(--bg-primary);" id="out-rate">6.0</span>
+                            <span class="input-unit">mL/h</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumen de Electrólitos -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                    <span>Metas Absolutas de Electrólitos (24h)</span>
+                </h2>
+
+                <div style="overflow-x: auto; width: 100%;">
+                    <table class="percentile-details-table">
+                        <thead>
+                            <tr>
+                                <th>Electrólito</th>
+                                <th>Meta Programada</th>
+                                <th>Cantidad Total (24h)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Sodio (Na+)</strong></td>
+                                <td><span id="out-targetna-val">2.0</span> mEq/kg/d</td>
+                                <td><strong id="out-totalna">2.9</strong> mEq</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Potasio (K+)</strong></td>
+                                <td><span id="out-targetk-val">1.0</span> mEq/kg/d</td>
+                                <td><strong id="out-totalk">1.5</strong> mEq</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ca Gluconato 10%</strong></td>
+                                <td><span id="out-targetca-val">100.0</span> mg/kg/d</td>
+                                <td><strong id="out-totalca">145.0</strong> mg</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Receta de Infusión Estilo EE.UU. -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>Orden de Infusión Médica (US-Style)</span>
+                </h2>
+                
+                <textarea id="txt-us-order" class="recipe-textarea" rows="3" readonly></textarea>
+                
+                <div class="actions-panel" style="margin-top: 5px;">
+                    <button class="btn btn-primary" id="btn-copy-order" style="width: 100%;">
+                        <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+                        <span>Copiar Receta</span>
+                        <span id="lbl-copied-status" style="margin-left: 8px; font-weight: 700; color: var(--success);" hidden>✓ Copiado</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seguridad y Acceso Vascular -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    <span>Seguridad Hídrica y de Acceso</span>
+                </h2>
+                
+                <div id="out-vascular-access" class="alert-message safe">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+
+            <!-- Alertas Clínicas y Metabólicas -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span>Alertas de Seguridad (Gomella)</span>
+                </h2>
+
+                <div id="out-gluc-alerts" style="margin-bottom: 8px;">
+                    <!-- Dinámico -->
+                </div>
+
+                <div id="out-elec-alerts">
+                    <!-- Dinámico -->
+                </div>
+            </div>
+
+            <!-- Resumen persistente para exportación -->
+            <div class="persistent-summary-card">
+                <div class="persistent-summary-title">Resumen Clínico para Exportación a Mezclas</div>
+                <div>
+                    <strong>Paciente:</strong> Corregida <span id="lbl-ga">-</span> sem | <strong>Peso de Control:</strong> <span id="lbl-weight">-</span> kg | <strong>Día de vida:</strong> <span id="lbl-dol">-</span><br>
+                    <strong>Plan Hídrico:</strong> <span id="lbl-fluid">-</span> mL/kg/d (Total: <strong><span id="lbl-totalvol">-</span> mL</strong>) | Tasa: <strong><span id="lbl-rate">-</span> mL/h</strong><br>
+                    <strong>Soporte Glucosa (VIG):</strong> <strong><span id="lbl-vig">-</span> mg/kg/min</strong> (Dextrosa final: <strong><span id="lbl-dextrosepct">-</span> %</strong>)<br>
+                    <strong>Metas de Electrólitos en Mezcla:</strong> Sodio: <span id="lbl-na">-</span> mEq/kg/d (<span id="lbl-na-total">-</span> mEq) | Potasio: <span id="lbl-k">-</span> mEq/kg/d (<span id="lbl-k-total">-</span> mEq) | Calcio Gluconato: <span id="lbl-ca">-</span> mg/kg/d (<span id="lbl-ca-total">-</span> mg) [<span id="lbl-ca-placement">-</span>]
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <div id="toast" class="toast"></div>
+    <footer>
+        <p>NICU_Calc 0.1</p>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="utils.js"></script>
+    <script src="liquidos.js"></script>
+    <script>
+        function switchMobileTab(tab) {
+            const container = document.querySelector(".app-container");
+            const btnInputs = document.getElementById("tabBtnInputs");
+            const btnResults = document.getElementById("tabBtnResults");
+            if (tab === "inputs") {
+                container.classList.add("active-tab-inputs");
+                container.classList.remove("active-tab-results");
+                btnInputs.classList.add("active");
+                btnResults.classList.remove("active");
+            } else {
+                container.classList.add("active-tab-results");
+                container.classList.remove("active-tab-inputs");
+                btnInputs.classList.remove("active");
+                btnResults.classList.add("active");
+            }
+        }
+    </script>
+</body>
+</html>

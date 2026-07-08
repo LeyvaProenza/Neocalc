@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Líquidos y VIG Neonatal</title>
+</head>
+<body bgcolor="#ffffff" text="#000000" link="#0000ee" vlink="#551a8b">
+
+    <table border="0" width="100%" cellpadding="10" cellspacing="0" bgcolor="#f0f4f8">
+        <tr>
+            <td>
+                <center>
+                    <h1><font face="Arial, Helvetica, sans-serif" color="#1a365d">Asistente Clínico de VIG y Líquidos Neonatales</font></h1>
+                    <h3><font face="Arial, Helvetica, sans-serif" color="#2c5282">Análisis de Velocidad de Infusión de Glucosa y Metas Electrolíticas</font></h3>
+                    <p>
+                        <font face="Arial, Helvetica, sans-serif" size="2">
+                            Herramienta avanzada para la estimación de la carga de glucosa diaria (VIG) y requerimientos de soporte. 
+                            <strong>No genera mezclas específicas de ampollas</strong>, permitiendo exportar las metas directas de volumen, VIG y electrólitos a tu módulo de mezclas o generar la receta de infusión al estilo estándar de EE.UU.
+                        </font>
+                    </p>
+                </center>
+            </td>
+        </tr>
+    </table>
+
+    <hr size="4" color="#1a365d">
+
+    <!-- Navegación por Pestañas Clásica (Utilizando botones y JS nativo sin CSS) -->
+    <table border="0" width="100%" cellpadding="5">
+        <tr>
+            <td align="center">
+                <button type="button" onclick="switchTab('tab-input')"><font face="Arial" size="3"><b>1. Entrada de Datos Clínicos</b></font></button>
+                <button type="button" onclick="switchTab('tab-vig')"><font face="Arial" size="3"><b>2. Análisis de VIG (GIR)</b></font></button>
+                <button type="button" onclick="switchTab('tab-electrolytes')"><font face="Arial" size="3"><b>3. Metas y Receta EE.UU.</b></font></button>
+                <button type="button" onclick="switchTab('tab-clinical')"><font face="Arial" size="3"><b>4. Gomella vs Consenso Moderno</b></font></button>
+            </td>
+        </tr>
+    </table>
+
+    <hr size="2" color="#cbd5e0">
+
+    <!-- PESTAÑA 1: Entrada de Datos (Visible por defecto) -->
+    <div id="tab-input">
+        <table border="0" width="100%" cellpadding="10" cellspacing="5">
+            <tr>
+                <td width="50%" valign="top">
+                    <table border="1" cellpadding="8" cellspacing="0" width="100%" bordercolor="#cbd5e0" bgcolor="#f7fafc">
+                        <tr bgcolor="#ebf8ff">
+                            <td colspan="2">
+                                <font face="Arial, Helvetica, sans-serif"><strong>Datos Antropométricos y de Nacimiento</strong></font>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Peso al nacer (g):</font></td>
+                            <td><input type="number" id="in-birthweight" value="1500" min="300" max="6000" oninput="calculateAll()"> g</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Peso actual hoy (g):</font></td>
+                            <td><input type="number" id="in-currentweight" value="1450" min="300" max="6000" oninput="calculateAll()"> g</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Edad Gestacional (SG):</font></td>
+                            <td><input type="number" id="in-ga" value="32" min="22" max="43" oninput="calculateAll()"> semanas</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Día de vida actual:</font></td>
+                            <td>
+                                <select id="in-dol" onchange="calculateAll()">
+                                    <option value="1">Día 1 (Primeras 24 horas)</option>
+                                    <option value="2">Día 2 (24-48 horas)</option>
+                                    <option value="3" selected>Día 3 (48-72 horas)</option>
+                                    <option value="4">Día 4 o superior</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <br>
+
+                    <table border="1" cellpadding="8" cellspacing="0" width="100%" bordercolor="#cbd5e0" bgcolor="#f7fafc">
+                        <tr bgcolor="#ebf8ff">
+                            <td colspan="2">
+                                <font face="Arial, Helvetica, sans-serif"><strong>Condiciones Clínicas y Entorno</strong></font>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Condición Metabólica Especial:</font></td>
+                            <td>
+                                <select id="in-risk" onchange="calculateAll()">
+                                    <option value="none">Sin condición especial (Basal)</option>
+                                    <option value="idm">Hijo de Madre Diabética (HMD)</option>
+                                    <option value="sga">Pequeño para Edad Gestacional (PEG/RCIU)</option>
+                                    <option value="lga">Grande para Edad Gestacional (GEG)</option>
+                                    <option value="sepsis">Estrés Fisiológico / Sepsis / Asfixia</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Gasto Urinario Medido (mL/kg/h):</font></td>
+                            <td><input type="number" id="in-urine" value="2.2" step="0.1" min="0" max="15" oninput="calculateAll()"> mL/kg/h</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Humedad en Incubadora (%):</font></td>
+                            <td>
+                                <select id="in-humidity" onchange="calculateAll()">
+                                    <option value="40">Humedad baja (40%)</option>
+                                    <option value="60">Humedad moderada (60%)</option>
+                                    <option value="80" selected>Humedad alta (80%)</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Fototerapia Activa:</font></td>
+                            <td><input type="checkbox" id="in-photo" onchange="calculateAll()"> Sí, requiere fototerapia</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Cuna de Calor Radiante Abierta:</font></td>
+                            <td><input type="checkbox" id="in-warmer" onchange="calculateAll()"> Sí, se encuentra en cuna radiante</td>
+                        </tr>
+                    </table>
+                </td>
+
+                <td width="50%" valign="top">
+                    <table border="1" cellpadding="8" cellspacing="0" width="100%" bordercolor="#cbd5e0" bgcolor="#f7fafc">
+                        <tr bgcolor="#ebf8ff">
+                            <td colspan="2">
+                                <font face="Arial, Helvetica, sans-serif"><strong>Monitoreo Analítico Actual</strong></font>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Glucemia Capilar/Sérica (mg/dL):</font></td>
+                            <td><input type="number" id="in-glucose" value="82" min="10" max="600" oninput="calculateAll()"> mg/dL</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Sodio Sérico (mEq/L):</font></td>
+                            <td><input type="number" id="in-na" value="139" min="110" max="175" oninput="calculateAll()"> mEq/L</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Potasio Sérico (mEq/L):</font></td>
+                            <td><input type="number" id="in-k" value="4.2" step="0.1" min="1.5" max="9.5" oninput="calculateAll()"> mEq/L</td>
+                        </tr>
+                    </table>
+
+                    <br>
+
+                    <table border="1" cellpadding="8" cellspacing="0" width="100%" bordercolor="#cbd5e0" bgcolor="#fffaf0">
+                        <tr bgcolor="#feebc8">
+                            <td colspan="2">
+                                <font face="Arial, Helvetica, sans-serif"><strong>Metas Clínicas Programadas (Tus Objetivos)</strong></font>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2"><b>Líquidos Totales sugeridos hoy (mL/kg/día):</b></font></td>
+                            <td><input type="number" id="in-targetfluid" value="100" min="30" max="250" oninput="calculateAll()"> mL/kg/día</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2"><b>Meta de VIG / GIR elegida (mg/kg/min):</b></font></td>
+                            <td><input type="number" id="in-targetgir" value="5.5" step="0.1" min="2" max="20" oninput="calculateAll()"> mg/kg/min</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Sodio sugerido (mEq/kg/día):</font></td>
+                            <td><input type="number" id="in-targetna" value="2" step="0.5" min="0" max="6" oninput="calculateAll()"> mEq/kg/día</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Potasio sugerido (mEq/kg/día):</font></td>
+                            <td><input type="number" id="in-targetk" value="1" step="0.5" min="0" max="4" oninput="calculateAll()"> mEq/kg/día</td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2">Calcio Gluconato 10% (mg/kg/día):</font></td>
+                            <td><input type="number" id="in-targetca" value="100" step="50" min="0" max="400" oninput="calculateAll()"> mg/kg/día</td>
+                        </tr>
+                        <tr bgcolor="#fffaf0">
+                            <td><font face="Arial, sans-serif" size="2"><b>Calcio en la Infusión Principal:</b></font></td>
+                            <td>
+                                <select id="in-calcium-route" onchange="calculateAll()">
+                                    <option value="in" selected>Sí, dentro de la infusión (In infusion)</option>
+                                    <option value="out">No, por separado (Separate line/bolus)</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr bgcolor="#fffaf0">
+                            <td><font face="Arial, sans-serif" size="2"><b>Unidades de Receta (EE.UU.):</b></font></td>
+                            <td>
+                                <select id="in-recipe-format" onchange="calculateAll()">
+                                    <option value="100ml" selected>Fraccionar por cada 100 mL</option>
+                                    <option value="liter">Fraccionar por Litro (L)</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </table>
+                    <p align="center">
+                        <button type="button" onclick="applyConsensus()"><font face="Arial" size="2"><b>Cargar Sugerencia Inicial Basada en el Neonato</b></font></button>
+                    </p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- PESTAÑA 2: Análisis de VIG (Oculta por defecto usando hidden) -->
+    <div id="tab-vig" hidden>
+        <table border="1" cellpadding="10" cellspacing="0" width="100%" bordercolor="#cbd5e0" bgcolor="#f7fafc">
+            <tr bgcolor="#2b6cb0">
+                <td colspan="2">
+                    <font face="Arial, Helvetica, sans-serif" color="#ffffff"><strong>Análisis y Comportamiento de la VIG (Velocidad de Infusión de Glucosa)</strong></font>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%" valign="top">
+                    <h4><font face="Arial" color="#2b6cb0">Resultados Matemáticos de Glucosa</font></h4>
+                    <table border="0" cellpadding="5" cellspacing="0" width="100%">
+                        <tr>
+                            <td><font face="Arial" size="2"><b>VIG Activa Calculada:</b></font></td>
+                            <td><font face="Arial" size="3" color="blue"><b><span id="out-vig">5.5</span> mg/kg/min</b></font></td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial" size="2"><b>Carga Diaria de Glucosa:</b></font></td>
+                            <td><font face="Arial" size="3"><b><span id="out-glucoseload">7.9</span> g/kg/día</b></font></td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial, sans-serif" size="2"><b>Cantidad Total de Glucosa en 24h:</b></font></td>
+                            <td><font face="Arial" size="2"><b><span id="out-totalglucose">11.5</span> gramos / día</b></font></td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial" size="2"><b>Concentración de Dextrosa final:</b></font></td>
+                            <td><font face="Arial" size="3" color="green"><b><span id="out-dextrosepct">7.9</span> %</b></font></td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial" size="2"><b>Tasa de Infusión Horaria Global:</b></font></td>
+                            <td><font face="Arial" size="2"><b><span id="out-rate">6.0</span> mL/hora</b></font></td>
+                        </tr>
+                    </table>
+                    
+                    <hr size="1" color="#cbd5e0">
+                    
+                    <h4><font face="Arial" color="#2c5282">Seguridad Física de la Infusión</font></h4>
+                    <div id="out-vascular-access">
+                        <!-- Evaluado dinámicamente -->
+                    </div>
+                </td>
+                <td width="50%" valign="top">
+                    <h4><font face="Arial" color="#2b6cb0">Alertas Clínicas y de Glucemia</font></h4>
+                    <div id="out-gluc-alerts">
+                        <!-- Alertas dinámicas -->
+                    </div>
+
+                    <br>
+                    <table border="0" cellpadding="5" cellspacing="2" bgcolor="#ebf8ff" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="1">
+                                    <strong>Fórmula empleada para la composición de la infusión:</strong><br>
+                                    • Concentración de Dextrosa (%) = (VIG × 144) / mL/kg/día<br>
+                                    • Carga de Glucosa Diaria (g/kg/día) = VIG × 1.44<br><br>
+                                    <em>Nota de Gomella:</em> El límite máximo de la capacidad de oxidación mitocondrial de glucosa en el recién nacido prematuro oscila entre <strong>12 y 12.5 mg/kg/min</strong> (aprox. 18 g/kg/día). Exceder este umbral promueve la síntesis de grasas (colestasis, esteatosis), producción incrementada de CO2 y acidosis respiratoria.
+                                </font>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- PESTAÑA 3: Metas de Electrólitos y Receta (Oculta por defecto usando hidden) -->
+    <div id="tab-electrolytes" hidden>
+        <table border="1" cellpadding="10" cellspacing="0" width="100%" bordercolor="#cbd5e0" bgcolor="#f7fafc">
+            <tr bgcolor="#2c5282">
+                <td colspan="2">
+                    <font face="Arial, Helvetica, sans-serif" color="#ffffff"><strong>Metas Clínicas Absolutas y Receta de Infusión (Estilo EE.UU.)</strong></font>
+                </td>
+            </tr>
+            <tr>
+                <td width="50%" valign="top">
+                    <h4><font face="Arial" color="#2c5282">Aportes Clínicos Programados en 24h</font></h4>
+                    <p><font face="Arial" size="2">Metas absolutas para registrar en el expediente clínico o software de mezclas:</font></p>
+                    <table border="1" cellpadding="5" cellspacing="0" width="100%" bordercolor="#cbd5e0" bgcolor="#ffffff">
+                        <tr bgcolor="#edf2f7">
+                            <th><font face="Arial" size="2">Electrólito</font></th>
+                            <th><font face="Arial" size="2">Meta Programada (por kg)</font></th>
+                            <th><font face="Arial" size="2">Cantidad Total Absoluta (24h)</font></th>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial" size="2"><b>Sodio (Na+)</b></font></td>
+                            <td><font face="Arial" size="2"><span id="out-targetna-val">2.0</span> mEq/kg/día</font></td>
+                            <td><font face="Arial" size="3" color="blue"><b><span id="out-totalna">2.9</span> mEq</b></font></td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial" size="2"><b>Potasio (K+)</b></font></td>
+                            <td><font face="Arial" size="2"><span id="out-targetk-val">1.0</span> mEq/kg/día</font></td>
+                            <td><font face="Arial" size="3" color="blue"><b><span id="out-totalk">1.5</span> mEq</b></font></td>
+                        </tr>
+                        <tr>
+                            <td><font face="Arial" size="2"><b>Gluconato de Calcio 10%</b></font></td>
+                            <td><font face="Arial" size="2"><span id="out-targetca-val">100.0</span> mg/kg/día</font></td>
+                            <td><font face="Arial" size="3" color="blue"><b><span id="out-totalca">145.0</span> mg</b></font></td>
+                        </tr>
+                    </table>
+
+                    <br>
+                    <!-- Bloque de Receta de Infusión Tipo EE.UU. -->
+                    <table border="1" cellpadding="8" cellspacing="0" width="100%" bordercolor="#4a5568" bgcolor="#f0fff4">
+                        <tr bgcolor="#c6f6d5">
+                            <td>
+                                <font face="Arial, Helvetica, sans-serif" color="#22543d"><b>📋 Línea de Receta para Enfermería (US-Style Order)</b></font>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <p><font face="Arial" size="2" color="#1c3d1d">Formato de orden médica estándar para la preparación del fluido:</font></p>
+                                <textarea id="txt-us-order" rows="4" cols="60" readonly></textarea>
+                                <br><br>
+                                <button type="button" onclick="copyToClipboard()"><font face="Arial" size="2"><b>Copiar Orden Médica</b></font></button>
+                                <font color="green"><b><span id="lbl-copied-status" hidden> ¡Copiada con éxito!</span></b></font>
+                            </td>
+                        </tr>
+                    </table>
+                </td>
+                <td width="50%" valign="top">
+                    <h4><font face="Arial" color="#2c5282">Alertas de Seguridad de Electrólitos</font></h4>
+                    <div id="out-elec-alerts">
+                        <!-- Alertas analíticas de Na, K y Diuresis -->
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- PESTAÑA 4: Gomella vs Consenso Moderno (Oculta por defecto usando hidden) -->
+    <div id="tab-clinical" hidden>
+        <table border="1" cellpadding="10" cellspacing="0" width="100%" bordercolor="#4a5568" bgcolor="#ffffff">
+            <tr bgcolor="#2d3748">
+                <td colspan="3">
+                    <center>
+                        <font face="Arial, Helvetica, sans-serif" color="#ffffff"><b>Contraste de Criterios: Gomella Clásico vs. Consenso Clínico Moderno (2024-2026)</b></font>
+                    </center>
+                </td>
+            </tr>
+            <tr bgcolor="#edf2f7">
+                <td width="20%"><font face="Arial" size="2"><b>Eje Temático</b></font></td>
+                <td width="40%"><font face="Arial" size="2"><b>Criterio Clásico (Gomella)</b></font></td>
+                <td width="40%"><font face="Arial" size="2"><b>Consensos Modernos (ESPGHAN / SENEO)</b></font></td>
+            </tr>
+            <tr>
+                <td><font face="Arial" size="2"><b>VIG / GIR Inicial</b></font></td>
+                <td><font face="Arial" size="2">Inicios de VIG entre 5 - 6 mg/kg/min en la mayoría de neonatos estables. Uso generalizado de Dextrosa al 10% de forma empírica en el primer día.</font></td>
+                <td><font face="Arial" size="2">En prematuros extremos (&lt;1000g), iniciar con VIG más conservadora de 4 - 5 mg/kg/min y Dextrosa al 5% o 7.5% si es necesario, para mitigar la hiperglucemia asociada a la inmadurez pancreática y evitar daños osmóticos cerebrales.</font></td>
+            </tr>
+            <tr>
+                <td><font face="Arial" size="2"><b>Aporte de Líquidos Iniciales</b></font></td>
+                <td><font face="Arial" size="2">Inicios hídricos relativamente generosos (80-100 mL/kg/día en prematuros) guiados por altas estimaciones de pérdidas insensibles.</font></td>
+                <td><font face="Arial" size="2"><b>Restricción Hídrica Inicial Fisiológica (60-80 mL/kg/día).</b> Se estimula una contracción moderada del volumen extracelular para reducir la incidencia de Conducto Arterioso Persistente (CAP) y Displasia Broncopulmonar (DBP).</font></td>
+            </tr>
+            <tr>
+                <td><font face="Arial" size="2"><b>Retraso en el uso de Sodio/Potasio</b></font></td>
+                <td><font face="Arial" size="2">Aporte estándar de Sodio y Potasio al cumplir las primeras 24 horas de vida extracorpórea.</font></td>
+                <td><font face="Arial" size="2"><b>Regla Diurética Estricta:</b> No iniciar Sodio ni Potasio en las primeras 48 horas de vida (salvo indicación crítica), esperando a que se verifique la fase diurética del neonato y la pérdida de peso de transición.</font></td>
+            </tr>
+            <tr>
+                <td><font face="Arial" size="2"><b>Humedad e Incubadora</b></font></td>
+                <td><font face="Arial" size="2">Tratamiento lineal de las pérdidas por evaporación mediante adición hídrica intravenosa.</font></td>
+                <td><font face="Arial" size="2"><b>Microambiente Intensivo (Humedad de 80-85%).</b> Reduce las pérdidas transepidérmicas en un 70%, minimizando la necesidad de fluidos intravenosos de gran volumen en la primera semana de vida.</font></td>
+            </tr>
+        </table>
+    </div>
+
+    <br>
+
+    <!-- Caja de Resumen Persistente de Parámetros del Paciente -->
+    <table border="1" cellpadding="8" cellspacing="0" width="100%" bordercolor="#4a5568" bgcolor="#edf2f7">
+        <tr bgcolor="#cbd5e0">
+            <td>
+                <font face="Arial, Helvetica, sans-serif"><b>Resumen Clínico para Exportar al Módulo de Mezclas</b></font>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <font face="Arial" size="2">
+                    <b>Paciente:</b> <span id="lbl-ga">32</span> semanas de edad gestacional | <b>Peso de Control:</b> <span id="lbl-weight">1.45</span> kg | <b>Día de vida:</b> <span id="lbl-dol">3</span><br>
+                    <b>Volumen Hídrico Recomendado:</b> <font color="blue"><b><span id="lbl-fluid">100</span> mL/kg/día</b></font> (Volumen absoluto en 24h: <b><span id="lbl-totalvol">145</span> mL</b>) | Tasa: <b><span id="lbl-rate">6.0</span> mL/h</b><br>
+                    <b>Velocidad de Infusión de Glucosa (VIG) Necesaria:</b> <font color="green"><b><span id="lbl-vig">5.5</span> mg/kg/min</b></font> (Concentración de Dextrosa requerida: <b><span id="lbl-dextrosepct">7.9</span> %</b>)<br>
+                    <b>Metas de Electrólitos en Mezcla:</b> Sodio: <span id="lbl-na">2.0</span> mEq/kg/d (<span id="lbl-na-total">2.9</span> mEq) | Potasio: <span id="lbl-k">1.0</span> mEq/kg/d (<span id="lbl-k-total">1.5</span> mEq) | Calcio Gluconato: <span id="lbl-ca">100</span> mg/kg/d (<span id="lbl-ca-total">145</span> mg) 
+                    [Ubicación del Calcio: <b><span id="lbl-ca-placement">En Infusión Principal</span></b>]
+                </font>
+            </td>
+        </tr>
+    </table>
+
+    <hr size="1" color="#718096">
+
+    <table border="0" width="100%" cellpadding="5">
+        <tr>
+            <td bgcolor="#f7fafc">
+                <center>
+                    <font face="Arial, Helvetica, sans-serif" size="1" color="#718096">
+                        <strong>Descargo de Responsabilidad:</strong> Esta calculadora de apoyo neonatal implementa fórmulas fisiológicas estandarizadas y criterios de Gomella y guías de consenso 2024-2026. 
+                        Es una herramienta educativa y de soporte clínico. Valide siempre de manera independiente las metas clínicas antes de transcribirlas o ingresarlas a su módulo de mezclas o bomba de infusión.
+                    </font>
+                </center>
+            </td>
+        </tr>
+    </table>
+
+    <script>
+        // Cambiar pestañas de navegación utilizando exclusivamente el atributo 'hidden' nativo
+        function switchTab(tabId) {
+            document.getElementById('tab-input').hidden = true;
+            document.getElementById('tab-vig').hidden = true;
+            document.getElementById('tab-electrolytes').hidden = true;
+            document.getElementById('tab-clinical').hidden = true;
+
+            document.getElementById(tabId).hidden = false;
+        }
+
+        // Sugerir datos basados en el estado del neonato al nacer
+        function applyConsensus() {
+            let birthWeight = parseFloat(document.getElementById('in-birthweight').value) || 1500;
+            let ga = parseInt(document.getElementById('in-ga').value) || 32;
+            let dol = parseInt(document.getElementById('in-dol').value) || 3;
+            let urine = parseFloat(document.getElementById('in-urine').value) || 2.2;
+            let humidity = parseInt(document.getElementById('in-humidity').value) || 80;
+            let photo = document.getElementById('in-photo').checked;
+            let warmer = document.getElementById('in-warmer').checked;
+            let risk = document.getElementById('in-risk').value;
+
+            let suggestedFluid = 80;
+            let suggestedVIG = 5.0;
+            let suggestedNa = 0;
+            let suggestedK = 0;
+            let suggestedCa = 100;
+
+            // 1. Líquidos sugeridos por peso y día de vida (Consenso de Restricción Hídrica)
+            if (birthWeight < 1000) { // ELBW
+                if (dol === 1) suggestedFluid = (humidity >= 80) ? 80 : 100;
+                else if (dol === 2) suggestedFluid = (humidity >= 80) ? 100 : 120;
+                else suggestedFluid = (humidity >= 80) ? 120 : 140;
+            } else if (birthWeight < 1500) { // VLBW
+                if (dol === 1) suggestedFluid = (humidity >= 80) ? 70 : 80;
+                else if (dol === 2) suggestedFluid = 90;
+                else suggestedFluid = 120;
+            } else { // Término
+                if (dol === 1) suggestedFluid = 60;
+                else if (dol === 2) suggestedFluid = 80;
+                else suggestedFluid = 100;
+            }
+
+            // Incrementos ambientales
+            if (photo) suggestedFluid += 10;
+            if (warmer) suggestedFluid += 15;
+
+            // 2. VIG / GIR sugerida por peso, edad gestacional y condición metabólica
+            if (risk === 'idm' || risk === 'lga' || risk === 'sga') {
+                suggestedVIG = 6.0; // Metas de VIG más agresivas para contrarrestar hipoglucemia de rebote
+            } else if (ga < 30) {
+                suggestedVIG = 4.5; // Prematuros muy pequeños: iniciar conservador
+            } else {
+                suggestedVIG = 5.0; // Basal normal
+            }
+
+            // 3. Electrólitos (Regla de las 48h)
+            if (dol <= 2) {
+                suggestedNa = 0;
+                suggestedK = 0;
+                suggestedCa = (ga < 35) ? 100 : 0;
+            } else {
+                suggestedNa = 2.0; // Rango prudente moderno (2-3 mEq/kg) frente al clásico Gomella (3-4 mEq/kg)
+                if (urine > 1.0) {
+                    suggestedK = 1.0; // Confirmación de diuresis antes de iniciar potasio
+                } else {
+                    suggestedK = 0;
+                }
+                suggestedCa = (ga < 37) ? 100 : 0;
+            }
+
+            // Escribir de vuelta a los inputs para que el usuario pueda ajustarlos
+            document.getElementById('in-targetfluid').value = suggestedFluid;
+            document.getElementById('in-targetgir').value = suggestedVIG;
+            document.getElementById('in-targetna').value = suggestedNa;
+            document.getElementById('in-targetk').value = suggestedK;
+            document.getElementById('in-targetca').value = suggestedCa;
+
+            calculateAll();
+        }
+
+        // Motor central de cálculos matemáticos y clínicos
+        function calculateAll() {
+            let birthWeight = parseFloat(document.getElementById('in-birthweight').value) || 0;
+            let currentWeight = parseFloat(document.getElementById('in-currentweight').value) || 0;
+            let ga = parseInt(document.getElementById('in-ga').value) || 0;
+            let dol = parseInt(document.getElementById('in-dol').value) || 1;
+            let risk = document.getElementById('in-risk').value;
+            let urine = parseFloat(document.getElementById('in-urine').value) || 0;
+            let glucose = parseFloat(document.getElementById('in-glucose').value) || 80;
+            let sNa = parseFloat(document.getElementById('in-na').value) || 140;
+            let sK = parseFloat(document.getElementById('in-k').value) || 4.0;
+
+            let targetFluid = parseFloat(document.getElementById('in-targetfluid').value) || 0;
+            let targetGIR = parseFloat(document.getElementById('in-targetgir').value) || 0;
+            let targetNa = parseFloat(document.getElementById('in-targetna').value) || 0;
+            let targetK = parseFloat(document.getElementById('in-targetk').value) || 0;
+            let targetCa = parseFloat(document.getElementById('in-targetca').value) || 0;
+            let caRoute = document.getElementById('in-calcium-route').value;
+            let recipeFormat = document.getElementById('in-recipe-format').value;
+
+            // Trabajar con peso de control
+            let wtKg = currentWeight / 1000;
+            if (wtKg <= 0) wtKg = birthWeight / 1000;
+
+            if (wtKg <= 0) {
+                // Si no hay peso válido, reiniciamos el resumen de manera segura
+                document.getElementById('out-rate').innerText = "0.0";
+                document.getElementById('lbl-rate').innerText = "0.0";
+                document.getElementById('lbl-totalvol').innerText = "0";
+                return; // Evitar división por cero
+            }
+
+            // 1. Cálculos de Glucosa y VIG
+            let totalVolume24h = wtKg * targetFluid;
+            let rateHoraria = totalVolume24h / 24;
+            
+            // Fórmula Dextrosa: D% = (VIG * 144) / Meta Líquidos
+            let reqDextrosePct = 0;
+            if (targetFluid > 0) {
+                reqDextrosePct = (targetGIR * 144) / targetFluid;
+            }
+
+            let glucoseLoadGramsPerKg = targetGIR * 1.44; // g/kg/día
+            let totalGlucoseGrams = glucoseLoadGramsPerKg * wtKg;
+
+            // 2. Cálculos Absolutos de Electrólitos (Para exportar a mezclas directamente)
+            let absoluteNa = wtKg * targetNa;
+            let absoluteK = wtKg * targetK;
+            let absoluteCa = wtKg * targetCa;
+
+            // 3. Renderizado de campos numéricos
+            document.getElementById('out-vig').innerText = targetGIR.toFixed(1);
+            document.getElementById('out-glucoseload').innerText = glucoseLoadGramsPerKg.toFixed(1);
+            document.getElementById('out-totalglucose').innerText = totalGlucoseGrams.toFixed(1);
+            document.getElementById('out-dextrosepct').innerText = reqDextrosePct.toFixed(1);
+            document.getElementById('out-rate').innerText = rateHoraria.toFixed(1);
+
+            document.getElementById('out-targetna-val').innerText = targetNa.toFixed(1);
+            document.getElementById('out-targetk-val').innerText = targetK.toFixed(1);
+            document.getElementById('out-targetca-val').innerText = targetCa.toFixed(1);
+
+            document.getElementById('out-totalna').innerText = absoluteNa.toFixed(1);
+            document.getElementById('out-totalk').innerText = absoluteK.toFixed(1);
+            document.getElementById('out-totalca').innerText = absoluteCa.toFixed(1);
+
+            // Actualizar resumen persistente inferior
+            document.getElementById('lbl-ga').innerText = ga;
+            document.getElementById('lbl-weight').innerText = wtKg.toFixed(3);
+            document.getElementById('lbl-dol').innerText = dol;
+            document.getElementById('lbl-fluid').innerText = targetFluid.toFixed(0);
+            document.getElementById('lbl-totalvol').innerText = totalVolume24h.toFixed(0);
+            document.getElementById('lbl-rate').innerText = rateHoraria.toFixed(1);
+            document.getElementById('lbl-vig').innerText = targetGIR.toFixed(1);
+            document.getElementById('lbl-dextrosepct').innerText = reqDextrosePct.toFixed(1);
+            document.getElementById('lbl-na').innerText = targetNa.toFixed(1);
+            document.getElementById('lbl-na-total').innerText = absoluteNa.toFixed(1);
+            document.getElementById('lbl-k').innerText = targetK.toFixed(1);
+            document.getElementById('lbl-k-total').innerText = absoluteK.toFixed(1);
+            document.getElementById('lbl-ca').innerText = targetCa.toFixed(0);
+            document.getElementById('lbl-ca-total').innerText = absoluteCa.toFixed(0);
+            document.getElementById('lbl-ca-placement').innerText = (caRoute === 'in') ? 'En Infusión Principal' : 'Aparte (Canalización Independiente)';
+
+            // 3.5. Construir la receta de infusión en formato típico de los EE.UU.
+            let usOrderStr = "";
+            let dextrosePart = "D" + reqDextrosePct.toFixed(1) + "%";
+            let electrolytesPart = "";
+            let calciumPart = "";
+
+            if (targetFluid > 0) {
+                // Cálculo por cada 100 mL de solución
+                let naConc100ml = (targetNa / targetFluid) * 100;
+                let kConc100ml = (targetK / targetFluid) * 100;
+                let caConc100ml = (targetCa / targetFluid) * 100;
+
+                // Cálculo por Litro (L) de solución
+                let naConcL = (targetNa / targetFluid) * 1000;
+                let kConcL = (targetK / targetFluid) * 1000;
+                let caConcL = (targetCa / targetFluid) * 1000;
+
+                if (recipeFormat === "100ml") {
+                    electrolytesPart = " + NaCl " + naConc100ml.toFixed(1) + " mEq/100mL";
+                    if (targetK > 0) {
+                        electrolytesPart += " + KCl " + kConc100ml.toFixed(1) + " mEq/100mL";
+                    }
+                    if (targetCa > 0) {
+                        if (caRoute === "in") {
+                            calciumPart = " + Ca Gluconate " + caConc100ml.toFixed(1) + " mg/100mL";
+                        } else {
+                            calciumPart = " (Ca Gluconate " + targetCa.toFixed(0) + " mg/kg/day scheduled SEPARATELY)";
+                        }
+                    }
+                } else {
+                    // Formato por Litro (mEq/L) de solución
+                    electrolytesPart = " with NaCl " + naConcL.toFixed(1) + " mEq/L";
+                    if (targetK > 0) {
+                        electrolytesPart += ", KCl " + kConcL.toFixed(1) + " mEq/L";
+                    }
+                    if (targetCa > 0) {
+                        if (caRoute === "in") {
+                            // En gramos por Litro (1g = 1000mg)
+                            let caGramsL = caConcL / 1000;
+                            calciumPart = ", Ca Gluconate " + caGramsL.toFixed(2) + " g/L";
+                        } else {
+                            calciumPart = " (Ca Gluconate " + targetCa.toFixed(0) + " mg/kg/day scheduled SEPARATELY)";
+                        }
+                    }
+                }
+            }
+
+            usOrderStr = dextrosePart + electrolytesPart + calciumPart + " @ " + rateHoraria.toFixed(1) + " mL/hr (Provides GIR: " + targetGIR.toFixed(1) + " mg/kg/min, Fluid: " + targetFluid.toFixed(0) + " mL/kg/day)";
+            document.getElementById('txt-us-order').value = usOrderStr;
+
+            // 4. Lógica de Seguridad de Vía y Osmolaridad
+            let accessBox = document.getElementById('out-vascular-access');
+            if (reqDextrosePct > 12.5) {
+                accessBox.innerHTML = `
+                    <table border="1" cellpadding="5" cellspacing="0" bordercolor="#feb2b2" bgcolor="#fff5f5" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#9b2c2c">
+                                    <strong>🚨 ACCESO VENOSO CENTRAL REQUERIDO:</strong> La mezcla requerirá una concentración final de Dextrosa de <strong>${reqDextrosePct.toFixed(1)}%</strong>. 
+                                    Bajo los criterios de Gomella, toda concentración de glucosa superior al 12.5% supera el límite de seguridad osmótica periférica (riesgo de tromboflebitis, necrosis tisular y esclerosis vascular). 
+                                    <strong>Debe infundirse por catéter umbilical o PICC.</strong>
+                                </font>
+                            </td>
+                        </tr>
+                    </table>`;
+            } else {
+                accessBox.innerHTML = `
+                    <table border="1" cellpadding="5" cellspacing="0" bordercolor="#c6f6d5" bgcolor="#f0fff4" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#22543d">
+                                    <strong>🟢 Apto para Acceso Periférico:</strong> La concentración final de Dextrosa requerida es del <strong>${reqDextrosePct.toFixed(1)}%</strong>. 
+                                    Se encuentra por debajo del límite periférico de seguridad del 12.5%.
+                                </font>
+                            </td>
+                        </tr>
+                    </table>`;
+            }
+
+            // 5. Generar alertas analíticas e interpretaciones clínicas de VIG
+            let glucAlertsBox = document.getElementById('out-gluc-alerts');
+            let gHtml = '';
+
+            if (glucose < 45) {
+                gHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#fff5f5" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#c53030">
+                                    <strong>🚨 HIPOGLUCEMIA NEONATAL CRÍTICA (${glucose} mg/dL):</strong><br>
+                                    Emergencia metabólica. Gomella recomienda pasar inmediatamente un <strong>bolo intravenoso de Dextrosa al 10% de 2 mL/kg (0.2 g/kg)</strong> a pasar en 5-10 minutos, seguido del incremento de la VIG de mantenimiento en 1.5 - 2.0 mg/kg/min sobre el valor basal.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            } else if (glucose > 150) {
+                gHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#fffaf0" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#dd6b20">
+                                    <strong>⚠️ HIPERGLUCEMIA NEONATAL INDUCIDA (${glucose} mg/dL):</strong><br>
+                                    Común en prematuros de extremo bajo peso por insulino-resistencia o inmadurez. Se aconseja reducir la VIG paulatinamente en pasos de 1 a 2 mg/kg/min. 
+                                    No reducir la VIG por debajo del mínimo de seguridad cerebral (3 a 4 mg/kg/min). Si persiste por encima de 200 mg/dL con glucosuria significativa, valorar terapia con insulina.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            }
+
+            if (risk === 'idm') {
+                gHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#ebf8ff" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#2b6cb0">
+                                    <strong>ℹ️ Neonato Hijo de Madre Diabética (HMD):</strong><br>
+                                    Expuesto a hiperinsulinismo fetal. Gomella advierte de un riesgo agudo de hipoglucemia severa de rebote en las primeras horas. Se sugiere mantener metas de VIG altas (6 - 8 mg/kg/min) y monitorización continua.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            } else if (risk === 'sga') {
+                gHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#ebf8ff" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#2b6cb0">
+                                    <strong>ℹ️ Neonato con RCIU / PEG:</strong><br>
+                                    Reserva hepática de glucógeno disminuida por desnutrición intrauterina. Riesgo elevado de hipoglucemia por falta de depósitos metabólicos. Requiere VIG vigilante, evitando descensos bruscos.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            }
+
+            if (targetGIR > 12.5) {
+                gHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#fff5f5" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#c53030">
+                                    <strong>⛔ SOBRECARGA METABÓLICA DE GLUCOSA:</strong><br>
+                                    La VIG programada (${targetGIR} mg/kg/min) excede la capacidad de oxidación mitocondrial máxima. Esto no elevará la euglycemia, sino que desencadenará lipogénesis y sobreproducción de CO2 dificultando el destete del ventilador.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            }
+
+            if (gHtml === '') {
+                gHtml = `<font face="Arial" size="2" color="green"><b>Sin alertas metabólicas activas.</b> Glucemia en rango fisiológico seguro (70-120 mg/dL).</font>`;
+            }
+            glucAlertsBox.innerHTML = gHtml;
+
+            // 6. Alertas de Electrólitos (Regla de las 48h)
+            let elecAlertsBox = document.getElementById('out-elec-alerts');
+            let eHtml = '';
+
+            if (dol <= 2) {
+                if (targetNa > 0 || targetK > 0) {
+                    eHtml += `
+                        <table border="0" cellpadding="5" bgcolor="#fffaf0" width="100%">
+                            <tr>
+                                <td>
+                                    <font face="Arial" size="2" color="#dd6b20">
+                                        <strong>⚠️ VIOLACIÓN A LA REGLA DE LAS 48 HORAS:</strong><br>
+                                        El neonato se encuentra en su día de vida ${dol}. Los consensos modernos y Gomella coinciden en que añadir Sodio o Potasio en las primeras 48h inhibe la contracción fisiológica de fluidos, aumentando el riesgo de Conducto Arterioso Persistente y edema. Se sugiere ajustar aportes de Na y K a 0.
+                                    </font>
+                                </td>
+                            </tr>
+                        </table><br>`;
+                }
+            }
+
+            if (urine < 1.0 && targetK > 0) {
+                eHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#fff5f5" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#c53030">
+                                    <strong>🚨 DIURESIS COMPROMETIDA - PELIGRO DE POTASIO:</strong><br>
+                                    El gasto urinario actual es menor a 1 mL/kg/h (${urine} mL/kg/h). No se debe aportar potasio en fluidos hasta verificar una diuresis adecuada (mínimo 1.0 mL/kg/h) para evitar una hiperpotasemia iatrogénica severa con arritmias cardiacas letales.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            }
+
+            if (sNa > 148) {
+                eHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#fffaf0" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#dd6b20">
+                                    <strong>🚨 HIPERNATREMIA SÉRICA TRÁNSITO (${sNa} mEq/L):</strong><br>
+                                    Indica deshidratación y déficit de agua libre. Se debe restringir el aporte programado de sodio a 0 y aumentar el volumen de agua de infusión libre de electrólitos.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            } else if (sNa < 130) {
+                eHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#fffaf0" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#dd6b20">
+                                    <strong>🚨 HIPONATREMIA EN CURSO (${sNa} mEq/L):</strong><br>
+                                    Diferenciar entre dilución por sobrehidratación (necesita restricción de líquidos) o verdadera deficiencia de sodio. Si el peso del paciente no ha descendido lo esperado, prefiera restricción líquida antes que aportes masivos de sodio.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            }
+
+            if (sK > 5.5 && targetK > 0) {
+                eHtml += `
+                    <table border="0" cellpadding="5" bgcolor="#fff5f5" width="100%">
+                        <tr>
+                            <td>
+                                <font face="Arial" size="2" color="#c53030">
+                                    <strong>⛔ HIPERPOTASEMIA DE SEGURIDAD (${sK} mEq/L):</strong><br>
+                                    Sustraiga de inmediato el aporte de Potasio en su módulo de mezclas. Monitoree trazo electrocardiográfico ante ondas T picudas.
+                                </font>
+                            </td>
+                        </tr>
+                    </table><br>`;
+            }
+
+            if (eHtml === '') {
+                eHtml = `<font face="Arial" size="2" color="green"><b>Parámetros hidroelectrolíticos estables.</b> No se detectan anomalías en el plan hídrico actual.</font>`;
+            }
+            elecAlertsBox.innerHTML = eHtml;
+        }
+
+        // Método de copiado de la receta clínica al portapapeles sin alert()
+        function copyToClipboard() {
+            let copyText = document.getElementById("txt-us-order");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // Soporte para navegadores móviles
+            
+            // Usar execCommand ya que navigator.clipboard puede fallar en iFrames
+            document.execCommand("copy");
+            
+            let statusLbl = document.getElementById("lbl-copied-status");
+            statusLbl.hidden = false;
+            
+            // Ocultar mensaje de copiado exitoso después de 3 segundos
+            setTimeout(function() {
+                statusLbl.hidden = true;
+            }, 3000);
+        }
+
+        // Ejecutar cálculo automático en la carga inicial de página
+        window.onload = function() {
+            calculateAll();
+        };
+    </script>
+</body>
+</html>
