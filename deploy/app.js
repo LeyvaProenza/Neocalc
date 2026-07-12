@@ -156,7 +156,7 @@ function computeVolumes(inp) {
     const totalIvRate = lipidsInfusionRate + nptInfusionRate;
     const constante = vr > 0 ? (vr + inp.surplus) / vr : 0;
 
-    const aaFactor = inp.aaConc === 15 ? 6.6 : 10;
+    const aaFactor = inp.aaConc === 15 ? 6.667 : 10;
     const c16_gramsAA = inp.weight * inp.aaTargetVal;
     const aaVol = c16_gramsAA * aaFactor * constante;
     const c17_na = inp.weight * inp.naTarget;

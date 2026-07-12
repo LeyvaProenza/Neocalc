@@ -10,9 +10,9 @@ Se ha verificado la integridad de todos los módulos del sitio con resultados 10
 
 | Componente Auditado | Tipo de Verificación | Estado | Detalles / Resultados |
 | :--- | :---: | :---: | :--- |
-| **Pruebas Clínicas Unitarias** | Pruebas de Software (`npm test`) |  PASSED | **70/70 pruebas exitosas** (Fenton, Intergrowth, NPT, Glucosa, Vasoactivos, Bilirrubina NICE y AAP 2022, Scores, Drogas y Antibióticos). |
-| **Sintaxis de JavaScript** | Compilación Estática (`node -c`) |  PASSED | **15 de 15 archivos validados** con cero errores de sintaxis. |
-| **Integridad HTML y Enlaces** | Escaneo Estructural (`verify_project.js`) |  PASSED | **14 de 14 páginas HTML verificadas**. Cero IDs duplicados y cero enlaces rotos. |
+| **Pruebas Clínicas Unitarias** | Pruebas de Software (`npm test`) |  PASSED | **89/89 pruebas exitosas** (Fenton, Intergrowth, NPT, Glucosa, Vasoactivos, Bilirrubina NICE y AAP 2022, Scores, Drogas, Antibióticos y Presión Arterial). |
+| **Sintaxis de JavaScript** | Compilación Estática (`node -c`) |  PASSED | **16 de 16 archivos validados** con cero errores de sintaxis. |
+| **Integridad HTML y Enlaces** | Escaneo Estructural (`verify_project.js`) |  PASSED | **16 de 16 páginas HTML verificadas**. Cero IDs duplicados y cero enlaces rotos. |
 | **Activos e Imágenes** | Validación de Recursos (Slices) |  PASSED | Todos los recursos locales referenciados en las páginas HTML se encuentran presentes en sus respectivas rutas. |
 
 ---
@@ -69,14 +69,14 @@ Se ha verificado la integridad de todos los módulos del sitio con resultados 10
     ✔ calculates gestational age correctly (2.4ms)
   ✔ Capurro Gestational Age Score (2.6ms)
 ✔ Clinical Scores Calculations (19.4ms)
-ℹ tests 70
-ℹ suites 26
-ℹ pass 70
+ℹ tests 89
+ℹ suites 34
+ℹ pass 89
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 410.8
+ℹ duration_ms 501.2
 ```
 
 ---
@@ -93,16 +93,17 @@ Auditando scripts en C:\Users\leyva\Documents\antigravity\bold-chandrasekhar
 - bilirrubina.js -> [OK]
 - bilirrubina_aap.js -> [OK]
 - fenton.js -> [OK]
-- formulas.js -> [OK]
 - glucosa.js -> [OK]
 - infusiones.js -> [OK]
 - intergrowth.js -> [OK]
+- liquidos_guardia.js -> [OK]
 - medicamentos.js -> [OK]
 - scores.js -> [OK]
 - server.js -> [OK]
+- tension.js -> [OK]
 - theme.js -> [OK]
 - utils.js -> [OK]
->> [ÉXITO] Los 15 archivos JavaScript auditados pasaron el análisis estático.
+>> [ÉXITO] Los 16 archivos JavaScript auditados pasaron el análisis estático.
 ```
 
 ---
@@ -119,13 +120,15 @@ Scanning: bilirrubina.html... [OK] No duplicate IDs. [OK] All local file links e
 Scanning: bilirrubina_aap.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: configuracion.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: fenton.html... [OK] No duplicate IDs. [OK] All local file links exist.
-Scanning: formulas.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: glucosa.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: index.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: infusiones.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: intergrowth.html... [OK] No duplicate IDs. [OK] All local file links exist.
+Scanning: liquidos.html... [OK] No duplicate IDs. [OK] All local file links exist.
+Scanning: liquidos_guardia.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: medicamentos.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: nutricion.html... [OK] No duplicate IDs. [OK] All local file links exist.
 Scanning: scores.html... [OK] No duplicate IDs. [OK] All local file links exist.
-STATUS: ALL 14 HTML QC TESTS PASSED SUCCESSFULLY!
+Scanning: tension.html... [OK] No duplicate IDs. [OK] All local file links exist.
+STATUS: ALL 16 HTML QC TESTS PASSED SUCCESSFULLY!
 ```

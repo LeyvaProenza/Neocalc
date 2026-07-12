@@ -863,7 +863,7 @@ header p {
     background-color: var(--input-bg);
     border: 1px solid var(--border-color);
     color: var(--text-primary);
-    padding: 8px 12px;
+    padding: 11px 12px;
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: 0.88rem;
@@ -1233,7 +1233,7 @@ table.recipe-table tr.lipid-row {
 }
 
 .btn {
-    padding: 8px 16px;
+    padding: 11px 16px;
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: 0.85rem;

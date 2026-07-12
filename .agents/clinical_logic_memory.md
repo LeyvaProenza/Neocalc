@@ -109,7 +109,7 @@ Cada volumen se multiplica por la `constante` de excedente:
 7.  **Magnesio (Sulfato de Magnesio 20% = 1.62 mEq/mL de Mg++):**
     $$Vol_{Mg} = \frac{Peso(kg) \times MgTarget(mg/kg/d)}{200} \times constante$$
 8.  **Multivitaminas Pediátricas (MVC):**
-    $$Vol_{MVC} = \frac{MVCTarget(mL/d)}{3300} \times (V_R + Surplus)$$
+    $$Vol_{MVC} = \frac{MVCTarget(UI/d)}{3300} \times (V_R + Surplus)$$
 9.  **Oligoelementos (MTE-4):**
     $$Vol_{MTE4} = \frac{Peso(kg) \times MTE4Target(mL/kg/d)}{1000} \times constante$$
 10. **Heparina:**
