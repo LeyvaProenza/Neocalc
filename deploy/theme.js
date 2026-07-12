@@ -1,21 +1,17 @@
-const THEMES = {
-    light: { label: "Claro", icon: "☀️", desc: "Tema claro predeterminado" },
-    dark: { label: "Oscuro", icon: "🌙", desc: "Tema oscuro para baja luminosidad" },
-    teal: { label: "Verde Médico", icon: "🌿", desc: "Tonos verdes relajantes, ideal uso clínico prolongado" },
-    sunset: { label: "Atardecer", icon: "🌅", desc: "Tonos cálidos, luz azul reducida para turnos nocturnos" },
-    highcontrast: { label: "Alto Contraste", icon: "🔲", desc: "Máxima legibilidad, ideal para accesibilidad" }
+const ADDITIONAL_THEMES = {
+    highcontrast: { label: "Alto Contraste", icon: "🔲", desc: "Máxima legibilidad en blanco y negro" },
+    protanopia: { label: "Daltonismo (Protanopía)", icon: "👁️", desc: "Optimizado para daltonismo rojo-verde (basado en GitHub)" }
 };
 
-const FONT_SIZES = [
-    { value: "11", label: "Pequeña" },
-    { value: "12.5", label: "Mediana" },
-    { value: "13.5", label: "Normal" },
-    { value: "15", label: "Grande" },
-    { value: "17", label: "Extra Grande" }
-];
+const THEMES = {
+    light: { label: "Claro", icon: "☀️" },
+    dark: { label: "Oscuro", icon: "🌙" },
+    additional: { label: "Especial", icon: "🔲" }
+};
 
 const KEYS = {
     theme: "neoCalcTheme",
+    additionalTheme: "neoCalcAdditionalTheme",
     fontSize: "neoCalcFontSize"
 };
 
@@ -23,17 +19,32 @@ function getSavedTheme() {
     return localStorage.getItem(KEYS.theme) || "light";
 }
 
-function getSavedFontSize() {
-    return localStorage.getItem(KEYS.fontSize) || "13.5";
+function getSavedAdditionalTheme() {
+    return localStorage.getItem(KEYS.additionalTheme) || "highcontrast";
 }
 
 function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
+    let activeTheme = theme;
+    if (theme === "additional") {
+        activeTheme = getSavedAdditionalTheme();
+    }
+    
+    document.documentElement.setAttribute("data-theme", activeTheme);
     localStorage.setItem(KEYS.theme, theme);
+    
     const btn = document.getElementById("themeToggle");
-    if (btn && THEMES[theme]) {
-        btn.innerHTML = THEMES[theme].icon;
-        btn.title = THEMES[theme].label;
+    if (btn) {
+        if (theme === "light") {
+            btn.innerHTML = "☀️";
+            btn.title = "Tema Claro";
+        } else if (theme === "dark") {
+            btn.innerHTML = "🌙";
+            btn.title = "Tema Oscuro";
+        } else {
+            const addInfo = ADDITIONAL_THEMES[activeTheme] || ADDITIONAL_THEMES.highcontrast;
+            btn.innerHTML = addInfo.icon;
+            btn.title = addInfo.label;
+        }
     }
 }
 
@@ -44,15 +55,23 @@ function applyFontSize(size) {
 
 function initTheme() {
     applyTheme(getSavedTheme());
-    applyFontSize(getSavedFontSize());
+    
+    // Configurar tamaño de fuente por defecto si no existe
+    const savedSize = localStorage.getItem(KEYS.fontSize) || "13.5";
+    applyFontSize(savedSize);
 
     const btn = document.getElementById("themeToggle");
     if (btn) {
         btn.addEventListener("click", () => {
             const current = getSavedTheme();
-            const keys = Object.keys(THEMES);
-            const idx = keys.indexOf(current);
-            const next = keys[(idx + 1) % keys.length];
+            let next = "light";
+            if (current === "light") {
+                next = "dark";
+            } else if (current === "dark") {
+                next = "additional";
+            } else {
+                next = "light";
+            }
             applyTheme(next);
         });
     }

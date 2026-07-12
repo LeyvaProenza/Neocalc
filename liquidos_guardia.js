@@ -108,6 +108,8 @@ function calcular() {
   const prescriptionText = document.getElementById('medicalIndicationText');
   const lecheVolumeDisplay = document.getElementById('leche-volume-calc');
 
+  const inputVigDisplay = document.getElementById('input-vig-display');
+
   // Si los datos no son válidos
   if (!peso || peso < CONFIG.rangos.peso.min || peso > CONFIG.rangos.peso.max || !glucosa || glucosa < 5 || glucosa > 25) {
     resVolTotal.textContent = '0.0 mL';
@@ -127,6 +129,9 @@ function calcular() {
     }
     if (lecheVolumeDisplay) {
       lecheVolumeDisplay.textContent = 'Volumen de Leche: 0 mL/día (8 tomas de 0.0 mL)';
+    }
+    if (inputVigDisplay) {
+      inputVigDisplay.textContent = '-';
     }
     alertsDiv.innerHTML = '';
     return;
@@ -169,6 +174,10 @@ function calcular() {
   resVolNeto.textContent = volNeto.toFixed(1) + ' mL';
   resVelHora.textContent = velHora.toFixed(1) + ' mL/h';
   resTig.textContent = tig.toFixed(2) + ' mg/kg/min';
+
+  if (inputVigDisplay) {
+    inputVigDisplay.textContent = tig.toFixed(2) + ' mg/kg/min';
+  }
 
   if (resTigBadge) {
     if (tig < CONFIG.rangos.tig.min) {

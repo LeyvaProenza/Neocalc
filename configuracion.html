@@ -294,6 +294,20 @@
         </div>
         <div class="config-card-desc">Elige la apariencia general de NICU_Calc. Los temas se aplican en todas las herramientas.</div>
         <div class="theme-grid" id="themeGrid"></div>
+        
+        <!-- Configuración del Tema Especial -->
+        <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+            <label for="additionalThemeSelector" style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom: 6px;">
+                Personalizar Tema Especial de Accesibilidad:
+            </label>
+            <select id="additionalThemeSelector" class="calc-input" style="width: 100%; max-width: 320px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); font-weight: 600;">
+                <option value="highcontrast">Alto Contraste (Blanco y Negro)</option>
+                <option value="protanopia">Daltonismo (Protanopía / Deuteranopía - GitHub)</option>
+            </select>
+            <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:6px; line-height:1.35;">
+                Este tema alternativo se activará al elegir "Especial" o al pulsar el botón ☀️/🌙/🔲 en la barra superior.
+            </p>
+        </div>
     </div>
 
     <!-- Tamaño de letra -->
@@ -342,14 +356,21 @@
 function buildThemeGrid() {
     const grid = document.getElementById("themeGrid");
     const current = getSavedTheme();
+    const currentAdd = getSavedAdditionalTheme();
     grid.innerHTML = "";
+
+    // Actualizar label/icon/desc dinámico para additional
+    const addInfo = ADDITIONAL_THEMES[currentAdd] || ADDITIONAL_THEMES.highcontrast;
+    THEMES.additional.label = `Especial (${addInfo.label})`;
+    THEMES.additional.icon = addInfo.icon;
+    THEMES.additional.desc = addInfo.desc;
 
     const previewColors = {
         light: { bg: "#f1f5f9", card: "#ffffff", primary: "#0284c7", surface: "#ffffff" },
         dark: { bg: "#0b0f19", card: "#121824", primary: "#38bdf8", surface: "#121824" },
-        teal: { bg: "#ecfdf5", card: "#ffffff", primary: "#0d9488", surface: "#ffffff" },
-        sunset: { bg: "#fffbeb", card: "#fffcf0", primary: "#b45309", surface: "#fffcf0" },
-        highcontrast: { bg: "#ffffff", card: "#ffffff", primary: "#0030a0", surface: "#ffffff" }
+        additional: currentAdd === "protanopia" 
+            ? { bg: "#f6f8fa", card: "#ffffff", primary: "#0969da", surface: "#ffffff" }
+            : { bg: "#ffffff", card: "#ffffff", primary: "#000000", surface: "#ffffff" }
     };
 
     Object.entries(THEMES).forEach(([key, t]) => {
@@ -397,12 +418,26 @@ function buildFontSizeGrid() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+    const selector = document.getElementById("additionalThemeSelector");
+    if (selector) {
+        selector.value = getSavedAdditionalTheme();
+        selector.addEventListener("change", function() {
+            localStorage.setItem(KEYS.additionalTheme, this.value);
+            buildThemeGrid();
+            if (getSavedTheme() === "additional") {
+                applyTheme("additional");
+            }
+        });
+    }
+
     buildThemeGrid();
     buildFontSizeGrid();
-    document.getElementById("themeCountDisplay").textContent = Object.keys(THEMES).length;
+    document.getElementById("themeCountDisplay").textContent = "3 (Claro, Oscuro y Especial)";
 
     document.getElementById("resetConfigBtn").addEventListener("click", () => {
         if (confirm("¿Restablecer configuración predeterminada (tema claro, tamaño normal)?")) {
+            localStorage.setItem(KEYS.additionalTheme, "highcontrast");
+            if (selector) selector.value = "highcontrast";
             applyTheme("light");
             applyFontSize("13.5");
             buildThemeGrid();
