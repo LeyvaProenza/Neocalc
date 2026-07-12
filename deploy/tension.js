@@ -294,7 +294,7 @@ function saveSharedValues() {
 document.addEventListener("DOMContentLoaded", () => {
     // Carga de variables generales
     const savedWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32";
-    const savedDol = localStorage.getItem("neoCalcShare_dol") || "3";
+    const savedDol = localStorage.getItem("neoCalcShare_dol") || "0";
 
     if (el('in-ga')) el('in-ga').value = savedWeeks;
     if (el('in-dol')) el('in-dol').value = savedDol;

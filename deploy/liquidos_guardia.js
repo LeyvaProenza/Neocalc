@@ -259,7 +259,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Cargar valores iniciales desde localStorage
   const savedWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "";
   const savedWeeks = parseInt(localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32");
-  const savedDol = parseInt(localStorage.getItem("neoCalcShare_dol") || "1");
+  const savedDol = parseInt(localStorage.getItem("neoCalcShare_dol") || "0");
 
   const inputPeso = document.getElementById('peso');
   const inputTipoRN = document.getElementById('tipo-rn');

@@ -427,9 +427,39 @@
             font-size: 0.6rem;
             color: var(--text-muted);
         }
+        .pbar-optional-toggle {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            font-size: 1rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .pbar-optional-toggle:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+        .pbar-optional-toggle.open {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .hub-optional-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 0.4rem;
+        }
         @media (max-width: 520px) {
             .hub-patient-bar { gap: 0.4rem; }
-            #hub-id { width: 90px; }
             #hub-weight { width: 60px; }
         }
     </style>
@@ -498,11 +528,12 @@
                     <span class="pbar-label">Día</span>
                     <input type="number" class="pbar-input" id="hub-dol" min="0" max="365" placeholder="0">
                 </div>
-                <div class="pbar-divider"></div>
-                <div class="pbar-field">
-                    <span class="pbar-label" style="opacity:0.5;">ID</span>
-                    <input type="text" class="pbar-input" id="hub-id" maxlength="40" placeholder="RN-001">
-                </div>
+                <button type="button" class="pbar-optional-toggle" id="hub-optional-toggle" aria-label="Campos opcionales" title="ID / Nombre (opcional)">⋯</button>
+            </div>
+            <!-- Campo ID: colapsable -->
+            <div class="hub-optional-row" id="hub-optional-row" style="display:none;">
+                <span class="pbar-label" style="opacity:0.5;">ID / Nombre</span>
+                <input type="text" class="pbar-input" id="hub-id" maxlength="40" placeholder="RN-001" style="width:160px;">
             </div>
             <div class="hub-patient-footer">
                 ⚡ Los cambios se guardan al instante y se aplicarán automáticamente a todas las herramientas activas.
@@ -677,6 +708,20 @@
             const inputDol    = document.getElementById("hub-dol");
             const inputId     = document.getElementById("hub-id");
             const sexBtns     = document.querySelectorAll(".sex-btn");
+            const optToggle   = document.getElementById("hub-optional-toggle");
+            const optRow      = document.getElementById("hub-optional-row");
+
+            // ── Toggle campos opcionales (ID) ──
+            const savedIdCheck = localStorage.getItem("neoCalcShare_id") || "";
+            if (savedIdCheck.length > 0) {
+                optRow.style.display = "flex";
+                optToggle.classList.add("open");
+            }
+            optToggle?.addEventListener("click", () => {
+                const isOpen = optRow.style.display !== "none";
+                optRow.style.display = isOpen ? "none" : "flex";
+                optToggle.classList.toggle("open", !isOpen);
+            });
 
             let currentSexVal = localStorage.getItem("neoCalcShare_sex") || "";
             function applySexActive(val) {
