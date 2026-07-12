@@ -526,9 +526,7 @@
                 <span class="pbar-label" style="opacity:0.5;">ID / Nombre</span>
                 <input type="text" class="pbar-input" id="hub-id" maxlength="40" placeholder="RN-001" style="width:160px;">
             </div>
-            <div class="hub-patient-footer">
-                ⚡ Los cambios se guardan al instante y se aplicarán automáticamente a todas las herramientas activas.
-            </div>
+
         </div>
 
         <div class="hub-section-title">Uso Rápido en Guardia / Emergencias</div>
@@ -703,12 +701,6 @@
             const optRow      = document.getElementById("hub-optional-row");
 
             // ── Toggle campos opcionales (ID) ─────────────────────────────
-            const savedId = localStorage.getItem("neoCalcShare_id") || "";
-            if (savedId.length > 0) {
-                // Si ya hay ID guardado, mostrar la fila automáticamente
-                optRow.style.display = "flex";
-                optToggle.classList.add("open");
-            }
             optToggle?.addEventListener("click", () => {
                 const isOpen = optRow.style.display !== "none";
                 optRow.style.display = isOpen ? "none" : "flex";

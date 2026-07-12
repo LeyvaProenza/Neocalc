@@ -851,7 +851,17 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     
     initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "1.5", calculateAntibiotic);
-    el("epnDays").addEventListener("input", calculateAntibiotic);
+    
+    // Inicializar y sincronizar edad postnatal
+    const savedDol = getSharedDol();
+    if (savedDol !== null) {
+        el("epnDays").value = savedDol;
+    }
+    el("epnDays").addEventListener("input", (e) => {
+        setSharedDol(e.target.value);
+        calculateAntibiotic();
+    });
+    
     el("vialMg").addEventListener("input", calculateAntibiotic);
     el("dilutionMl").addEventListener("input", calculateAntibiotic);
 

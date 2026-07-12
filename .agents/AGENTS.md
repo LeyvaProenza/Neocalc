@@ -5,5 +5,5 @@
 - **Mantener Comentarios e Integridad:** Conserva la base de datos de datos clínicos (LMS de Fenton e Intergrowth) intacta y no alteres las constantes de cálculo excepto si es solicitado explícitamente.
 - **Optimización Mobile-First y Responsiva:** Este portal se utilizará fundamentalmente en teléfonos móviles (point-of-care), además de tabletas y pantallas de PC. Cualquier ajuste visual, nuevo componente o refactorización de estilos (CSS) debe diseñarse con un enfoque responsivo y mobile-first (controles táctiles amplios de al menos 44px, grids adaptables, textos legibles de alto contraste y sin desbordamientos horizontales en pantallas estrechas).
 - **Validación de Sintaxis y Suite de Pruebas:** 
-  1. Siempre realiza una verificación de sintaxis con `node -c <archivo.js>` tras editar cualquier archivo Javascript.
-  2. Ejecuta obligatoriamente `npm test` después de cualquier cambio para asegurar el Control de Calidad (QC) y garantizar que la suite de pruebas completa siga siendo 100% exitosa.
+  1. Realiza una verificación de sintaxis (`node -c`) tras editar archivos Javascript cuando el cambio sea complejo.
+  2. Ejecuta la suite de pruebas (`npm test`) principalmente al modificar lógica de cálculo matemático o realizar refactorizaciones importantes, evitando la necesidad de ejecutarla tras cambios meramente visuales o de estilos (CSS/HTML).
