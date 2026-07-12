@@ -653,7 +653,7 @@ function renderNeoFaxTable(abKey, eg, epn, indication) {
 function updateLanguageUI() {
     // Populate gestational age select options (Spanish only)
     const egSelect = el("egSelect");
-    const egVal = egSelect.value || "37";
+    const egVal = getSharedWeeks();
     egSelect.innerHTML = "";
     for (let w = 22; w <= 44; w++) {
         const opt = document.createElement("option");
@@ -845,7 +845,10 @@ document.addEventListener("DOMContentLoaded", () => {
     // Listeners
     el("abSelect").addEventListener("change", onAntibioticChange);
     el("indicacionSelect").addEventListener("change", calculateAntibiotic);
-    el("egSelect").addEventListener("change", calculateAntibiotic);
+    el("egSelect").addEventListener("change", (e) => {
+        setSharedWeeks(e.target.value);
+        calculateAntibiotic();
+    });
     
     initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "1.5", calculateAntibiotic);
     el("epnDays").addEventListener("input", calculateAntibiotic);

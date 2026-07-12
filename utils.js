@@ -71,6 +71,18 @@ function setSharedWeightKg(kgValue) {
     localStorage.setItem("neoCalcWeight_infusiones", kgStr);
 }
 
+function getSharedWeeks() {
+    return localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
+}
+
+function setSharedWeeks(weeksVal) {
+    const val = parseInt(weeksVal);
+    if (isNaN(val) || val <= 0) return;
+    localStorage.setItem("neoCalcShare_weeks", val.toString());
+    localStorage.setItem("neoCalcFenton_weeks", val.toString());
+    localStorage.setItem("neoCalcIntergrowth_weeks", val.toString());
+}
+
 function initWeightInput(inputId, storageKey, defaultValue, callback) {
     const input = el(inputId);
     if (!input) return;
