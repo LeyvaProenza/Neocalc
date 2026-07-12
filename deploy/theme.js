@@ -1,3 +1,11 @@
+const FONT_SIZES = [
+    { value: "11", label: "Pequeña" },
+    { value: "12.5", label: "Mediana" },
+    { value: "13.5", label: "Normal" },
+    { value: "15", label: "Grande" },
+    { value: "17", label: "Extra Grande" }
+];
+
 const KEYS = {
     theme: "neoCalcTheme",
     accessibility: "neoCalcAccessibility",
@@ -9,7 +17,7 @@ function getSavedTheme() {
 }
 
 function getSavedAccessibility() {
-    return localStorage.getItem(KEYS.accessibility) || "none";
+    return localStorage.getItem(KEYS.accessibility) || "highcontrast";
 }
 
 function getSavedFontSize() {
@@ -20,8 +28,13 @@ function applyTheme(theme, accessibility) {
     const activeTheme = theme || getSavedTheme();
     const activeAccess = accessibility || getSavedAccessibility();
     
-    document.documentElement.setAttribute("data-theme", activeTheme);
-    document.documentElement.setAttribute("data-accessibility", activeAccess);
+    if (activeTheme === "special") {
+        document.documentElement.setAttribute("data-theme", "light");
+        document.documentElement.setAttribute("data-accessibility", activeAccess);
+    } else {
+        document.documentElement.setAttribute("data-theme", activeTheme);
+        document.documentElement.setAttribute("data-accessibility", "none");
+    }
     
     localStorage.setItem(KEYS.theme, activeTheme);
     localStorage.setItem(KEYS.accessibility, activeAccess);
@@ -31,8 +44,11 @@ function applyTheme(theme, accessibility) {
         if (activeTheme === "light") {
             btn.innerHTML = "☀️";
             btn.title = "Cambiar a Tema Oscuro";
-        } else {
+        } else if (activeTheme === "dark") {
             btn.innerHTML = "🌙";
+            btn.title = "Cambiar a Tema Especial";
+        } else {
+            btn.innerHTML = "👁️";
             btn.title = "Cambiar a Tema Claro";
         }
     }
@@ -51,10 +67,18 @@ function initTheme() {
     if (btn) {
         btn.addEventListener("click", () => {
             const currentMode = getSavedTheme();
-            const nextMode = currentMode === "light" ? "dark" : "light";
+            let nextMode = "light";
+            if (currentMode === "light") {
+                nextMode = "dark";
+            } else if (currentMode === "dark") {
+                nextMode = "special";
+            } else {
+                nextMode = "light";
+            }
             applyTheme(nextMode, getSavedAccessibility());
         });
     }
 }
 
 document.addEventListener("DOMContentLoaded", initTheme);
+

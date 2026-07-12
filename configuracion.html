@@ -305,16 +305,15 @@
         <!-- Adaptación de Accesibilidad -->
         <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
             <label for="accessibilitySelector" style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom: 6px;">
-                Adaptación de Accesibilidad / Daltonismo:
+                Personalizar Tema Especial de Accesibilidad:
             </label>
             <select id="accessibilitySelector" class="calc-input" style="width: 100%; max-width: 320px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); font-weight: 600;">
-                <option value="none">Normal (Sin adaptaciones visuales)</option>
+                <option value="highcontrast">Alto Contraste (Blanco y Negro puro)</option>
                 <option value="protanopia">Daltonismo: Protanopía (Rojo-Verde, Protan - GitHub)</option>
                 <option value="deuteranopia">Daltonismo: Deuteranopía (Rojo-Verde, Deuteran - GitHub)</option>
-                <option value="highcontrast">Alto Contraste (Blanco y Negro puro)</option>
             </select>
             <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:6px; line-height:1.35;">
-                Las adaptaciones de daltonismo ajustan dinámicamente las alertas médicas de seguridad (colores de éxito, advertencia y peligro) en el modo seleccionado (Claro u Oscuro).
+                Las adaptaciones de daltonismo y alto contraste se activan cuando seleccionas el tema "Especial".
             </p>
         </div>
     </div>
@@ -369,12 +368,14 @@ function buildThemeGrid() {
 
     const BRIGHTNESS_THEMES = {
         light: { label: "Claro", icon: "☀️", desc: "Apariencia de alta luminosidad" },
-        dark: { label: "Oscuro", icon: "🌙", desc: "Apariencia de baja luminosidad" }
+        dark: { label: "Oscuro", icon: "🌙", desc: "Apariencia de baja luminosidad" },
+        special: { label: "Especial", icon: "👁️", desc: "Tema de accesibilidad personalizado" }
     };
 
     const previewColors = {
         light: { bg: "#f1f5f9", card: "#ffffff", primary: "#0284c7", surface: "#ffffff" },
-        dark: { bg: "#0b0f19", card: "#121824", primary: "#38bdf8", surface: "#121824" }
+        dark: { bg: "#0b0f19", card: "#121824", primary: "#38bdf8", surface: "#121824" },
+        special: { bg: "#ffffff", card: "#ffffff", primary: "#002080", surface: "#ffffff" }
     };
 
     Object.entries(BRIGHTNESS_THEMES).forEach(([key, t]) => {
@@ -426,18 +427,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if (selector) {
         selector.value = getSavedAccessibility();
         selector.addEventListener("change", function() {
-            applyTheme(getSavedTheme(), this.value);
+            applyTheme("special", this.value);
+            buildThemeGrid();
         });
     }
 
     buildThemeGrid();
     buildFontSizeGrid();
-    document.getElementById("themeCountDisplay").textContent = "8 combinaciones (2 Brillos × 4 Adaptaciones)";
+    document.getElementById("themeCountDisplay").textContent = "5 combinaciones (Claro, Oscuro y 3 Especiales)";
 
     document.getElementById("resetConfigBtn").addEventListener("click", () => {
         if (confirm("¿Restablecer configuración predeterminada (tema claro, normal y tamaño normal)?")) {
-            if (selector) selector.value = "none";
-            applyTheme("light", "none");
+            if (selector) selector.value = "highcontrast";
+            applyTheme("light", "highcontrast");
             applyFontSize("13.5");
             buildThemeGrid();
             buildFontSizeGrid();
