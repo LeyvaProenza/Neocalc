@@ -48,13 +48,45 @@ function formatShortDate(date) {
 
 function el(id) { return document.getElementById(id); }
 
+function getSharedWeightKg() {
+    const shareG = localStorage.getItem("neoCalcShare_weight");
+    if (shareG && !isNaN(parseFloat(shareG))) {
+        return (parseFloat(shareG) / 1000).toString();
+    }
+    return null;
+}
+
+function setSharedWeightKg(kgValue) {
+    const parsed = parseFloat(kgValue);
+    if (isNaN(parsed) || parsed <= 0) return;
+    const g = Math.round(parsed * 1000);
+    localStorage.setItem("neoCalcShare_weight", g.toString());
+    localStorage.setItem("neoCalcFenton_weight", g.toString());
+    localStorage.setItem("neoCalcIntergrowth_weight", g.toString());
+    
+    const kgStr = parsed.toFixed(3);
+    localStorage.setItem("neoCalcWeight_nutricion", kgStr);
+    localStorage.setItem("neoCalcWeight_medicamentos", kgStr);
+    localStorage.setItem("neoCalcWeight_antibioticos", kgStr);
+    localStorage.setItem("neoCalcWeight_infusiones", kgStr);
+}
+
 function initWeightInput(inputId, storageKey, defaultValue, callback) {
     const input = el(inputId);
     if (!input) return;
-    const saved = localStorage.getItem(storageKey);
-    input.value = saved !== null ? saved : defaultValue;
+    
+    const shared = getSharedWeightKg();
+    if (shared !== null) {
+        input.value = shared;
+    } else {
+        const saved = localStorage.getItem(storageKey);
+        input.value = saved !== null ? saved : defaultValue;
+    }
+    
     input.addEventListener("input", (e) => {
-        localStorage.setItem(storageKey, e.target.value);
+        const val = e.target.value;
+        localStorage.setItem(storageKey, val);
+        setSharedWeightKg(val);
         callback();
     });
 }
