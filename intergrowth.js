@@ -468,8 +468,8 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Load initial values from localStorage
-    const savedSex = localStorage.getItem("neoCalcIntergrowth_sex");
+    // Load initial values from localStorage (shared hub takes priority)
+    const savedSex = localStorage.getItem("neoCalcShare_sex") || localStorage.getItem("neoCalcIntergrowth_sex");
     if (savedSex) {
         currentSex = savedSex.toUpperCase();
         if (currentSex === "M" && sexM) {

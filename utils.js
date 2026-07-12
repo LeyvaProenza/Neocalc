@@ -83,6 +83,45 @@ function setSharedWeeks(weeksVal) {
     localStorage.setItem("neoCalcIntergrowth_weeks", val.toString());
 }
 
+// --- Sexo del paciente ---
+function getSharedSex() {
+    return localStorage.getItem("neoCalcShare_sex") || null;
+}
+function setSharedSex(value) {
+    const v = (value || "").toUpperCase();
+    if (v === "M" || v === "F") {
+        localStorage.setItem("neoCalcShare_sex", v);
+        localStorage.setItem("neoCalcFenton_sex", v);
+        localStorage.setItem("neoCalcIntergrowth_sex", v);
+    }
+}
+
+// --- Días de vida (Day of Life) ---
+function getSharedDol() {
+    const v = localStorage.getItem("neoCalcShare_dol");
+    return v !== null ? v : null;
+}
+function setSharedDol(value) {
+    const val = parseInt(value);
+    if (!isNaN(val) && val >= 0) {
+        localStorage.setItem("neoCalcShare_dol", val.toString());
+    } else {
+        localStorage.removeItem("neoCalcShare_dol");
+    }
+}
+
+// --- ID / Nombre del paciente (opcional) ---
+function getSharedPatientId() {
+    return localStorage.getItem("neoCalcShare_id") || "";
+}
+function setSharedPatientId(value) {
+    if (value && value.trim().length > 0) {
+        localStorage.setItem("neoCalcShare_id", value.trim());
+    } else {
+        localStorage.removeItem("neoCalcShare_id");
+    }
+}
+
 function initWeightInput(inputId, storageKey, defaultValue, callback) {
     const input = el(inputId);
     if (!input) return;

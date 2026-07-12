@@ -425,6 +425,14 @@
             </div>
             <div class="hub-patient-grid">
                 <div class="hub-patient-input-group">
+                    <label for="hub-sex">Sexo</label>
+                    <select id="hub-sex" class="calc-input">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="M">Masculino (M)</option>
+                        <option value="F">Femenino (F)</option>
+                    </select>
+                </div>
+                <div class="hub-patient-input-group">
                     <label for="hub-weight">Peso (gramos)</label>
                     <input type="number" id="hub-weight" min="100" max="10000" placeholder="Ej. 1500">
                 </div>
@@ -435,8 +443,12 @@
                     </select>
                 </div>
                 <div class="hub-patient-input-group">
-                    <label for="hub-dol">Día de Vida (postnatal)</label>
-                    <input type="number" id="hub-dol" min="1" max="365" placeholder="Ej. 1">
+                    <label for="hub-dol">Día de Vida (0 = recién nacido)</label>
+                    <input type="number" id="hub-dol" min="0" max="365" placeholder="Ej. 0">
+                </div>
+                <div class="hub-patient-input-group" style="grid-column: 1 / -1;">
+                    <label for="hub-id">ID / Nombre del Paciente <small style="opacity:0.6;">(opcional)</small></label>
+                    <input type="text" id="hub-id" maxlength="80" placeholder="Opcional — no se transmite a servidores externos">
                 </div>
             </div>
             <div class="hub-patient-footer">
@@ -607,17 +619,26 @@
     <script src="theme.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            // Sync Patient Card
+            // ── Referencias a los inputs del paciente ──────────────────────
+            const inputSex    = document.getElementById("hub-sex");
             const inputWeight = document.getElementById("hub-weight");
-            const inputWeeks = document.getElementById("hub-weeks");
-            const inputDol = document.getElementById("hub-dol");
+            const inputWeeks  = document.getElementById("hub-weeks");
+            const inputDol    = document.getElementById("hub-dol");
+            const inputId     = document.getElementById("hub-id");
+
+            // ── Cargar valores guardados ───────────────────────────────────
+            if (inputSex) {
+                inputSex.value = localStorage.getItem("neoCalcShare_sex") || "";
+                inputSex.addEventListener("change", saveSharedValues);
+            }
 
             if (inputWeight) {
                 inputWeight.value = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "";
                 inputWeight.addEventListener("input", saveSharedValues);
             }
+
             if (inputWeeks) {
-                // Populate select options
+                // Poblar opciones 22–44 sem
                 const savedWk = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
                 inputWeeks.innerHTML = "";
                 for (let w = 22; w <= 44; w++) {
@@ -629,45 +650,75 @@
                 inputWeeks.value = savedWk;
                 inputWeeks.addEventListener("change", saveSharedValues);
             }
+
             if (inputDol) {
-                inputDol.value = localStorage.getItem("neoCalcShare_dol") || "";
+                const savedDol = localStorage.getItem("neoCalcShare_dol");
+                inputDol.value = savedDol !== null ? savedDol : "";
                 inputDol.addEventListener("input", saveSharedValues);
             }
 
-            function saveSharedValues() {
-                const w = parseFloat(inputWeight?.value) || 0;
-                const wk = parseInt(inputWeeks?.value) || 0;
-                const dol = parseInt(inputDol?.value) || 0;
+            if (inputId) {
+                inputId.value = localStorage.getItem("neoCalcShare_id") || "";
+                inputId.addEventListener("input", saveSharedValues);
+            }
 
+            // ── Guardar y sincronizar todos los valores ────────────────────
+            function saveSharedValues() {
+                // Sexo
+                const sex = inputSex?.value || "";
+                if (sex === "M" || sex === "F") {
+                    localStorage.setItem("neoCalcShare_sex", sex);
+                    localStorage.setItem("neoCalcFenton_sex", sex);
+                    localStorage.setItem("neoCalcIntergrowth_sex", sex);
+                } else {
+                    localStorage.removeItem("neoCalcShare_sex");
+                }
+
+                // Peso (en gramos en el hub, kg para calculadoras)
+                const w = parseFloat(inputWeight?.value) || 0;
                 if (w > 0) {
                     localStorage.setItem("neoCalcShare_weight", w);
                     localStorage.setItem("neoCalcFenton_weight", w);
                     localStorage.setItem("neoCalcIntergrowth_weight", w);
                     localStorage.setItem("neoCalcWeight_nutricion", (w / 1000).toFixed(3));
+                    localStorage.setItem("neoCalcWeight_medicamentos", (w / 1000).toFixed(3));
+                    localStorage.setItem("neoCalcWeight_antibioticos", (w / 1000).toFixed(3));
+                    localStorage.setItem("neoCalcWeight_infusiones", (w / 1000).toFixed(3));
                 } else {
-                    localStorage.removeItem("neoCalcShare_weight");
-                    localStorage.removeItem("neoCalcFenton_weight");
-                    localStorage.removeItem("neoCalcIntergrowth_weight");
-                    localStorage.removeItem("neoCalcWeight_nutricion");
+                    ["neoCalcShare_weight","neoCalcFenton_weight","neoCalcIntergrowth_weight",
+                     "neoCalcWeight_nutricion","neoCalcWeight_medicamentos",
+                     "neoCalcWeight_antibioticos","neoCalcWeight_infusiones"].forEach(k => localStorage.removeItem(k));
                 }
 
+                // Edad gestacional
+                const wk = parseInt(inputWeeks?.value) || 0;
                 if (wk > 0) {
                     localStorage.setItem("neoCalcShare_weeks", wk);
                     localStorage.setItem("neoCalcFenton_weeks", wk);
                     localStorage.setItem("neoCalcIntergrowth_weeks", wk);
                 } else {
-                    localStorage.removeItem("neoCalcShare_weeks");
-                    localStorage.removeItem("neoCalcFenton_weeks");
-                    localStorage.removeItem("neoCalcIntergrowth_weeks");
+                    ["neoCalcShare_weeks","neoCalcFenton_weeks","neoCalcIntergrowth_weeks"].forEach(k => localStorage.removeItem(k));
                 }
 
-                if (dol > 0) {
+                // Días de vida (0 = recién nacido)
+                const dolRaw = inputDol?.value;
+                const dol = parseInt(dolRaw);
+                if (dolRaw !== "" && !isNaN(dol) && dol >= 0) {
                     localStorage.setItem("neoCalcShare_dol", dol);
                 } else {
                     localStorage.removeItem("neoCalcShare_dol");
                 }
+
+                // ID / Nombre (opcional)
+                const pid = inputId?.value?.trim() || "";
+                if (pid.length > 0) {
+                    localStorage.setItem("neoCalcShare_id", pid);
+                } else {
+                    localStorage.removeItem("neoCalcShare_id");
+                }
             }
         });
     </script>
+
 </body>
 </html>
