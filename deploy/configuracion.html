@@ -290,22 +290,31 @@
     <div class="config-card">
         <div class="config-card-title">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/></svg>
-            Tema Visual
+            Tema y Apariencia
         </div>
-        <div class="config-card-desc">Elige la apariencia general de NICU_Calc. Los temas se aplican en todas las herramientas.</div>
-        <div class="theme-grid" id="themeGrid"></div>
+        <div class="config-card-desc">Personaliza el brillo de la pantalla y aplica adaptaciones visuales de accesibilidad.</div>
         
-        <!-- Configuración del Tema Especial -->
-        <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-            <label for="additionalThemeSelector" style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom: 6px;">
-                Personalizar Tema Especial de Accesibilidad:
+        <!-- Modo de Brillo (Claro / Oscuro) -->
+        <div style="margin-bottom: 15px;">
+            <label style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom: 6px;">
+                Modo de Brillo:
             </label>
-            <select id="additionalThemeSelector" class="calc-input" style="width: 100%; max-width: 320px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); font-weight: 600;">
-                <option value="highcontrast">Alto Contraste (Blanco y Negro)</option>
-                <option value="protanopia">Daltonismo (Protanopía / Deuteranopía - GitHub)</option>
+            <div class="theme-grid" id="themeGrid"></div>
+        </div>
+
+        <!-- Adaptación de Accesibilidad -->
+        <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+            <label for="accessibilitySelector" style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom: 6px;">
+                Adaptación de Accesibilidad / Daltonismo:
+            </label>
+            <select id="accessibilitySelector" class="calc-input" style="width: 100%; max-width: 320px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); font-weight: 600;">
+                <option value="none">Normal (Sin adaptaciones visuales)</option>
+                <option value="protanopia">Daltonismo: Protanopía (Rojo-Verde, Protan - GitHub)</option>
+                <option value="deuteranopia">Daltonismo: Deuteranopía (Rojo-Verde, Deuteran - GitHub)</option>
+                <option value="highcontrast">Alto Contraste (Blanco y Negro puro)</option>
             </select>
             <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:6px; line-height:1.35;">
-                Este tema alternativo se activará al elegir "Especial" o al pulsar el botón ☀️/🌙/🔲 en la barra superior.
+                Las adaptaciones de daltonismo ajustan dinámicamente las alertas médicas de seguridad (colores de éxito, advertencia y peligro) en el modo seleccionado (Claro u Oscuro).
             </p>
         </div>
     </div>
@@ -356,24 +365,19 @@
 function buildThemeGrid() {
     const grid = document.getElementById("themeGrid");
     const current = getSavedTheme();
-    const currentAdd = getSavedAdditionalTheme();
     grid.innerHTML = "";
 
-    // Actualizar label/icon/desc dinámico para additional
-    const addInfo = ADDITIONAL_THEMES[currentAdd] || ADDITIONAL_THEMES.highcontrast;
-    THEMES.additional.label = `Especial (${addInfo.label})`;
-    THEMES.additional.icon = addInfo.icon;
-    THEMES.additional.desc = addInfo.desc;
+    const BRIGHTNESS_THEMES = {
+        light: { label: "Claro", icon: "☀️", desc: "Apariencia de alta luminosidad" },
+        dark: { label: "Oscuro", icon: "🌙", desc: "Apariencia de baja luminosidad" }
+    };
 
     const previewColors = {
         light: { bg: "#f1f5f9", card: "#ffffff", primary: "#0284c7", surface: "#ffffff" },
-        dark: { bg: "#0b0f19", card: "#121824", primary: "#38bdf8", surface: "#121824" },
-        additional: currentAdd === "protanopia" 
-            ? { bg: "#f6f8fa", card: "#ffffff", primary: "#0969da", surface: "#ffffff" }
-            : { bg: "#ffffff", card: "#ffffff", primary: "#000000", surface: "#ffffff" }
+        dark: { bg: "#0b0f19", card: "#121824", primary: "#38bdf8", surface: "#121824" }
     };
 
-    Object.entries(THEMES).forEach(([key, t]) => {
+    Object.entries(BRIGHTNESS_THEMES).forEach(([key, t]) => {
         const colors = previewColors[key] || previewColors.light;
         const div = document.createElement("div");
         div.className = "theme-option" + (key === current ? " active" : "");
@@ -391,7 +395,7 @@ function buildThemeGrid() {
             <div class="theme-option-desc">${t.desc}</div>
         `;
         div.addEventListener("click", () => {
-            applyTheme(key);
+            applyTheme(key, getSavedAccessibility());
             document.querySelectorAll(".theme-option").forEach(el => el.classList.remove("active"));
             div.classList.add("active");
         });
@@ -418,27 +422,22 @@ function buildFontSizeGrid() {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-    const selector = document.getElementById("additionalThemeSelector");
+    const selector = document.getElementById("accessibilitySelector");
     if (selector) {
-        selector.value = getSavedAdditionalTheme();
+        selector.value = getSavedAccessibility();
         selector.addEventListener("change", function() {
-            localStorage.setItem(KEYS.additionalTheme, this.value);
-            buildThemeGrid();
-            if (getSavedTheme() === "additional") {
-                applyTheme("additional");
-            }
+            applyTheme(getSavedTheme(), this.value);
         });
     }
 
     buildThemeGrid();
     buildFontSizeGrid();
-    document.getElementById("themeCountDisplay").textContent = "3 (Claro, Oscuro y Especial)";
+    document.getElementById("themeCountDisplay").textContent = "8 combinaciones (2 Brillos × 4 Adaptaciones)";
 
     document.getElementById("resetConfigBtn").addEventListener("click", () => {
-        if (confirm("¿Restablecer configuración predeterminada (tema claro, tamaño normal)?")) {
-            localStorage.setItem(KEYS.additionalTheme, "highcontrast");
-            if (selector) selector.value = "highcontrast";
-            applyTheme("light");
+        if (confirm("¿Restablecer configuración predeterminada (tema claro, normal y tamaño normal)?")) {
+            if (selector) selector.value = "none";
+            applyTheme("light", "none");
             applyFontSize("13.5");
             buildThemeGrid();
             buildFontSizeGrid();
