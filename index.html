@@ -312,91 +312,110 @@
         }
 
         /* Estilos para Tarjeta de Paciente Activo en el Portal */
+        /* ── Patient bar ── */
         .hub-patient-card {
             background: var(--bg-card);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            padding: 1rem 1.25rem;
+            padding: 0.75rem 1.1rem;
             margin-bottom: 1.5rem;
             box-shadow: 0 1px 3px rgba(0,0,0,0.02);
         }
         .hub-patient-title {
             display: flex;
             align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
+            gap: 7px;
+            font-size: 0.8rem;
             font-weight: 700;
             color: var(--text-primary);
-            margin-bottom: 0.8rem;
+            margin-bottom: 0.6rem;
         }
-        .hub-patient-grid {
+        .hub-patient-bar {
             display: flex;
+            align-items: center;
+            gap: 0.5rem;
             flex-wrap: wrap;
-            gap: 0.65rem;
-            align-items: flex-end;
         }
-        .hub-patient-input-group {
+        .pbar-field {
             display: flex;
-            flex-direction: column;
-            gap: 3px;
-            flex: 1 1 100px;
-            min-width: 80px;
-        }
-        .hub-patient-input-group.wide {
-            flex: 2 1 200px;
-        }
-        .hub-patient-input-group label {
-            font-size: 0.68rem;
-            font-weight: 600;
-            color: var(--text-muted);
+            align-items: center;
+            gap: 5px;
             white-space: nowrap;
         }
-        .hub-patient-input-group input,
-        .hub-patient-input-group select {
-            background: var(--input-bg, #fff);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            border-radius: 8px;
-            padding: 0.45rem 0.6rem;
-            font-size: 0.85rem;
+        .pbar-label {
+            font-size: 0.67rem;
             font-weight: 600;
-            outline: none;
-            transition: border-color 0.2s ease;
-            width: 100%;
-            height: 38px;
-            box-sizing: border-box;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
         }
-        .hub-patient-input-group input:focus,
-        .hub-patient-input-group select:focus {
-            border-color: var(--primary);
+        /* Sex toggle pills */
+        .sex-toggle {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .sex-btn {
+            background: transparent;
+            border: none;
+            padding: 0 10px;
+            height: 32px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            line-height: 1;
+        }
+        .sex-btn:not(:last-child) { border-right: 1px solid var(--border-color); }
+        .sex-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        /* Compact number/select inputs */
+        .pbar-input {
+            height: 32px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--input-bg, #fff);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0 0.45rem;
+            outline: none;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+            -moz-appearance: textfield;
+        }
+        .pbar-input::-webkit-outer-spin-button,
+        .pbar-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .pbar-input:focus { border-color: var(--primary); }
+        #hub-weight { width: 70px; }
+        #hub-weeks { width: 62px; }
+        #hub-dol   { width: 52px; }
+        #hub-id    { width: 120px; font-weight: 600; }
+        .pbar-unit {
+            font-size: 0.67rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-left: -2px;
+        }
+        .pbar-divider {
+            width: 1px;
+            height: 22px;
+            background: var(--border-color);
+            flex-shrink: 0;
         }
         .hub-patient-footer {
-            margin-top: 0.5rem;
-            font-size: 0.63rem;
+            margin-top: 0.45rem;
+            font-size: 0.6rem;
             color: var(--text-muted);
         }
-        @media (max-width: 540px) {
-            .hub-patient-card {
-                padding: 0.8rem 1rem;
-                margin-bottom: 1rem;
-            }
-            .hub-patient-grid {
-                gap: 0.45rem;
-            }
-            .hub-patient-input-group {
-                flex: 1 1 calc(50% - 0.45rem);
-            }
-            .hub-patient-input-group.wide {
-                flex: 1 1 100%;
-            }
-            .hub-patient-input-group label {
-                font-size: 0.63rem;
-            }
-            .hub-patient-input-group input,
-            .hub-patient-input-group select {
-                padding: 0.4rem 0.5rem;
-                font-size: 0.8rem;
-            }
+        @media (max-width: 520px) {
+            .hub-patient-bar { gap: 0.4rem; }
+            #hub-id { width: 90px; }
+            #hub-weight { width: 60px; }
         }
     </style>
 </head>
@@ -437,32 +456,44 @@
                 </svg>
                 <span>Paciente Activo (Pre-llenado de Calculadoras)</span>
             </div>
-            <div class="hub-patient-grid">
-                <div class="hub-patient-input-group">
-                    <label for="hub-sex">Sexo</label>
-                    <select id="hub-sex">
-                        <option value="">—</option>
-                        <option value="M">Masc.</option>
-                        <option value="F">Fem.</option>
-                    </select>
+            <!-- Barra compacta de datos del paciente -->
+            <div class="hub-patient-bar">
+                <!-- Sexo: toggle pills -->
+                <div class="pbar-field">
+                    <span class="pbar-label">Sexo</span>
+                    <div class="sex-toggle" role="group" aria-label="Sexo">
+                        <button type="button" class="sex-btn active" id="hub-sex-none" data-val="">—</button>
+                        <button type="button" class="sex-btn" id="hub-sex-m" data-val="M">M</button>
+                        <button type="button" class="sex-btn" id="hub-sex-f" data-val="F">F</button>
+                    </div>
                 </div>
-                <div class="hub-patient-input-group">
-                    <label for="hub-weight">Peso (kg)</label>
-                    <input type="number" id="hub-weight" step="0.01" min="0.1" max="10" placeholder="1.500">
+                <div class="pbar-divider"></div>
+                <!-- Peso -->
+                <div class="pbar-field">
+                    <span class="pbar-label">Peso</span>
+                    <input type="number" class="pbar-input" id="hub-weight" step="0.001" min="0.3" max="5" placeholder="1.5">
+                    <span class="pbar-unit">kg</span>
                 </div>
-                <div class="hub-patient-input-group">
-                    <label for="hub-weeks">EG (sem)</label>
-                    <select id="hub-weeks">
+                <div class="pbar-divider"></div>
+                <!-- EG -->
+                <div class="pbar-field">
+                    <span class="pbar-label">EG</span>
+                    <select class="pbar-input" id="hub-weeks">
                         <option value="37" selected>37</option>
                     </select>
+                    <span class="pbar-unit">sem</span>
                 </div>
-                <div class="hub-patient-input-group">
-                    <label for="hub-dol">Día vida</label>
-                    <input type="number" id="hub-dol" min="0" max="365" placeholder="0">
+                <div class="pbar-divider"></div>
+                <!-- Día de vida -->
+                <div class="pbar-field">
+                    <span class="pbar-label">Día</span>
+                    <input type="number" class="pbar-input" id="hub-dol" min="0" max="365" placeholder="0">
                 </div>
-                <div class="hub-patient-input-group wide">
-                    <label for="hub-id">ID / Nombre <small style="opacity:0.55;font-weight:400;">(opcional)</small></label>
-                    <input type="text" id="hub-id" maxlength="80" placeholder="Ej. RN-001">
+                <div class="pbar-divider"></div>
+                <!-- ID opcional -->
+                <div class="pbar-field">
+                    <span class="pbar-label" style="opacity:0.5;">ID</span>
+                    <input type="text" class="pbar-input" id="hub-id" maxlength="40" placeholder="RN-001">
                 </div>
             </div>
             <div class="hub-patient-footer">
@@ -633,28 +664,63 @@
     <script src="theme.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-            // ── Referencias a los inputs del paciente ──────────────────────
-            const inputSex    = document.getElementById("hub-sex");
             const inputWeight = document.getElementById("hub-weight");
             const inputWeeks  = document.getElementById("hub-weeks");
             const inputDol    = document.getElementById("hub-dol");
             const inputId     = document.getElementById("hub-id");
+            const sexBtns     = document.querySelectorAll(".sex-btn");
 
-            // ── Cargar valores guardados ───────────────────────────────────
-            if (inputSex) {
-                inputSex.value = localStorage.getItem("neoCalcShare_sex") || "";
-                inputSex.addEventListener("change", saveSharedValues);
+            // ── Estado de sexo compartido ─────────────────────────────────
+            let currentSexVal = localStorage.getItem("neoCalcShare_sex") || "";
+            function applySexActive(val) {
+                sexBtns.forEach(b => b.classList.toggle("active", b.dataset.val === val));
+            }
+            applySexActive(currentSexVal);
+            sexBtns.forEach(btn => {
+                btn.addEventListener("click", () => {
+                    currentSexVal = btn.dataset.val;
+                    applySexActive(currentSexVal);
+                    saveSex();
+                });
+            });
+            function saveSex() {
+                if (currentSexVal === "M" || currentSexVal === "F") {
+                    localStorage.setItem("neoCalcShare_sex", currentSexVal);
+                    localStorage.setItem("neoCalcFenton_sex", currentSexVal);
+                    localStorage.setItem("neoCalcIntergrowth_sex", currentSexVal);
+                } else {
+                    localStorage.removeItem("neoCalcShare_sex");
+                    localStorage.removeItem("neoCalcFenton_sex");
+                    localStorage.removeItem("neoCalcIntergrowth_sex");
+                }
             }
 
+            // ── Peso (kg en pantalla, gramos internamente) ────────────────
             if (inputWeight) {
-                // neoCalcShare_weight almacena gramos; mostramos en kg
                 const savedG = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight");
                 inputWeight.value = savedG ? (parseFloat(savedG) / 1000).toFixed(3).replace(/\.?0+$/, "") : "";
-                inputWeight.addEventListener("input", saveSharedValues);
+                inputWeight.addEventListener("input", saveWeight);
+            }
+            function saveWeight() {
+                const wKg = parseFloat(inputWeight?.value) || 0;
+                const wG  = Math.round(wKg * 1000);
+                if (wG > 0) {
+                    localStorage.setItem("neoCalcShare_weight", wG);
+                    localStorage.setItem("neoCalcFenton_weight", wG);
+                    localStorage.setItem("neoCalcIntergrowth_weight", wG);
+                    localStorage.setItem("neoCalcWeight_nutricion",    wKg.toFixed(3));
+                    localStorage.setItem("neoCalcWeight_medicamentos", wKg.toFixed(3));
+                    localStorage.setItem("neoCalcWeight_antibioticos", wKg.toFixed(3));
+                    localStorage.setItem("neoCalcWeight_infusiones",   wKg.toFixed(3));
+                } else {
+                    ["neoCalcShare_weight","neoCalcFenton_weight","neoCalcIntergrowth_weight",
+                     "neoCalcWeight_nutricion","neoCalcWeight_medicamentos",
+                     "neoCalcWeight_antibioticos","neoCalcWeight_infusiones"].forEach(k => localStorage.removeItem(k));
+                }
             }
 
+            // ── EG (22–44 sem) ────────────────────────────────────────────
             if (inputWeeks) {
-                // Poblar opciones 22–44 sem (solo número)
                 const savedWk = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
                 inputWeeks.innerHTML = "";
                 for (let w = 22; w <= 44; w++) {
@@ -664,77 +730,40 @@
                     inputWeeks.appendChild(opt);
                 }
                 inputWeeks.value = savedWk;
-                inputWeeks.addEventListener("change", saveSharedValues);
+                inputWeeks.addEventListener("change", () => {
+                    const wk = parseInt(inputWeeks.value) || 0;
+                    if (wk > 0) {
+                        localStorage.setItem("neoCalcShare_weeks", wk);
+                        localStorage.setItem("neoCalcFenton_weeks", wk);
+                        localStorage.setItem("neoCalcIntergrowth_weeks", wk);
+                    }
+                });
             }
 
+            // ── Día de vida ───────────────────────────────────────────────
             if (inputDol) {
                 const savedDol = localStorage.getItem("neoCalcShare_dol");
                 inputDol.value = savedDol !== null ? savedDol : "";
-                inputDol.addEventListener("input", saveSharedValues);
+                inputDol.addEventListener("input", () => {
+                    const d = parseInt(inputDol.value);
+                    if (inputDol.value !== "" && !isNaN(d) && d >= 0)
+                        localStorage.setItem("neoCalcShare_dol", d);
+                    else
+                        localStorage.removeItem("neoCalcShare_dol");
+                });
             }
 
+            // ── ID / Nombre ───────────────────────────────────────────────
             if (inputId) {
                 inputId.value = localStorage.getItem("neoCalcShare_id") || "";
-                inputId.addEventListener("input", saveSharedValues);
-            }
-
-            // ── Guardar y sincronizar todos los valores ────────────────────
-            function saveSharedValues() {
-                // Sexo
-                const sex = inputSex?.value || "";
-                if (sex === "M" || sex === "F") {
-                    localStorage.setItem("neoCalcShare_sex", sex);
-                    localStorage.setItem("neoCalcFenton_sex", sex);
-                    localStorage.setItem("neoCalcIntergrowth_sex", sex);
-                } else {
-                    localStorage.removeItem("neoCalcShare_sex");
-                }
-
-                // Peso: usuario ingresa kg → almacenamos gramos para compatibilidad
-                const wKg = parseFloat(inputWeight?.value) || 0;
-                const wG = Math.round(wKg * 1000);
-                if (wG > 0) {
-                    localStorage.setItem("neoCalcShare_weight", wG);
-                    localStorage.setItem("neoCalcFenton_weight", wG);
-                    localStorage.setItem("neoCalcIntergrowth_weight", wG);
-                    localStorage.setItem("neoCalcWeight_nutricion", wKg.toFixed(3));
-                    localStorage.setItem("neoCalcWeight_medicamentos", wKg.toFixed(3));
-                    localStorage.setItem("neoCalcWeight_antibioticos", wKg.toFixed(3));
-                    localStorage.setItem("neoCalcWeight_infusiones", wKg.toFixed(3));
-                } else {
-                    ["neoCalcShare_weight","neoCalcFenton_weight","neoCalcIntergrowth_weight",
-                     "neoCalcWeight_nutricion","neoCalcWeight_medicamentos",
-                     "neoCalcWeight_antibioticos","neoCalcWeight_infusiones"].forEach(k => localStorage.removeItem(k));
-                }
-
-                // Edad gestacional
-                const wk = parseInt(inputWeeks?.value) || 0;
-                if (wk > 0) {
-                    localStorage.setItem("neoCalcShare_weeks", wk);
-                    localStorage.setItem("neoCalcFenton_weeks", wk);
-                    localStorage.setItem("neoCalcIntergrowth_weeks", wk);
-                } else {
-                    ["neoCalcShare_weeks","neoCalcFenton_weeks","neoCalcIntergrowth_weeks"].forEach(k => localStorage.removeItem(k));
-                }
-
-                // Días de vida (0 = recién nacido)
-                const dolRaw = inputDol?.value;
-                const dol = parseInt(dolRaw);
-                if (dolRaw !== "" && !isNaN(dol) && dol >= 0) {
-                    localStorage.setItem("neoCalcShare_dol", dol);
-                } else {
-                    localStorage.removeItem("neoCalcShare_dol");
-                }
-
-                // ID / Nombre (opcional)
-                const pid = inputId?.value?.trim() || "";
-                if (pid.length > 0) {
-                    localStorage.setItem("neoCalcShare_id", pid);
-                } else {
-                    localStorage.removeItem("neoCalcShare_id");
-                }
+                inputId.addEventListener("input", () => {
+                    const pid = inputId.value.trim();
+                    pid.length > 0 ? localStorage.setItem("neoCalcShare_id", pid)
+                                   : localStorage.removeItem("neoCalcShare_id");
+                });
             }
         });
     </script>
 </body>
 </html>
+
