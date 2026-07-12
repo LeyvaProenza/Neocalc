@@ -48,7 +48,7 @@ function applyTheme(theme, accessibility) {
             btn.innerHTML = "🌙";
             btn.title = "Cambiar a Tema Especial";
         } else {
-            btn.innerHTML = "👁️";
+            btn.innerHTML = "♿";
             btn.title = "Cambiar a Tema Claro";
         }
     }
