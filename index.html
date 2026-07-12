@@ -330,19 +330,26 @@
             margin-bottom: 0.8rem;
         }
         .hub-patient-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.65rem;
+            align-items: flex-end;
         }
         .hub-patient-input-group {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 3px;
+            flex: 1 1 100px;
+            min-width: 80px;
+        }
+        .hub-patient-input-group.wide {
+            flex: 2 1 200px;
         }
         .hub-patient-input-group label {
-            font-size: 0.72rem;
+            font-size: 0.68rem;
             font-weight: 600;
             color: var(--text-muted);
+            white-space: nowrap;
         }
         .hub-patient-input-group input,
         .hub-patient-input-group select {
@@ -350,7 +357,7 @@
             border: 1px solid var(--border-color);
             color: var(--text-primary);
             border-radius: 8px;
-            padding: 0.5rem 0.75rem;
+            padding: 0.45rem 0.6rem;
             font-size: 0.85rem;
             font-weight: 600;
             outline: none;
@@ -364,22 +371,29 @@
             border-color: var(--primary);
         }
         .hub-patient-footer {
-            margin-top: 0.6rem;
-            font-size: 0.65rem;
+            margin-top: 0.5rem;
+            font-size: 0.63rem;
             color: var(--text-muted);
         }
-        @media (max-width: 640px) {
+        @media (max-width: 540px) {
             .hub-patient-card {
                 padding: 0.8rem 1rem;
                 margin-bottom: 1rem;
             }
             .hub-patient-grid {
-                gap: 0.5rem;
+                gap: 0.45rem;
+            }
+            .hub-patient-input-group {
+                flex: 1 1 calc(50% - 0.45rem);
+            }
+            .hub-patient-input-group.wide {
+                flex: 1 1 100%;
             }
             .hub-patient-input-group label {
-                font-size: 0.65rem;
+                font-size: 0.63rem;
             }
-            .hub-patient-input-group input {
+            .hub-patient-input-group input,
+            .hub-patient-input-group select {
                 padding: 0.4rem 0.5rem;
                 font-size: 0.8rem;
             }
@@ -426,29 +440,29 @@
             <div class="hub-patient-grid">
                 <div class="hub-patient-input-group">
                     <label for="hub-sex">Sexo</label>
-                    <select id="hub-sex" class="calc-input">
-                        <option value="">-- Seleccionar --</option>
-                        <option value="M">Masculino (M)</option>
-                        <option value="F">Femenino (F)</option>
+                    <select id="hub-sex">
+                        <option value="">—</option>
+                        <option value="M">Masc.</option>
+                        <option value="F">Fem.</option>
                     </select>
                 </div>
                 <div class="hub-patient-input-group">
-                    <label for="hub-weight">Peso (gramos)</label>
-                    <input type="number" id="hub-weight" min="100" max="10000" placeholder="Ej. 1500">
+                    <label for="hub-weight">Peso (kg)</label>
+                    <input type="number" id="hub-weight" step="0.01" min="0.1" max="10" placeholder="1.500">
                 </div>
                 <div class="hub-patient-input-group">
-                    <label for="hub-weeks">Edad Gestacional (EG)</label>
-                    <select id="hub-weeks" class="calc-input">
-                        <option value="37" selected>37 semanas</option>
+                    <label for="hub-weeks">EG (sem)</label>
+                    <select id="hub-weeks">
+                        <option value="37" selected>37</option>
                     </select>
                 </div>
                 <div class="hub-patient-input-group">
-                    <label for="hub-dol">Día de Vida (0 = recién nacido)</label>
-                    <input type="number" id="hub-dol" min="0" max="365" placeholder="Ej. 0">
+                    <label for="hub-dol">Día vida</label>
+                    <input type="number" id="hub-dol" min="0" max="365" placeholder="0">
                 </div>
-                <div class="hub-patient-input-group" style="grid-column: 1 / -1;">
-                    <label for="hub-id">ID / Nombre del Paciente <small style="opacity:0.6;">(opcional)</small></label>
-                    <input type="text" id="hub-id" maxlength="80" placeholder="Opcional — no se transmite a servidores externos">
+                <div class="hub-patient-input-group wide">
+                    <label for="hub-id">ID / Nombre <small style="opacity:0.55;font-weight:400;">(opcional)</small></label>
+                    <input type="text" id="hub-id" maxlength="80" placeholder="Ej. RN-001">
                 </div>
             </div>
             <div class="hub-patient-footer">
@@ -633,18 +647,20 @@
             }
 
             if (inputWeight) {
-                inputWeight.value = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "";
+                // neoCalcShare_weight almacena gramos; mostramos en kg
+                const savedG = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight");
+                inputWeight.value = savedG ? (parseFloat(savedG) / 1000).toFixed(3).replace(/\.?0+$/, "") : "";
                 inputWeight.addEventListener("input", saveSharedValues);
             }
 
             if (inputWeeks) {
-                // Poblar opciones 22–44 sem
+                // Poblar opciones 22–44 sem (solo número)
                 const savedWk = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
                 inputWeeks.innerHTML = "";
                 for (let w = 22; w <= 44; w++) {
                     const opt = document.createElement("option");
                     opt.value = String(w);
-                    opt.textContent = w === 44 ? "EG \u2265 44 semanas" : `EG ${w} semanas`;
+                    opt.textContent = w === 44 ? "≥44" : String(w);
                     inputWeeks.appendChild(opt);
                 }
                 inputWeeks.value = savedWk;
@@ -674,16 +690,17 @@
                     localStorage.removeItem("neoCalcShare_sex");
                 }
 
-                // Peso (en gramos en el hub, kg para calculadoras)
-                const w = parseFloat(inputWeight?.value) || 0;
-                if (w > 0) {
-                    localStorage.setItem("neoCalcShare_weight", w);
-                    localStorage.setItem("neoCalcFenton_weight", w);
-                    localStorage.setItem("neoCalcIntergrowth_weight", w);
-                    localStorage.setItem("neoCalcWeight_nutricion", (w / 1000).toFixed(3));
-                    localStorage.setItem("neoCalcWeight_medicamentos", (w / 1000).toFixed(3));
-                    localStorage.setItem("neoCalcWeight_antibioticos", (w / 1000).toFixed(3));
-                    localStorage.setItem("neoCalcWeight_infusiones", (w / 1000).toFixed(3));
+                // Peso: usuario ingresa kg → almacenamos gramos para compatibilidad
+                const wKg = parseFloat(inputWeight?.value) || 0;
+                const wG = Math.round(wKg * 1000);
+                if (wG > 0) {
+                    localStorage.setItem("neoCalcShare_weight", wG);
+                    localStorage.setItem("neoCalcFenton_weight", wG);
+                    localStorage.setItem("neoCalcIntergrowth_weight", wG);
+                    localStorage.setItem("neoCalcWeight_nutricion", wKg.toFixed(3));
+                    localStorage.setItem("neoCalcWeight_medicamentos", wKg.toFixed(3));
+                    localStorage.setItem("neoCalcWeight_antibioticos", wKg.toFixed(3));
+                    localStorage.setItem("neoCalcWeight_infusiones", wKg.toFixed(3));
                 } else {
                     ["neoCalcShare_weight","neoCalcFenton_weight","neoCalcIntergrowth_weight",
                      "neoCalcWeight_nutricion","neoCalcWeight_medicamentos",
