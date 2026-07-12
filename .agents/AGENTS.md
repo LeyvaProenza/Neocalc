@@ -6,4 +6,4 @@
 - **Optimización Mobile-First y Responsiva:** Este portal se utilizará fundamentalmente en teléfonos móviles (point-of-care), además de tabletas y pantallas de PC. Cualquier ajuste visual, nuevo componente o refactorización de estilos (CSS) debe diseñarse con un enfoque responsivo y mobile-first (controles táctiles amplios de al menos 44px, grids adaptables, textos legibles de alto contraste y sin desbordamientos horizontales en pantallas estrechas).
 - **Validación de Sintaxis y Suite de Pruebas:** 
   1. Realiza una verificación de sintaxis (`node -c`) tras editar archivos Javascript cuando el cambio sea complejo.
-  2. Ejecuta la suite de pruebas (`npm test`) principalmente al modificar lógica de cálculo matemático o realizar refactorizaciones importantes, evitando la necesidad de ejecutarla tras cambios meramente visuales o de estilos (CSS/HTML).
+  2. Ejecuta la suite de pruebas (`npm test`) únicamente cuando el usuario lo solicite explícitamente.
