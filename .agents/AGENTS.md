@@ -7,3 +7,5 @@
 - **Validación de Sintaxis y Suite de Pruebas:** 
   1. Realiza una verificación de sintaxis (`node -c`) tras editar archivos Javascript cuando el cambio sea complejo.
   2. Ejecuta la suite de pruebas (`npm test`) únicamente cuando el usuario lo solicite explícitamente.
+- **Normativa de Despliegue (Actualización de Deploy):** La carpeta de despliegue `deploy/` no se debe actualizar con cada cambio individual de archivos. En su lugar, solo se actualizará cada vez que se realice un `push` en GitHub (o si el usuario lo solicita explícitamente).
+

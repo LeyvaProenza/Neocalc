@@ -148,7 +148,7 @@ function computeSolubility(inp, vol) {
 
 function safeWeight(val) {
     const parsed = parseFloat(val);
-    return isNaN(parsed) || parsed < 0.1 ? 0 : parsed;
+    return isNaN(parsed) || parsed < 10 ? 0 : parsed / 1000;
 }
 
 function formatDoseValue(val) {
@@ -307,13 +307,13 @@ describe('Utility Functions', () => {
         assert.strictEqual(safeWeight(''), 0);
         assert.strictEqual(safeWeight('abc'), 0);
         assert.strictEqual(safeWeight('0'), 0);
-        assert.strictEqual(safeWeight('0.05'), 0);
+        assert.strictEqual(safeWeight('5'), 0);
     });
 
     it('safeWeight returns parsed value for valid inputs', () => {
-        assert.strictEqual(safeWeight('1.5'), 1.5);
-        assert.strictEqual(safeWeight('0.1'), 0.1);
-        assert.strictEqual(safeWeight('5'), 5);
+        assert.strictEqual(safeWeight('1500'), 1.5);
+        assert.strictEqual(safeWeight('500'), 0.5);
+        assert.strictEqual(safeWeight('5000'), 5);
     });
 
     it('formatDoseValue removes trailing .0', () => {

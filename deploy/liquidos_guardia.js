@@ -175,6 +175,10 @@ function calcular() {
   resVelHora.textContent = velHora.toFixed(1) + ' mL/h';
   resTig.textContent = tig.toFixed(2) + ' mg/kg/min';
 
+  if (inputVigDisplay) {
+    inputVigDisplay.textContent = tig.toFixed(2) + ' mg/kg/min';
+  }
+
   if (resTigBadge) {
     if (tig < CONFIG.rangos.tig.min) {
       resTigBadge.className = 'tig-badge low';
@@ -280,7 +284,7 @@ function updatePatientInfoDisplay() {
   if (infoDisplay) {
     let text = "";
     if (weightVal > 0) {
-      text += `Peso: <strong>${(weightVal / 1000).toFixed(3)} kg</strong>`;
+      text += `Peso: <strong>${Math.round(weightVal)} g</strong>`;
     } else {
       text += `Peso: <strong>—</strong>`;
     }

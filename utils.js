@@ -48,27 +48,26 @@ function formatShortDate(date) {
 
 function el(id) { return document.getElementById(id); }
 
-function getSharedWeightKg() {
+function getSharedWeightG() {
     const shareG = localStorage.getItem("neoCalcShare_weight");
     if (shareG && !isNaN(parseFloat(shareG))) {
-        return (parseFloat(shareG) / 1000).toString();
+        return shareG;
     }
     return null;
 }
 
-function setSharedWeightKg(kgValue) {
-    const parsed = parseFloat(kgValue);
+function setSharedWeightG(gValue) {
+    const parsed = parseFloat(gValue);
     if (isNaN(parsed) || parsed <= 0) return;
-    const g = Math.round(parsed * 1000);
+    const g = Math.round(parsed);
     localStorage.setItem("neoCalcShare_weight", g.toString());
     localStorage.setItem("neoCalcFenton_weight", g.toString());
     localStorage.setItem("neoCalcIntergrowth_weight", g.toString());
     
-    const kgStr = parsed.toFixed(3);
-    localStorage.setItem("neoCalcWeight_nutricion", kgStr);
-    localStorage.setItem("neoCalcWeight_medicamentos", kgStr);
-    localStorage.setItem("neoCalcWeight_antibioticos", kgStr);
-    localStorage.setItem("neoCalcWeight_infusiones", kgStr);
+    localStorage.setItem("neoCalcWeight_nutricion", g.toString());
+    localStorage.setItem("neoCalcWeight_medicamentos", g.toString());
+    localStorage.setItem("neoCalcWeight_antibioticos", g.toString());
+    localStorage.setItem("neoCalcWeight_infusiones", g.toString());
 }
 
 function getSharedWeeks() {
@@ -126,7 +125,7 @@ function initWeightInput(inputId, storageKey, defaultValue, callback) {
     const input = el(inputId);
     if (!input) return;
     
-    const shared = getSharedWeightKg();
+    const shared = getSharedWeightG();
     if (shared !== null) {
         input.value = shared;
     } else {
@@ -137,7 +136,7 @@ function initWeightInput(inputId, storageKey, defaultValue, callback) {
     input.addEventListener("input", (e) => {
         const val = e.target.value;
         localStorage.setItem(storageKey, val);
-        setSharedWeightKg(val);
+        setSharedWeightG(val);
         callback();
     });
 }
@@ -169,5 +168,5 @@ function sanitizeInnerText(el, text) {
 
 function safeWeight(val) {
     const parsed = parseFloat(val);
-    return isNaN(parsed) || parsed < 0.1 ? 0 : parsed;
+    return isNaN(parsed) || parsed < 10 ? 0 : parsed / 1000;
 }

@@ -652,7 +652,7 @@ function renderNeoFaxTable(abKey, eg, epn, indication) {
 
 function updatePatientInfoDisplay() {
     const weightInput = el("pesoAb");
-    const weightVal = weightInput ? parseFloat(weightInput.value) : 1.5;
+    const weightVal = weightInput ? parseFloat(weightInput.value) / 1000 : 1.5;
     const egInput = el("egSelect");
     const egVal = egInput ? parseInt(egInput.value) : 37;
     const epnInput = el("epnDays");
@@ -660,7 +660,8 @@ function updatePatientInfoDisplay() {
     
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
-        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        const weightG = weightInput ? parseFloat(weightInput.value) : 1500;
+        let text = `Peso: <strong>${Math.round(weightG)} g</strong>`;
         text += ` &nbsp;|&nbsp; EG: <strong>${egVal} semanas</strong>`;
         if (epnVal !== null && epnVal !== undefined && !isNaN(epnVal)) {
             text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${epnVal === 1 ? 'día' : 'días'}</strong>`;
@@ -732,8 +733,10 @@ function onAntibioticChange() {
     }
 
     // Populate presentation defaults
-    el("vialMg").value = ab.defaultVial;
-    el("dilutionMl").value = ab.defaultDil;
+    const vialMgEl = el("vialMg");
+    if (vialMgEl) vialMgEl.value = ab.defaultVial;
+    const dilutionMlEl = el("dilutionMl");
+    if (dilutionMlEl) dilutionMlEl.value = ab.defaultDil;
 
     calculateAntibiotic();
 }
@@ -748,114 +751,93 @@ function calculateAntibiotic() {
     const ab = ANTIBIOTICS_DB[abKey];
     const indication = el("indicacionSelect").value;
 
-    const vialMg = parseFloat(el("vialMg").value) || 0;
-    const dilutionMl = parseFloat(el("dilutionMl").value) || 0;
-
     const safetyAlert = el("abSafetyAlertBox");
-    const guideBox = el("administrationGuideBox");
 
     if (!ab) return;
 
     // Determine unit (mg or UI)
     const unit = ab.unit || "mg";
-    
-    // Update labels in HTML for dynamic unit
-    const vialUnitSpan = el("vialUnitSpan");
-    if (vialUnitSpan) vialUnitSpan.innerText = unit;
-
-    const recipeMgLabel = el("recipeMgLabel");
-    if (recipeMgLabel) {
-        recipeMgLabel.innerText = `Dosis Absoluta (${unit}):`;
-    }
-
-    // Load static clinical guide
-    guideBox.innerHTML = ab.infoEs;
 
     if (weight <= 0) {
-        el("calculatedAbVolume").innerText = "0.00";
-        el("calculatedAbMgDisplay").innerText = `0.00 ${unit}`;
+        el("calculatedAbMgDisplay").innerText = "0.00";
+        const abUnitDisp = el("calculatedAbUnitDisplay");
+        if (abUnitDisp) abUnitDisp.innerText = unit;
         el("suggestedDoseTextDisplay").innerText = "-";
         el("suggestedIntervalTextDisplay").innerText = "-";
-        el("reconstitutionConcDisplay").innerText = "-";
-        el("abMathFormulaDisplay").innerHTML = "";
+        const routeDisplay = el("suggestedRouteDisplay");
+        if (routeDisplay) routeDisplay.innerText = "-";
         el("medicalIndicationText").innerHTML = "-";
 
-        safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = alertHTML("error", "Por favor, ingrese un peso mayor a 0 kg.");
-        return;
-    }
-
-    if (vialMg <= 0 || dilutionMl <= 0) {
-        el("calculatedAbVolume").innerText = "0.00";
-        el("calculatedAbMgDisplay").innerText = `0.00 ${unit}`;
-        el("abMathFormulaDisplay").innerHTML = "";
-        el("medicalIndicationText").innerHTML = "-";
-
-        safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = alertHTML("error", "La concentración es 0. Verifique el vial y volumen de disolución.");
+        if (safetyAlert) {
+            safetyAlert.className = "alert-message danger";
+            safetyAlert.innerHTML = alertHTML("error", "Por favor, ingrese un peso mayor a 0 kg.");
+        }
         return;
     }
 
     // 1. Run clinical guidelines rules
     const result = ab.calc(eg, epn, weight, indication);
 
-    // 2. Concentration of reconstituted mix
-    const concMgMl = vialMg / dilutionMl;
-    el("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
-
-    // 3. Absolute dose (mg or UI)
+    // 2. Absolute dose (mg or UI)
     const absoluteDoseMg = weight * result.dose;
 
-    // 4. Injectable volume (mL)
-    const volumeMl = absoluteDoseMg / concMgMl;
-
     // Display basic results
-    el("calculatedAbMgDisplay").innerText = absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2) + " " + unit;
-    el("calculatedAbVolume").innerText = volumeMl.toFixed(2);
+    el("calculatedAbMgDisplay").innerText = absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2);
+    const abUnitDisp = el("calculatedAbUnitDisplay");
+    if (abUnitDisp) abUnitDisp.innerText = unit;
+    
     el("suggestedDoseTextDisplay").innerText = result.dose.toFixed(unit === "UI" ? 0 : 1) + " " + unit + "/kg";
     el("suggestedIntervalTextDisplay").innerText = `Cada ${result.interval} horas`;
 
-    // Generate copy-pasteable medical indication text (e.g. "vancomicina administrar 30 mg intravenoso en 60 minutos (15 mg/kg/dosis)")
+    const adminMethodRaw = ab.adminMethod || "intravenoso";
+    let adminMethod = adminMethodRaw;
+    let adminNote = "";
+    if (adminMethodRaw.includes(" (")) {
+        const parts = adminMethodRaw.split(" (");
+        adminMethod = parts[0].trim();
+        adminNote = parts[1].replace(")", "").trim();
+    }
+    const routeDisplay = el("suggestedRouteDisplay");
+    if (routeDisplay) {
+        if (adminNote) {
+            routeDisplay.innerHTML = `${adminMethod} <span style="display:block; font-size:0.75rem; color:var(--danger); font-weight:600; margin-top:2px;">(${adminNote})</span>`;
+        } else {
+            routeDisplay.innerText = adminMethod;
+        }
+    }
+
+    // Generate copy-pasteable medical indication text (e.g. "vancomicina administrar 30 mg intravenoso cada 12 horas (15 mg/kg/dosis)")
     const drugNameLower = ab.name.toLowerCase();
     const formattedRoundedDose = formatDoseValue(absoluteDoseMg);
     const formattedSuggestedDose = formatDoseValue(result.dose);
-    const adminMethod = ab.adminMethod || "intravenoso";
     
     let displayIndication = "";
     let plainIndication = "";
+    const intervalText = result.interval === 0 ? "dosis única" : `cada ${result.interval} horas`;
 
     if (ab.hasLoadingDose) {
         const loadingDoseMg = weight * ab.loadingDose;
         const formattedLoadingDose = formatDoseValue(loadingDoseMg);
         const formattedLoadingDoseKg = formatDoseValue(ab.loadingDose);
 
-        displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>dosis única de carga de ${formattedLoadingDose} ${unit}</strong> ${adminMethod} (${formattedLoadingDoseKg} ${unit}/kg/dosis); luego administrar <strong>cada ${result.interval} horas ${formattedRoundedDose} ${unit}</strong> ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
+        displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>dosis única de carga de ${formattedLoadingDose} ${unit}</strong> ${adminMethod}; luego administrar <strong>${formattedRoundedDose} ${unit}</strong> ${adminMethod} <strong>${intervalText}</strong> (${formattedSuggestedDose} ${unit}/kg/dosis)`;
         
-        plainIndication = `${drugNameLower} administrar dosis única de carga de ${formattedLoadingDose} ${unit} ${adminMethod} (${formattedLoadingDoseKg} ${unit}/kg/dosis); luego administrar cada ${result.interval} horas ${formattedRoundedDose} ${unit} ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
+        plainIndication = `${drugNameLower} administrar dosis única de carga de ${formattedLoadingDose} ${unit} ${adminMethod}; luego administrar ${formattedRoundedDose} ${unit} ${adminMethod} ${intervalText} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
     } else {
-        displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>cada ${result.interval} horas ${formattedRoundedDose} ${unit}</strong> ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
+        displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>${formattedRoundedDose} ${unit}</strong> ${adminMethod} <strong>${intervalText}</strong> (${formattedSuggestedDose} ${unit}/kg/dosis)`;
         
-        plainIndication = `${drugNameLower} administrar cada ${result.interval} horas ${formattedRoundedDose} ${unit} ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
+        plainIndication = `${drugNameLower} administrar ${formattedRoundedDose} ${unit} ${adminMethod} ${intervalText} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
     }
     
     const indicationEl = el("medicalIndicationText");
     indicationEl.innerHTML = displayIndication;
     indicationEl.dataset.plainText = plainIndication;
 
-    // Render Math Steps
-    let mathHtml = `
-        <strong>Algoritmo de Dosificación (Edad Gestacional / Posnatal):</strong><br>
-        - Dosis asignada por guías: <strong>${result.dose.toFixed(unit === "UI" ? 0 : 1)} ${unit}/kg</strong>, cada <strong>${result.interval} horas</strong>.<br><br>
-        <strong>Cálculo Matemático:</strong><br>
-        1. Dosis Absoluta (${unit}) = Peso (${weight.toFixed(3)} kg) × Dosis (${result.dose.toFixed(unit === "UI" ? 0 : 1)} ${unit}/kg) = <strong>${absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2)} ${unit}</strong><br>
-        2. Concentración Vial = ${vialMg.toFixed(0)} ${unit} / ${dilutionMl.toFixed(0)} mL = <strong>${concMgMl.toFixed(2)} ${unit}/mL</strong><br>
-        3. Volumen a inyectar = Dosis (${absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2)} ${unit}) / Conc (${concMgMl.toFixed(2)} ${unit}/mL) = <strong>${volumeMl.toFixed(2)} mL</strong>
-    `;
-    el("abMathFormulaDisplay").innerHTML = mathHtml;
-
     // Safe confirmation
-    safetyAlert.className = "alert-message safe";
-    safetyAlert.innerHTML = alertHTML("check", "Dosis e intervalo adecuados para la edad gestacional y posnatal del neonato.");
+    if (safetyAlert) {
+        safetyAlert.className = "alert-message safe";
+        safetyAlert.innerHTML = alertHTML("check", "Dosis e intervalo adecuados para la edad gestacional y posnatal del neonato.");
+    }
 
     // Render NeoFax reference table
     renderNeoFaxTable(abKey, eg, epn, indication);
@@ -876,7 +858,7 @@ document.addEventListener("DOMContentLoaded", () => {
         calculateAntibiotic();
     });
     
-    initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "1.5", calculateAntibiotic);
+    initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "1500", calculateAntibiotic);
     
     // Inicializar y sincronizar edad postnatal
     const savedDol = getSharedDol();
@@ -888,8 +870,10 @@ document.addEventListener("DOMContentLoaded", () => {
         calculateAntibiotic();
     });
     
-    el("vialMg").addEventListener("input", calculateAntibiotic);
-    el("dilutionMl").addEventListener("input", calculateAntibiotic);
+    const vialMgEl = el("vialMg");
+    if (vialMgEl) vialMgEl.addEventListener("input", calculateAntibiotic);
+    const dilutionMlEl = el("dilutionMl");
+    if (dilutionMlEl) dilutionMlEl.addEventListener("input", calculateAntibiotic);
 
     // Init UI
     updateLanguageUI();

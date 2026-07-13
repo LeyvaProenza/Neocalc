@@ -284,7 +284,7 @@ function updatePatientInfoDisplay() {
   if (infoDisplay) {
     let text = "";
     if (weightVal > 0) {
-      text += `Peso: <strong>${(weightVal / 1000).toFixed(3)} kg</strong>`;
+      text += `Peso: <strong>${Math.round(weightVal)} g</strong>`;
     } else {
       text += `Peso: <strong>—</strong>`;
     }

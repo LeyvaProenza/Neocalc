@@ -17,7 +17,7 @@ function getSavedTheme() {
 }
 
 function getSavedAccessibility() {
-    return localStorage.getItem(KEYS.accessibility) || "highcontrast";
+    return localStorage.getItem(KEYS.accessibility) || "none";
 }
 
 function getSavedFontSize() {
@@ -28,13 +28,8 @@ function applyTheme(theme, accessibility) {
     const activeTheme = theme || getSavedTheme();
     const activeAccess = accessibility || getSavedAccessibility();
     
-    if (activeTheme === "special") {
-        document.documentElement.setAttribute("data-theme", "light");
-        document.documentElement.setAttribute("data-accessibility", activeAccess);
-    } else {
-        document.documentElement.setAttribute("data-theme", activeTheme);
-        document.documentElement.setAttribute("data-accessibility", "none");
-    }
+    document.documentElement.setAttribute("data-theme", activeTheme);
+    document.documentElement.setAttribute("data-accessibility", activeAccess);
     
     localStorage.setItem(KEYS.theme, activeTheme);
     localStorage.setItem(KEYS.accessibility, activeAccess);
@@ -44,11 +39,8 @@ function applyTheme(theme, accessibility) {
         if (activeTheme === "light") {
             btn.innerHTML = "☀️";
             btn.title = "Cambiar a Tema Oscuro";
-        } else if (activeTheme === "dark") {
-            btn.innerHTML = "🌙";
-            btn.title = "Cambiar a Tema Especial";
         } else {
-            btn.innerHTML = "♿";
+            btn.innerHTML = "🌙";
             btn.title = "Cambiar a Tema Claro";
         }
     }
@@ -67,14 +59,7 @@ function initTheme() {
     if (btn) {
         btn.addEventListener("click", () => {
             const currentMode = getSavedTheme();
-            let nextMode = "light";
-            if (currentMode === "light") {
-                nextMode = "dark";
-            } else if (currentMode === "dark") {
-                nextMode = "special";
-            } else {
-                nextMode = "light";
-            }
+            const nextMode = currentMode === "light" ? "dark" : "light";
             applyTheme(nextMode, getSavedAccessibility());
         });
     }

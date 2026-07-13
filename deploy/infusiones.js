@@ -180,7 +180,8 @@ function formatClinicalNumber(val) {
 
 // Logic for calculating and rendering the Ecuador Neodosis Matrix based on Excel sheet
 function calculateMatrix() {
-    const weight = parseFloat(el("pesoInf").value) || 0;
+    const weightG = parseFloat(el("pesoInf").value) || 0;
+    const weight = weightG / 1000;
     const tbody = el("matrixTableBody");
     if (!tbody) return;
 
@@ -295,41 +296,6 @@ function calculateMatrix() {
         });
     });
 
-    // Update Insulin dynamic display calculations
-    updateInsulinCalculations(weight);
-}
-
-// Insulin calculations
-function updateInsulinCalculations(weight) {
-    if (weight <= 0) {
-        const hyperLabel = el("insHyperResultLabel");
-        if (hyperLabel) hyperLabel.innerText = "0.00 mL/h";
-        const hypoLabel = el("insHypoResultLabel");
-        if (hypoLabel) hypoLabel.innerText = "0.00 mL/h";
-        return;
-    }
-
-    // Hyperglicemia
-    const hyperDoseInput = parseFloat(el("insHyperDose")?.value);
-    const targetDoseHyper = isNaN(hyperDoseInput) ? 0.010 : Math.max(0, hyperDoseInput);
-    const finalConcHyper = 0.108; // UI/mL (5.4 UI of Insulin / 50 mL total volume)
-    const hyperRate = (targetDoseHyper * weight) / finalConcHyper; // mL/h
-
-    const hyperLabel = el("insHyperResultLabel");
-    if (hyperLabel) {
-        hyperLabel.innerText = `${hyperRate.toFixed(2)} mL/h`;
-    }
-
-    // Hyperpotasemia
-    const hypoDoseInput = parseFloat(el("insHypoDose")?.value);
-    const targetDoseHypo = isNaN(hypoDoseInput) ? 0.050 : Math.max(0, hypoDoseInput);
-    const finalConcHypo = 0.135; // UI/mL (5.4 UI of Insulin / 40 mL total volume)
-    const hypoRate = (targetDoseHypo * weight) / finalConcHypo; // mL/h
-    
-    const hypoLabel = el("insHypoResultLabel");
-    if (hypoLabel) {
-        hypoLabel.innerText = `${hypoRate.toFixed(2)} mL/h`;
-    }
 }
 
 // Initializing date
@@ -341,7 +307,7 @@ function initDate() {
 }
 
 function updatePatientInfoDisplay() {
-    const weightVal = parseFloat(el("pesoInf")?.value) || 1.5;
+    const weightVal = parseFloat(el("pesoInf")?.value) / 1000 || 1.5;
     const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
     const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
     const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
@@ -353,7 +319,9 @@ function updatePatientInfoDisplay() {
     
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
-        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        const weightInput = el("pesoInf");
+        const weightG = weightInput ? parseFloat(weightInput.value) : 1500;
+        let text = `Peso: <strong>${Math.round(weightG)} g</strong>`;
         text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
         if (epnVal !== "") {
             text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
@@ -369,26 +337,12 @@ document.addEventListener("DOMContentLoaded", () => {
     initDate();
 
     // Initialize global patient weight
-    initWeightInput("pesoInf", "neoCalcWeight_infusiones", "1.5", () => {
+    initWeightInput("pesoInf", "neoCalcWeight_infusiones", "1500", () => {
         updatePatientInfoDisplay();
         calculateMatrix();
     });
 
-    const insHyperDose = el("insHyperDose");
-    if (insHyperDose) {
-        insHyperDose.addEventListener("input", () => {
-            const weight = parseFloat(el("pesoInf").value) || 0;
-            updateInsulinCalculations(weight);
-        });
-    }
 
-    const insHypoDose = el("insHypoDose");
-    if (insHypoDose) {
-        insHypoDose.addEventListener("input", () => {
-            const weight = parseFloat(el("pesoInf").value) || 0;
-            updateInsulinCalculations(weight);
-        });
-    }
 
     updatePatientInfoDisplay();
     calculateMatrix();

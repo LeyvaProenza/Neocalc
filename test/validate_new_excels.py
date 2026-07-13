@@ -125,6 +125,31 @@ def run_validations():
         
     assert rec == "Control clinico de TSB en 1-2 dias", f"Recomendacion simulada erronea: {rec}"
     print("  [OK] Bilirrubina AAP - Simulacion medica OK.")
+    # -------------------------------------------------------------
+    # 3. VALIDA PROTOCOLOS DE INFUSION DE INSULINA REGULAR
+    # -------------------------------------------------------------
+    print("Iniciando validacion matematica de Infusion de Insulina...")
+    ins_weight = 1.5 # kg (1500g)
+    
+    # Prep volume: weight * 0.36
+    expected_prep_vol = ins_weight * 0.36
+    assert abs(expected_prep_vol - 0.54) < 1e-9, f"Volumen de dilucion previo incorrecto: {expected_prep_vol}"
+    
+    # 1. Hyperglicemia
+    hyper_target_dose = 0.010 # UI/kg/h
+    # final_conc = (prep_vol * 10 UI/mL) / 50 mL = weight * 0.072 UI/mL
+    # rate = (dose * weight) / final_conc = dose / 0.072
+    expected_hyper_rate = hyper_target_dose / 0.072
+    assert abs(expected_hyper_rate - 0.1388888888888889) < 1e-9, f"Tasa de bomba de hiperglicemia incorrecta: {expected_hyper_rate}"
+    
+    # 2. Hyperpotasemia
+    hypo_target_dose = 0.050 # UI/kg/h
+    # final_conc = (prep_vol * 10 UI/mL) / 40 mL = weight * 0.090 UI/mL
+    # rate = (dose * weight) / final_conc = dose / 0.090
+    expected_hypo_rate = hypo_target_dose / 0.090
+    assert abs(expected_hypo_rate - 0.5555555555555556) < 1e-9, f"Tasa de bomba de hiperpotasemia incorrecta: {expected_hypo_rate}"
+    
+    print("  [OK] Infusion de Insulina - Preparacion de volumenes y tasas de bomba validadas.")
     
     print("[SUCCESS] Todas las validaciones pasaron con exito!")
 

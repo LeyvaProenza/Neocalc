@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Initialize global patient weight
-    initWeightInput("peso", "neoCalcWeight_nutricion", "", () => {
+    initWeightInput("peso", "neoCalcWeight_nutricion", "1500", () => {
         updatePatientInfoDisplay();
         calculate();
     });
@@ -90,7 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function updatePatientInfoDisplay() {
     const rawWeight = el("peso")?.value || "";
-    const weightVal = rawWeight !== "" ? parseFloat(rawWeight) : 0;
+    const weightVal = rawWeight !== "" ? parseFloat(rawWeight) / 1000 : 0;
     const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "";
     const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
     const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
@@ -103,8 +103,8 @@ function updatePatientInfoDisplay() {
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
         let text = "";
-        if (weightVal > 0) {
-            text += `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        if (rawWeight !== "" && parseFloat(rawWeight) > 0) {
+            text += `Peso: <strong>${Math.round(parseFloat(rawWeight))} g</strong>`;
         } else {
             text += `Peso: <strong>—</strong>`;
         }

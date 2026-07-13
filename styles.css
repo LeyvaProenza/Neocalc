@@ -3044,3 +3044,21 @@ footer {
     font-weight: 700;
 }
 
+.mobile-section-divider {
+    display: none;
+}
+
+@media screen and (max-width: 768px) {
+    .mobile-section-divider {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-secondary);
+        margin: 1.5rem 0 0.8rem;
+        padding-left: 0.5rem;
+        border-left: 3px solid var(--primary);
+    }
+}
+

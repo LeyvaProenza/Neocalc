@@ -3,7 +3,7 @@
 function applyConsensus() {
     let birthWeight = parseFloat(el('in-birthweight')?.value) || 1500;
     let ga = parseInt(el('in-ga')?.value) || 32;
-    let dol = parseInt(el('in-dol')?.value) ?? 2;  // Base 0: Día 0 = primeras 24h
+    let dol = parseInt(el('in-dol')?.value) || 3;
     let urine = parseFloat(el('in-urine')?.value) || 2.2;
     let humidity = parseInt(el('in-humidity')?.value) || 80;
     let photo = el('in-photo')?.checked;
@@ -16,18 +16,18 @@ function applyConsensus() {
     let suggestedK = 0;
     let suggestedCa = 100;
 
-    // 1. Sugerencia de Líquidos por Peso de Nacimiento y Día de Vida (base 0)
+    // 1. Sugerencia de Líquidos por Peso de Nacimiento y Día de Vida
     if (birthWeight < 1000) { // ELBW
-        if (dol === 0) suggestedFluid = (humidity >= 80) ? 80 : 100;
-        else if (dol === 1) suggestedFluid = (humidity >= 80) ? 100 : 120;
+        if (dol === 1) suggestedFluid = (humidity >= 80) ? 80 : 100;
+        else if (dol === 2) suggestedFluid = (humidity >= 80) ? 100 : 120;
         else suggestedFluid = (humidity >= 80) ? 120 : 140;
     } else if (birthWeight < 1500) { // VLBW
-        if (dol === 0) suggestedFluid = (humidity >= 80) ? 70 : 80;
-        else if (dol === 1) suggestedFluid = 90;
+        if (dol === 1) suggestedFluid = (humidity >= 80) ? 70 : 80;
+        else if (dol === 2) suggestedFluid = 90;
         else suggestedFluid = 120;
     } else { // Término
-        if (dol === 0) suggestedFluid = 60;
-        else if (dol === 1) suggestedFluid = 80;
+        if (dol === 1) suggestedFluid = 60;
+        else if (dol === 2) suggestedFluid = 80;
         else suggestedFluid = 100;
     }
 
@@ -44,8 +44,8 @@ function applyConsensus() {
         suggestedVIG = 5.0;
     }
 
-    // 3. Electrólitos (Regla de las 48h) - Días 0 y 1 = primeras 48h
-    if (dol <= 1) {
+    // 3. Electrólitos (Regla de las 48h)
+    if (dol <= 2) {
         suggestedNa = 0;
         suggestedK = 0;
         suggestedCa = (ga < 35) ? 100 : 0;
@@ -228,8 +228,8 @@ function calculateAll() {
     const elecAlertsBox = el('out-elec-alerts');
     if (elecAlertsBox) {
         let eHtml = '';
-        if (dol <= 1 && (targetNa > 0 || targetK > 0)) {
-            eHtml += `<div class="alert-message warning" style="margin-bottom:8px;">${ICONS.warn}<div><strong>VIOLACIÓN DE REGLA DE LAS 48 HORAS:</strong> Neonato en día ${dol} (primeras 48h). No se debe añadir Sodio ni Potasio en los días 0 y 1 ya que inhibe la pérdida hídrica fisiológica transicional, elevando el riesgo de Conducto Arterioso Persistente (CAP).</div></div>`;
+        if (dol <= 2 && (targetNa > 0 || targetK > 0)) {
+            eHtml += `<div class="alert-message warning" style="margin-bottom:8px;">${ICONS.warn}<div><strong>VIOLACIÓN DE REGLA DE LAS 48 HORAS:</strong> Neonato en día de vida ${dol}. No se debe añadir Sodio ni Potasio en las primeras 48h ya que inhibe la pérdida hídrica fisiológica transicional, elevando el riesgo de Conducto Arterioso Persistente (CAP).</div></div>`;
         }
 
         if (urine < 1.0 && targetK > 0) {
@@ -335,7 +335,7 @@ function saveSharedValues() {
         localStorage.setItem("neoCalcFenton_weeks", ga);
         localStorage.setItem("neoCalcIntergrowth_weeks", ga);
     }
-        if (dol >= 0) {
+    if (dol >= 0) {
         localStorage.setItem("neoCalcShare_dol", dol);
     }
 }
@@ -350,8 +350,8 @@ function updatePatientInfoDisplay() {
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
         let text = "";
-        if (weightVal > 0) {
-            text += `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        if (rawWeight !== "" && parseFloat(rawWeight) > 0) {
+            text += `Peso: <strong>${Math.round(parseFloat(rawWeight))} g</strong>`;
         } else {
             text += `Peso: <strong>—</strong>`;
         }

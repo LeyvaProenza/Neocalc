@@ -350,8 +350,8 @@ function updatePatientInfoDisplay() {
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
         let text = "";
-        if (weightVal > 0) {
-            text += `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        if (rawWeight !== "" && parseFloat(rawWeight) > 0) {
+            text += `Peso: <strong>${Math.round(parseFloat(rawWeight))} g</strong>`;
         } else {
             text += `Peso: <strong>—</strong>`;
         }

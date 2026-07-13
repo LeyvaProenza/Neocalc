@@ -432,7 +432,7 @@ function updatePatientInfoDisplay() {
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
         let text = `Sexo: <strong>${currentSex === 'M' ? 'Masculino' : 'Femenino'}</strong>`;
-        text += ` &nbsp;|&nbsp; Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        text += ` &nbsp;|&nbsp; Peso: <strong>${Math.round(parseFloat(rawWeight))} g</strong>`;
         text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
         if (epnVal !== "") {
             text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
