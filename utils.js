@@ -72,7 +72,7 @@ function setSharedWeightKg(kgValue) {
 }
 
 function getSharedWeeks() {
-    return localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
+    return localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "";
 }
 
 function setSharedWeeks(weeksVal) {

@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Initialize global patient weight
-    initWeightInput("peso", "neoCalcWeight_nutricion", "1.5", () => {
+    initWeightInput("peso", "neoCalcWeight_nutricion", "", () => {
         updatePatientInfoDisplay();
         calculate();
     });
@@ -89,9 +89,10 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function updatePatientInfoDisplay() {
-    const weightVal = parseFloat(el("peso")?.value) || 1.5;
-    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
-    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+    const rawWeight = el("peso")?.value || "";
+    const weightVal = rawWeight !== "" ? parseFloat(rawWeight) : 0;
+    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
     const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
     
     // Set hidden fields for NPT copying / metadata compatibility
@@ -101,12 +102,23 @@ function updatePatientInfoDisplay() {
     
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
-        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
-        text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
+        let text = "";
+        if (weightVal > 0) {
+            text += `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        } else {
+            text += `Peso: <strong>—</strong>`;
+        }
+        
+        if (egWeeks !== "") {
+            text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem${egDays !== "" ? ' + ' + egDays + ' días' : ''}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; EG: <strong>—</strong>`;
+        }
+
         if (epnVal !== "") {
             text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
         } else {
-            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>--</strong>`;
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>—</strong>`;
         }
         infoDisplay.innerHTML = text;
     }

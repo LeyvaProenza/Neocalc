@@ -260,31 +260,45 @@ function calcular() {
 }
 
 function updatePatientInfoDisplay() {
-  const rawWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "1500";
-  const weightVal = parseFloat(rawWeight);
-  const egWeeks = parseInt(localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32");
-  const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
-  const epnVal = localStorage.getItem("neoCalcShare_dol") || "1";
+  const rawWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "";
+  const weightVal = rawWeight !== "" ? parseFloat(rawWeight) : 0;
+  const egWeeks = parseInt(localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "0");
+  const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
+  const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
   
   if (document.getElementById('peso')) {
-    document.getElementById('peso').value = weightVal;
+    document.getElementById('peso').value = weightVal > 0 ? weightVal : "";
   }
   
   const inputTipoRN = document.getElementById('tipo-rn');
   if (inputTipoRN) {
     if (egWeeks >= 37) inputTipoRN.value = "termino";
     else if (egWeeks >= 32) inputTipoRN.value = "prematuro";
-    else if (weightVal < 1000) inputTipoRN.value = "elbw";
-    else if (weightVal <= 1500) inputTipoRN.value = "vlbw";
-    else inputTipoRN.value = "prematuro";
+    else if (weightVal > 0 && weightVal < 1000) inputTipoRN.value = "elbw";
+    else if (weightVal > 0 && weightVal <= 1500) inputTipoRN.value = "vlbw";
+    else if (egWeeks > 0) inputTipoRN.value = "prematuro";
+    else inputTipoRN.value = "";
   }
 
   const infoDisplay = document.getElementById("patientInfoDisplay");
   if (infoDisplay) {
-    let text = `Peso: <strong>${(weightVal / 1000).toFixed(3)} kg</strong>`;
-    text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
+    let text = "";
+    if (weightVal > 0) {
+      text += `Peso: <strong>${(weightVal / 1000).toFixed(3)} kg</strong>`;
+    } else {
+      text += `Peso: <strong>—</strong>`;
+    }
+    
+    if (egWeeks > 0) {
+      text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem${egDays !== "" ? ' + ' + egDays + ' días' : ''}</strong>`;
+    } else {
+      text += ` &nbsp;|&nbsp; EG: <strong>—</strong>`;
+    }
+    
     if (epnVal !== "") {
-      text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
+      text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>Día ${epnVal}</strong>`;
+    } else {
+      text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>—</strong>`;
     }
     infoDisplay.innerHTML = text;
   }
@@ -293,14 +307,15 @@ function updatePatientInfoDisplay() {
 document.addEventListener("DOMContentLoaded", () => {
   updatePatientInfoDisplay();
 
-  const savedDol = parseInt(localStorage.getItem("neoCalcShare_dol") || "1");
+  const savedDolRaw = localStorage.getItem("neoCalcShare_dol");
+  const savedDol = (savedDolRaw !== null && savedDolRaw !== "") ? parseInt(savedDolRaw) : 0;
 
   // Activar botón del día guardado
   let targetDay = savedDol;
-  if (![1, 2, 3, 7, 8].includes(targetDay)) {
+  if (![0, 1, 2, 3, 7, 8].includes(targetDay)) {
     if (targetDay >= 4 && targetDay <= 7) targetDay = 7;
     else if (targetDay >= 8) targetDay = 8;
-    else targetDay = 1;
+    else targetDay = 0;
   }
   estado.dia = targetDay;
 

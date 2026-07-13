@@ -509,11 +509,12 @@
                 <div class="pbar-field">
                     <span class="pbar-label">EG</span>
                     <select class="pbar-input" id="hub-weeks">
-                        <option value="37" selected>37</option>
+                        <option value="" disabled selected>—</option>
                     </select>
                     <span class="pbar-unit">sem +</span>
                     <select class="pbar-input" id="hub-days" style="width: 48px;">
-                        <option value="0" selected>0</option>
+                        <option value="" disabled selected>—</option>
+                        <option value="0">0</option>
                         <option value="1">1</option>
                         <option value="2">2</option>
                         <option value="3">3</option>
@@ -753,34 +754,55 @@
 
             // ── EG Semanas (22–44 sem) ────────────────────────────────────
             if (inputWeeks) {
-                const savedWk = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
+                const savedWk = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "";
                 inputWeeks.innerHTML = "";
+                const emptyOpt = document.createElement("option");
+                emptyOpt.value = "";
+                emptyOpt.textContent = "—";
+                emptyOpt.disabled = true;
+                if (!savedWk) emptyOpt.selected = true;
+                inputWeeks.appendChild(emptyOpt);
                 for (let w = 22; w <= 44; w++) {
                     const opt = document.createElement("option");
                     opt.value = String(w);
                     opt.textContent = w === 44 ? "≥44" : String(w);
                     inputWeeks.appendChild(opt);
                 }
-                inputWeeks.value = savedWk;
+                if (savedWk) {
+                    inputWeeks.value = savedWk;
+                }
                 inputWeeks.addEventListener("change", () => {
                     const wk = parseInt(inputWeeks.value) || 0;
                     if (wk > 0) {
                         localStorage.setItem("neoCalcShare_weeks", wk);
                         localStorage.setItem("neoCalcFenton_weeks", wk);
                         localStorage.setItem("neoCalcIntergrowth_weeks", wk);
+                    } else {
+                        localStorage.removeItem("neoCalcShare_weeks");
+                        localStorage.removeItem("neoCalcFenton_weeks");
+                        localStorage.removeItem("neoCalcIntergrowth_weeks");
                     }
                 });
             }
 
             // ── EG Días (0–6 días) ────────────────────────────────────────
             if (inputDays) {
-                const savedDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
-                inputDays.value = savedDays;
+                const savedDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
+                if (savedDays) {
+                    inputDays.value = savedDays;
+                }
                 inputDays.addEventListener("change", () => {
-                    const d = parseInt(inputDays.value) || 0;
-                    localStorage.setItem("neoCalcShare_days", d);
-                    localStorage.setItem("neoCalcFenton_days", d);
-                    localStorage.setItem("neoCalcIntergrowth_days", d);
+                    const d = inputDays.value;
+                    if (d !== "") {
+                        const dVal = parseInt(d) || 0;
+                        localStorage.setItem("neoCalcShare_days", dVal);
+                        localStorage.setItem("neoCalcFenton_days", dVal);
+                        localStorage.setItem("neoCalcIntergrowth_days", dVal);
+                    } else {
+                        localStorage.removeItem("neoCalcShare_days");
+                        localStorage.removeItem("neoCalcFenton_days");
+                        localStorage.removeItem("neoCalcIntergrowth_days");
+                    }
                 });
             }
 
