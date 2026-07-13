@@ -650,18 +650,43 @@ function renderNeoFaxTable(abKey, eg, epn, indication) {
     notesDiv.innerHTML = config.notes || "";
 }
 
+function updatePatientInfoDisplay() {
+    const weightInput = el("pesoAb");
+    const weightVal = weightInput ? parseFloat(weightInput.value) : 1.5;
+    const egInput = el("egSelect");
+    const egVal = egInput ? parseInt(egInput.value) : 37;
+    const epnInput = el("epnDays");
+    const epnVal = epnInput ? parseInt(epnInput.value) : 0;
+    
+    const infoDisplay = el("patientInfoDisplay");
+    if (infoDisplay) {
+        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        text += ` &nbsp;|&nbsp; EG: <strong>${egVal} semanas</strong>`;
+        if (epnVal !== null && epnVal !== undefined && !isNaN(epnVal)) {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${epnVal === 1 ? 'día' : 'días'}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>--</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
+
 function updateLanguageUI() {
     // Populate gestational age select options (Spanish only)
     const egSelect = el("egSelect");
     const egVal = getSharedWeeks();
-    egSelect.innerHTML = "";
-    for (let w = 22; w <= 44; w++) {
-        const opt = document.createElement("option");
-        opt.value = String(w);
-        opt.textContent = w === 44 ? "EG \u2265 44 semanas" : `EG ${w} semanas`;
-        egSelect.appendChild(opt);
+    if (egSelect) {
+        if (egSelect.tagName === "SELECT") {
+            egSelect.innerHTML = "";
+            for (let w = 22; w <= 44; w++) {
+                const opt = document.createElement("option");
+                opt.value = String(w);
+                opt.textContent = w === 44 ? "EG \u2265 44 semanas" : `EG ${w} semanas`;
+                egSelect.appendChild(opt);
+            }
+        }
+        egSelect.value = egVal;
     }
-    egSelect.value = egVal;
 
     // Populate antibiotic selector options
     const abSelect = el("abSelect");
@@ -714,6 +739,7 @@ function onAntibioticChange() {
 }
 
 function calculateAntibiotic() {
+    updatePatientInfoDisplay();
     const weight = safeWeight(el("pesoAb").value);
     const eg = parseInt(el("egSelect").value) || 37;
     const epn = parseFloat(el("epnDays").value) || 0;

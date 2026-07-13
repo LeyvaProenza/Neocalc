@@ -511,20 +511,24 @@
                     <select class="pbar-input" id="hub-weeks">
                         <option value="37" selected>37</option>
                     </select>
-                    <span class="pbar-unit">sem</span>
+                    <span class="pbar-unit">sem +</span>
+                    <select class="pbar-input" id="hub-days" style="width: 48px;">
+                        <option value="0" selected>0</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                        <option value="6">6</option>
+                    </select>
+                    <span class="pbar-unit">días</span>
                 </div>
                 <div class="pbar-divider"></div>
                 <!-- Día de vida -->
                 <div class="pbar-field">
-                    <span class="pbar-label">Día</span>
+                    <span class="pbar-label">Días de nacido</span>
                     <input type="number" class="pbar-input" id="hub-dol" min="0" max="365" placeholder="0">
                 </div>
-                <button type="button" class="pbar-optional-toggle" id="hub-optional-toggle" aria-label="Campos opcionales" title="ID / Nombre (opcional)">⋯</button>
-            </div>
-            <!-- Campo ID: colapsable -->
-            <div class="hub-optional-row" id="hub-optional-row" style="display:none;">
-                <span class="pbar-label" style="opacity:0.5;">ID / Nombre</span>
-                <input type="text" class="pbar-input" id="hub-id" maxlength="40" placeholder="RN-001" style="width:160px;">
             </div>
 
         </div>
@@ -694,18 +698,9 @@
         document.addEventListener("DOMContentLoaded", () => {
             const inputWeight = document.getElementById("hub-weight");
             const inputWeeks  = document.getElementById("hub-weeks");
+            const inputDays   = document.getElementById("hub-days");
             const inputDol    = document.getElementById("hub-dol");
-            const inputId     = document.getElementById("hub-id");
             const sexBtns     = document.querySelectorAll(".sex-btn");
-            const optToggle   = document.getElementById("hub-optional-toggle");
-            const optRow      = document.getElementById("hub-optional-row");
-
-            // ── Toggle campos opcionales (ID) ─────────────────────────────
-            optToggle?.addEventListener("click", () => {
-                const isOpen = optRow.style.display !== "none";
-                optRow.style.display = isOpen ? "none" : "flex";
-                optToggle.classList.toggle("open", !isOpen);
-            });
 
             // ── Estado de sexo compartido ─────────────────────────────────
             let currentSexVal = localStorage.getItem("neoCalcShare_sex") || "";
@@ -756,7 +751,7 @@
                 }
             }
 
-            // ── EG (22–44 sem) ────────────────────────────────────────────
+            // ── EG Semanas (22–44 sem) ────────────────────────────────────
             if (inputWeeks) {
                 const savedWk = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
                 inputWeeks.innerHTML = "";
@@ -777,7 +772,19 @@
                 });
             }
 
-            // ── Día de vida ───────────────────────────────────────────────
+            // ── EG Días (0–6 días) ────────────────────────────────────────
+            if (inputDays) {
+                const savedDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+                inputDays.value = savedDays;
+                inputDays.addEventListener("change", () => {
+                    const d = parseInt(inputDays.value) || 0;
+                    localStorage.setItem("neoCalcShare_days", d);
+                    localStorage.setItem("neoCalcFenton_days", d);
+                    localStorage.setItem("neoCalcIntergrowth_days", d);
+                });
+            }
+
+            // ── Días de nacido (Edad Posnatal) ────────────────────────────
             if (inputDol) {
                 const savedDol = localStorage.getItem("neoCalcShare_dol");
                 inputDol.value = savedDol !== null ? savedDol : "";
@@ -787,16 +794,6 @@
                         localStorage.setItem("neoCalcShare_dol", d);
                     else
                         localStorage.removeItem("neoCalcShare_dol");
-                });
-            }
-
-            // ── ID / Nombre ───────────────────────────────────────────────
-            if (inputId) {
-                inputId.value = localStorage.getItem("neoCalcShare_id") || "";
-                inputId.addEventListener("input", () => {
-                    const pid = inputId.value.trim();
-                    pid.length > 0 ? localStorage.setItem("neoCalcShare_id", pid)
-                                   : localStorage.removeItem("neoCalcShare_id");
                 });
             }
         });

@@ -49,24 +49,16 @@
                     </svg>
                     <span data-translate="titlePatientData">Datos del Paciente</span>
                 </h2>
-                <div class="form-grid-3">
-                    <div class="input-group">
-                        <label for="pacienteNombre" data-translate="lblPatientName">Nombre Completo</label>
-                        <input type="text" id="pacienteNombre" class="calc-input"
-                            data-translate-placeholder="patientNamePlaceholder" placeholder="Nombre del neonato">
-                    </div>
-                    <div class="input-group">
-                        <label for="pacienteEdad" data-translate="lblPatientAge">Edad / Días</label>
-                        <input type="text" id="pacienteEdad" class="calc-input"
-                            data-translate-placeholder="patientAgePlaceholder" placeholder="Ej: 3 DIAS">
-                    </div>
-                    <div class="input-group hide-mobile">
-                        <label for="pacienteFecha" data-translate="lblPatientDate">Fecha de Registro</label>
-                        <input type="date" id="pacienteFecha" class="calc-input">
-                    </div>
+                <div class="patient-info-line" id="patientInfoDisplay">
+                    Cargando datos del paciente...
                 </div>
+                <input type="hidden" id="pacienteNombre" value="Paciente">
+                <input type="hidden" id="pacienteEdad" value="N/A">
+                <input type="hidden" id="pacienteFecha" value="">
+                <input type="hidden" id="peso" value="1.500">
+            </div>
 
-                    <!-- Requerimientos Base Card -->
+            <!-- Requerimientos Base Card -->
             <div class="card">
                 <h2 class="card-title">
                     <svg viewBox="0 0 24 24">
@@ -75,15 +67,7 @@
                     <span data-translate="titleNutritionalReq">Requerimientos Base</span>
                 </h2>
 
-                <div class="form-grid-4">
-                    <div class="input-group">
-                        <label for="peso" data-translate="lblWeight">Peso de Cálculo</label>
-                        <div class="input-row">
-                            <input type="number" id="peso" class="calc-input" step="0.001" value="1.5"
-                                placeholder="0.000">
-                            <span class="input-unit">kg</span>
-                        </div>
-                    </div>
+                <div class="form-grid-3">
                     <div class="input-group">
                         <label for="liqTot" data-translate="lblTotalFluids">Líquidos Totales</label>
                         <div class="input-row">

@@ -819,6 +819,23 @@ function onPresentacionChange() {
     calculateDrug();
 }
 
+function updatePatientInfoDisplay() {
+    const weightInput = el("pesoMeds");
+    const weightVal = weightInput ? parseFloat(weightInput.value) : 1.5;
+    const dol = getSharedDol();
+    const infoDisplay = el("patientInfoDisplay");
+    
+    if (infoDisplay) {
+        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        if (dol !== null && dol !== "") {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${dol} ${parseInt(dol) === 1 ? 'día' : 'días'}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>--</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     populateMedications();
 
@@ -827,6 +844,7 @@ document.addEventListener("DOMContentLoaded", () => {
     el("presentacionSelect").addEventListener("change", onPresentacionChange);
 
     initWeightInput("pesoMeds", "neoCalcWeight_medicamentos", "1.5", calculateDrug);
+    updatePatientInfoDisplay();
 
     el("vialMg").addEventListener("input", calculateDrug);
     el("dilutionMl").addEventListener("input", calculateDrug);

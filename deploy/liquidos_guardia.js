@@ -255,27 +255,41 @@ function calcular() {
   alertsDiv.innerHTML = alertas.join('');
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  // Cargar valores iniciales desde localStorage
-  const savedWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "";
-  const savedWeeks = parseInt(localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32");
-  const savedDol = parseInt(localStorage.getItem("neoCalcShare_dol") || "0");
-
-  const inputPeso = document.getElementById('peso');
-  const inputTipoRN = document.getElementById('tipo-rn');
-
-  if (savedWeight && inputPeso) {
-    inputPeso.value = savedWeight;
+function updatePatientInfoDisplay() {
+  const rawWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "1500";
+  const weightVal = parseFloat(rawWeight);
+  const egWeeks = parseInt(localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32");
+  const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+  const epnVal = localStorage.getItem("neoCalcShare_dol") || "1";
+  
+  if (document.getElementById('peso')) {
+    document.getElementById('peso').value = weightVal;
   }
-
+  
+  const inputTipoRN = document.getElementById('tipo-rn');
   if (inputTipoRN) {
-    // Clasificar según semanas guardadas
-    if (savedWeeks >= 37) inputTipoRN.value = "termino";
-    else if (savedWeeks >= 32) inputTipoRN.value = "prematuro";
-    else if (savedWeight && parseFloat(savedWeight) < 1000) inputTipoRN.value = "elbw";
-    else if (savedWeight && parseFloat(savedWeight) <= 1500) inputTipoRN.value = "vlbw";
+    if (egWeeks >= 37) inputTipoRN.value = "termino";
+    else if (egWeeks >= 32) inputTipoRN.value = "prematuro";
+    else if (weightVal < 1000) inputTipoRN.value = "elbw";
+    else if (weightVal <= 1500) inputTipoRN.value = "vlbw";
     else inputTipoRN.value = "prematuro";
   }
+
+  const infoDisplay = document.getElementById("patientInfoDisplay");
+  if (infoDisplay) {
+    let text = `Peso: <strong>${(weightVal / 1000).toFixed(3)} kg</strong>`;
+    text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
+    if (epnVal !== "") {
+      text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
+    }
+    infoDisplay.innerHTML = text;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  updatePatientInfoDisplay();
+
+  const savedDol = parseInt(localStorage.getItem("neoCalcShare_dol") || "1");
 
   // Activar botón del día guardado
   let targetDay = savedDol;

@@ -97,7 +97,7 @@ function calculateAll() {
     const dia = parseFloat(el('in-dia')?.value) || 0;
     let mapInput = parseFloat(el('in-map')?.value) || 0;
 
-    if (ga <= 0 || dol <= 0) {
+    if (ga <= 0 || el('in-dol')?.value === "" || dol < 0) {
         resetOutputs();
         return;
     }
@@ -291,23 +291,37 @@ function saveSharedValues() {
     }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-    // Carga de variables generales
-    const savedWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32";
-    const savedDol = localStorage.getItem("neoCalcShare_dol") || "3";
+function updatePatientInfoDisplay() {
+    const rawWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "1500";
+    const weightVal = parseFloat(rawWeight) / 1000;
+    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+    const epnVal = localStorage.getItem("neoCalcShare_dol") || "3";
+    
+    if (el("in-ga")) el("in-ga").value = egWeeks;
+    if (el("in-dol")) el("in-dol").value = epnVal;
+    
+    const infoDisplay = el("patientInfoDisplay");
+    if (infoDisplay) {
+        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
+        if (epnVal !== "") {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
 
-    if (el('in-ga')) el('in-ga').value = savedWeeks;
-    if (el('in-dol')) el('in-dol').value = savedDol;
+document.addEventListener("DOMContentLoaded", () => {
+    updatePatientInfoDisplay();
 
     // Listeners
     const inputs = document.querySelectorAll(".calc-input");
     inputs.forEach(input => {
         input.addEventListener("input", () => {
-            saveSharedValues();
             calculateAll();
         });
         input.addEventListener("change", () => {
-            saveSharedValues();
             calculateAll();
         });
     });

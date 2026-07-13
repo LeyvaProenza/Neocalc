@@ -37,32 +37,14 @@
             <div class="card">
                 <h2 class="card-title">
                     <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                    <span data-translate="titlePatientAb">Parámetros del Neonato</span>
+                    <span data-translate="titlePatientAb">Datos del Paciente</span>
                 </h2>
-                <div class="form-grid-3">
-                    <div class="input-group">
-                        <label for="pesoAb" data-translate="lblWeight">Peso de Cálculo</label>
-                        <div class="input-row">
-                            <input type="number" id="pesoAb" class="calc-input" step="0.001" value="1.500">
-                            <span class="input-unit">kg</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label for="egSelect" data-translate="lblGestationalAge">Edad Gestacional (EG)</label>
-                        <div class="input-row">
-                            <select id="egSelect" class="calc-input">
-                                <option value="37" selected>37 semanas</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label for="epnDays" data-translate="lblPostnatalAge">Edad Posnatal (EPN)</label>
-                        <div class="input-row">
-                            <input type="number" id="epnDays" class="calc-input" min="0" value="5">
-                            <span class="input-unit" data-translate="unitDays">días</span>
-                        </div>
-                    </div>
+                <div class="patient-info-line" id="patientInfoDisplay">
+                    Cargando datos del paciente...
                 </div>
+                <input type="hidden" id="pesoAb" value="1.500">
+                <input type="hidden" id="egSelect" value="37">
+                <input type="hidden" id="epnDays" value="5">
             </div>
 
             <!-- Antibiotic Selection Card -->

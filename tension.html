@@ -81,26 +81,14 @@
             <div class="card">
                 <div class="card-title">
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    Datos del Neonato
+                    Datos del Paciente
                 </div>
-                
-                <div class="form-grid-2">
-                    <div class="input-group">
-                        <label for="in-ga">Edad Gestacional al Nacer</label>
-                        <div class="input-with-unit">
-                            <input type="number" id="in-ga" class="calc-input" min="22" max="44" placeholder="Ej. 32">
-                            <span class="unit">sem</span>
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="in-dol">Día de Vida (Posnatal)</label>
-                        <div class="input-with-unit">
-                            <input type="number" id="in-dol" class="calc-input" min="1" max="365" placeholder="Ej. 10">
-                            <span class="unit">días</span>
-                        </div>
-                    </div>
+                <div class="patient-info-line" id="patientInfoDisplay">
+                    Cargando datos del paciente...
                 </div>
+                <!-- Hidden fields to keep original script working -->
+                <input type="hidden" id="in-ga" value="32">
+                <input type="hidden" id="in-dol" value="10">
             </div>
 
             <div class="card">

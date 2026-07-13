@@ -340,12 +340,39 @@ function initDate() {
     dateSpan.innerText = formatShortDate(new Date());
 }
 
+function updatePatientInfoDisplay() {
+    const weightVal = parseFloat(el("pesoInf")?.value) || 1.5;
+    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+    const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
+    
+    // Set hidden fields
+    const nameVal = localStorage.getItem("neoCalcShare_id") || "Paciente";
+    if (el("nombrePaciente")) el("nombrePaciente").value = nameVal;
+    if (el("edadPaciente")) el("edadPaciente").value = epnVal || "0";
+    
+    const infoDisplay = el("patientInfoDisplay");
+    if (infoDisplay) {
+        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
+        if (epnVal !== "") {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>--</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
 
     initDate();
 
     // Initialize global patient weight
-    initWeightInput("pesoInf", "neoCalcWeight_infusiones", "1.5", calculateMatrix);
+    initWeightInput("pesoInf", "neoCalcWeight_infusiones", "1.5", () => {
+        updatePatientInfoDisplay();
+        calculateMatrix();
+    });
 
     const insHyperDose = el("insHyperDose");
     if (insHyperDose) {
@@ -363,5 +390,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    updatePatientInfoDisplay();
     calculateMatrix();
 });

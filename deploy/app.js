@@ -7,7 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Initialize global patient weight
-    initWeightInput("peso", "neoCalcWeight_nutricion", "1.5", calculate);
+    initWeightInput("peso", "neoCalcWeight_nutricion", "1.5", () => {
+        updatePatientInfoDisplay();
+        calculate();
+    });
 
     // Attach listeners to all inputs to trigger calculations (except peso, handled by initWeightInput)
     const inputs = document.querySelectorAll(".calc-input");
@@ -78,9 +81,36 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Initial patient info display update
+    updatePatientInfoDisplay();
+
     // Run initial calculation with default values
     calculate();
 });
+
+function updatePatientInfoDisplay() {
+    const weightVal = parseFloat(el("peso")?.value) || 1.5;
+    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+    const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
+    
+    // Set hidden fields for NPT copying / metadata compatibility
+    const nameVal = localStorage.getItem("neoCalcShare_id") || "Paciente";
+    if (el("pacienteNombre")) el("pacienteNombre").value = nameVal;
+    if (el("pacienteEdad")) el("pacienteEdad").value = epnVal ? epnVal + " días" : "N/A";
+    
+    const infoDisplay = el("patientInfoDisplay");
+    if (infoDisplay) {
+        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
+        if (epnVal !== "") {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>--</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
 
 function fetchInputs() {
     const aaTargetVal = Math.max(0, parseFloat(el("aaTarget")?.value) || 1.5);

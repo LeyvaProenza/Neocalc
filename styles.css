@@ -3020,3 +3020,27 @@ footer {
         display: none !important;
     }
 }
+
+/* Patient Info Display Line */
+.patient-info-line {
+    background: var(--primary-light);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    text-align: center;
+    margin: 0.25rem 0;
+    transition: var(--transition);
+}
+
+.patient-info-line strong {
+    color: var(--primary);
+    font-weight: 700;
+}
+

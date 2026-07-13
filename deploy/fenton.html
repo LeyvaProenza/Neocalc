@@ -298,36 +298,25 @@
         <!-- Input Column -->
         <section class="input-column">
             
-            <!-- Patient Parameters Card -->
+            <!-- Datos del Paciente Card -->
             <div class="card">
                 <h2 class="card-title">
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                    <span>Datos del Neonato</span>
+                    <span>Datos del Paciente</span>
                 </h2>
-                
-                <div class="input-group">
-                    <label>Sexo del Neonato</label>
-                    <div class="unit-toggle-group" style="margin-top: 4px;">
-                        <button type="button" id="sexM" class="unit-btn active">Masculino (M)</button>
-                        <button type="button" id="sexF" class="unit-btn">Femenino (F)</button>
-                    </div>
+                <div class="patient-info-line" id="patientInfoDisplay">
+                    Cargando datos del paciente...
                 </div>
-
-                <div class="form-grid-2 margin-top-10">
-                    <div class="input-group">
-                        <label for="egWeeks">Edad Gestacional Corregida</label>
-                        <div class="input-row">
-                            <input type="number" id="egWeeks" class="calc-input" min="22" max="50" value="32">
-                            <span class="input-unit">sem</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label for="egDays">Días Adicionales</label>
-                        <div class="input-row">
-                            <input type="number" id="egDays" class="calc-input" min="0" max="6" value="0">
-                            <span class="input-unit">días</span>
-                        </div>
-                    </div>
+                <!-- Hidden fields to keep original script working -->
+                <input type="hidden" id="egWeeks" value="32">
+                <input type="hidden" id="egDays" value="0">
+                <input type="hidden" id="weightInput" value="1900">
+                
+                <!-- Keeps DOM selectors in JS from throwing errors -->
+                <div style="display:none">
+                    <button type="button" id="sexM"></button>
+                    <button type="button" id="sexF"></button>
+                    <span id="weightKgDisplay">1.90</span>
                 </div>
             </div>
 
@@ -339,23 +328,6 @@
                 </h2>
                 
                 <div class="form-grid-2">
-                    <div class="input-group">
-                        <label for="weightInput">Peso Actual</label>
-                        <div class="input-row">
-                            <input type="number" id="weightInput" class="calc-input" min="100" max="10000" step="10" value="1900">
-                            <span class="input-unit">g</span>
-                        </div>
-                    </div>
-                    <div class="input-group" style="opacity: 0.85;">
-                        <label>Peso en Kilogramos</label>
-                        <div class="input-row">
-                            <span id="weightKgDisplay" class="calc-input" style="display:flex;align-items:center;background:var(--bg-primary);border-color:transparent;font-weight:600;">1.90</span>
-                            <span class="input-unit">kg</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-grid-2 margin-top-10">
                     <div class="input-group">
                         <label for="lengthInput">Talla / Longitud</label>
                         <div class="input-row">

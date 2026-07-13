@@ -340,6 +340,25 @@ function saveSharedValues() {
     }
 }
 
+function updatePatientInfoDisplay() {
+    const weightVal = (parseFloat(el("in-currentweight")?.value) || parseFloat(el("in-birthweight")?.value) || 1500) / 1000;
+    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+    const epnVal = el("in-dol")?.value || "";
+    
+    const infoDisplay = el("patientInfoDisplay");
+    if (infoDisplay) {
+        let text = `Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
+        if (epnVal !== "") {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>--</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     // Load shared values from localStorage
     const savedWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "1500";
@@ -350,6 +369,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (el('in-currentweight')) el('in-currentweight').value = savedWeight;
     if (el('in-ga')) el('in-ga').value = savedWeeks;
     if (el('in-dol')) el('in-dol').value = savedDol;
+
+    updatePatientInfoDisplay();
 
     // Attach event listeners to all inputs to trigger calculations and save to localStorage
     const inputs = document.querySelectorAll(".calc-input");

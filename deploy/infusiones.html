@@ -38,34 +38,15 @@
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                         <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
                     </svg>
-                    <span>Datos Clínicos del Paciente</span>
+                    <span>Datos del Paciente</span>
                 </h2>
-                <div class="card-content">
-                    <div class="input-group">
-                        <label for="nombrePaciente">Nombre del Neonato</label>
-                        <input type="text" id="nombrePaciente" class="calc-input" placeholder="Nombre del neonato" value="Neonato de prueba">
-                    </div>
-                    <div class="input-group">
-                        <label for="pesoInf">Peso de Cálculo</label>
-                        <div class="input-row">
-                            <input type="number" id="pesoInf" class="calc-input" step="0.001" value="1.500">
-                            <span class="input-unit">kg</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label for="edadPaciente">Edad</label>
-                        <div class="input-row">
-                            <input type="number" id="edadPaciente" class="calc-input" step="1" value="0">
-                            <span class="input-unit">días de vida</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label>Fecha de hoy</label>
-                        <div class="input-row" style="font-weight: 600; padding: 8px 12px; background: var(--input-bg); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.88rem; min-height: 38px;">
-                            <span id="fechaActual"></span>
-                        </div>
-                    </div>
+                <div class="patient-info-line" id="patientInfoDisplay">
+                    Cargando datos del paciente...
                 </div>
+                <input type="hidden" id="nombrePaciente" value="Paciente">
+                <input type="hidden" id="pesoInf" value="1.500">
+                <input type="hidden" id="edadPaciente" value="0">
+                <span id="fechaActual" style="display:none"></span>
             </div>
         </section>
 

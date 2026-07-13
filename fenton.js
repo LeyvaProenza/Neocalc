@@ -416,6 +416,31 @@ function switchChartTab(param) {
     calculate();
 }
 
+function updatePatientInfoDisplay() {
+    const rawSex = localStorage.getItem("neoCalcShare_sex") || localStorage.getItem("neoCalcFenton_sex") || "M";
+    const rawWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "1500";
+    const weightVal = parseFloat(rawWeight) / 1000;
+    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+    const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
+    
+    currentSex = rawSex.toUpperCase();
+    if (el("egWeeks")) el("egWeeks").value = egWeeks;
+    if (el("egDays")) el("egDays").value = egDays;
+    if (el("weightInput")) el("weightInput").value = parseFloat(rawWeight).toFixed(0);
+    
+    const infoDisplay = el("patientInfoDisplay");
+    if (infoDisplay) {
+        let text = `Sexo: <strong>${currentSex === 'M' ? 'Masculino' : 'Femenino'}</strong>`;
+        text += ` &nbsp;|&nbsp; Peso: <strong>${weightVal.toFixed(3)} kg</strong>`;
+        text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
+        if (epnVal !== "") {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     const sexM = el("sexM");
     const sexF = el("sexF");
@@ -435,28 +460,9 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Load initial values from localStorage (shared hub takes priority)
-    const savedSex = localStorage.getItem("neoCalcShare_sex") || localStorage.getItem("neoCalcFenton_sex");
-    if (savedSex) {
-        currentSex = savedSex.toUpperCase();
-        if (currentSex === "M" && sexM) {
-            sexM.classList.add("active");
-            sexF.classList.remove("active");
-        } else if (currentSex === "F" && sexF) {
-            sexF.classList.add("active");
-            sexM.classList.remove("active");
-        }
-    }
+    updatePatientInfoDisplay();
 
-    const savedWeeks = localStorage.getItem("neoCalcFenton_weeks");
-    if (savedWeeks) el("egWeeks").value = savedWeeks;
-
-    const savedDays = localStorage.getItem("neoCalcFenton_days");
-    if (savedDays) el("egDays").value = savedDays;
-
-    const savedWeight = localStorage.getItem("neoCalcFenton_weight");
-    if (savedWeight) el("weightInput").value = savedWeight;
-
+    // Load non-shared local values
     const savedLength = localStorage.getItem("neoCalcFenton_length");
     if (savedLength) el("lengthInput").value = savedLength;
 
