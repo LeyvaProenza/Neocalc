@@ -418,16 +418,15 @@ function switchChartTab(param) {
 
 function updatePatientInfoDisplay() {
     const rawSex = localStorage.getItem("neoCalcShare_sex") || localStorage.getItem("neoCalcFenton_sex") || "M";
-    const rawWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "1500";
-    const weightVal = parseFloat(rawWeight) / 1000;
-    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32";
-    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+    const rawWeight = getSharedWeightG() || "";
+    const egWeeks = getSharedWeeks() || "";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
     const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
     
     currentSex = rawSex.toUpperCase();
     if (el("egWeeks")) el("egWeeks").value = egWeeks;
     if (el("egDays")) el("egDays").value = egDays;
-    if (el("weightInput")) el("weightInput").value = parseFloat(rawWeight).toFixed(0);
+    if (el("weightInput")) el("weightInput").value = rawWeight;
     
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {

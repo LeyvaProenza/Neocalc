@@ -308,7 +308,7 @@ function initDate() {
 
 function updatePatientInfoDisplay() {
     const weightVal = parseFloat(el("pesoInf")?.value) / 1000 || 1.5;
-    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "37";
+    const egWeeks = getSharedWeeks() || "";
     const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
     const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
     
@@ -320,7 +320,7 @@ function updatePatientInfoDisplay() {
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
         const weightInput = el("pesoInf");
-        const weightG = weightInput ? parseFloat(weightInput.value) : 1500;
+        const weightG = parseFloat(getSharedWeightG());
         let text = `Peso: <strong>${Math.round(weightG)} g</strong>`;
         text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem + ${egDays} días</strong>`;
         if (epnVal !== "") {
@@ -337,7 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
     initDate();
 
     // Initialize global patient weight
-    initWeightInput("pesoInf", "neoCalcWeight_infusiones", "1500", () => {
+    initWeightInput("pesoInf", "neoCalcWeight_infusiones", "", () => {
         updatePatientInfoDisplay();
         calculateMatrix();
     });

@@ -3915,10 +3915,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCalculateHours = el("btnCalculateHours");
 
     function updatePatientInfoDisplay() {
-        const rawWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "1500";
+        const rawWeight = getSharedWeightG() || "";
         const weightVal = parseFloat(rawWeight) / 1000;
-        const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "40";
-        const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
+        const egWeeks = getSharedWeeks() || "";
+        const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
         const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
         
         if (egSelect) {

@@ -660,7 +660,7 @@ function updatePatientInfoDisplay() {
     
     const infoDisplay = el("patientInfoDisplay");
     if (infoDisplay) {
-        const weightG = weightInput ? parseFloat(weightInput.value) : 1500;
+        const weightG = parseFloat(getSharedWeightG());
         let text = `Peso: <strong>${Math.round(weightG)} g</strong>`;
         text += ` &nbsp;|&nbsp; EG: <strong>${egVal} semanas</strong>`;
         if (epnVal !== null && epnVal !== undefined && !isNaN(epnVal)) {
@@ -858,7 +858,7 @@ document.addEventListener("DOMContentLoaded", () => {
         calculateAntibiotic();
     });
     
-    initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "1500", calculateAntibiotic);
+    initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "", calculateAntibiotic);
     
     // Inicializar y sincronizar edad postnatal
     const savedDol = getSharedDol();

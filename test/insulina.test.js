@@ -46,6 +46,10 @@ function runInsulinaCalculator(weightG, insulinHyperDose = "0.010", insulinHypoD
     mockElements.insHypoDose.value = insulinHypoDose;
 
     const sandbox = {
+        validateGlobalPatientData: () => true,
+        getSharedWeightG: () => '1500',
+        getSharedWeeks: () => '32',
+        getSharedDol: () => '3',
         document: {
             addEventListener: () => {},
             querySelectorAll: () => [],
@@ -81,9 +85,9 @@ function runInsulinaCalculator(weightG, insulinHyperDose = "0.010", insulinHypoD
 describe('Insulin Infusion Calculations (Dedicated Module)', () => {
     it('calculates preparation volumes based on patient weight', () => {
         const { mockElements } = runInsulinaCalculator(1500); // 1.5 kg
-        // Prep Volume: 1.5 * 0.36 = 0.54 mL
-        assert.strictEqual(mockElements.insHyperDilVol.innerText, "0.54 mL");
-        assert.strictEqual(mockElements.insHypoDilVol.innerText, "0.54 mL");
+        // Prep Volume (Standard dilution): 50 mL SF + (Weight * 3.6) or (Weight * 4.5)
+        assert.strictEqual(mockElements.insHyperDilVol.innerText, "50 mL SF + 5.4 UI Insulina");
+        assert.strictEqual(mockElements.insHypoDilVol.innerText, "40 mL Dx10% + 5.4 UI Insulina");
     });
 
     it('calculates Hyperglycemia pump rate correctly', () => {

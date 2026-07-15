@@ -91,7 +91,7 @@ function calculateAll() {
     let wtKg = currentWeight / 1000;
     if (wtKg <= 0) wtKg = birthWeight / 1000;
 
-    if (wtKg <= 0) {
+    if (wtKg <= 0 || !validateGlobalPatientData()) {
         resetOutputs();
         return;
     }
@@ -229,7 +229,7 @@ function calculateAll() {
     if (elecAlertsBox) {
         let eHtml = '';
         if (dol <= 2 && (targetNa > 0 || targetK > 0)) {
-            eHtml += `<div class="alert-message warning" style="margin-bottom:8px;">${ICONS.warn}<div><strong>VIOLACIÓN DE REGLA DE LAS 48 HORAS:</strong> Neonato en día de vida ${dol}. No se debe añadir Sodio ni Potasio en las primeras 48h ya que inhibe la pérdida hídrica fisiológica transicional, elevando el riesgo de Conducto Arterioso Persistente (CAP).</div></div>`;
+            eHtml += `<div class="alert-message warning" style="margin-bottom:8px;">${ICONS.warn}<div><strong>WARNING - REGLA DE LAS 48 HORAS:</strong> Neonato en día de vida ${dol}. La guía sugiere no dosificar Sodio ni Potasio en las primeras 48h para permitir pérdida fisiológica de agua. Permisible sólo con ionograma de respaldo.</div></div>`;
         }
 
         if (urine < 1.0 && targetK > 0) {

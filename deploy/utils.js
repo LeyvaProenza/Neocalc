@@ -71,7 +71,8 @@ function setSharedWeightG(gValue) {
 }
 
 function getSharedWeeks() {
-    return localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "";
+    const weeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks");
+    return weeks ? weeks : null;
 }
 
 function setSharedWeeks(weeksVal) {
@@ -129,8 +130,7 @@ function initWeightInput(inputId, storageKey, defaultValue, callback) {
     if (shared !== null) {
         input.value = shared;
     } else {
-        const saved = localStorage.getItem(storageKey);
-        input.value = saved !== null ? saved : defaultValue;
+        input.value = "";
     }
     
     input.addEventListener("input", (e) => {
@@ -169,4 +169,26 @@ function sanitizeInnerText(el, text) {
 function safeWeight(val) {
     const parsed = parseFloat(val);
     return isNaN(parsed) || parsed < 10 ? 0 : parsed / 1000;
+}
+
+function validateGlobalPatientData(requireSex = false) {
+    const weight = getSharedWeightG();
+    const weeks = getSharedWeeks();
+    const dol = getSharedDol();
+    
+    let missing = [];
+    if (!weight) missing.push("Peso");
+    if (!weeks) missing.push("Edad Gest.");
+    if (dol === null || dol === "") missing.push("Edad Posnatal");
+    
+    if (requireSex) {
+        const sex = getSharedSex();
+        if (!sex) missing.push("Sexo");
+    }
+    
+    if (missing.length > 0) {
+        showToast("Error: Faltan datos del paciente (" + missing.join(", ") + ").");
+        return false;
+    }
+    return true;
 }

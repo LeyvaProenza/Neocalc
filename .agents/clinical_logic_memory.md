@@ -368,8 +368,9 @@ Este módulo calcula los líquidos totales y tasas de infusión de glucosa, sodi
 ### Límites de Seguridad Clínicos (Gomella)
 1.  **Vía de Acceso Venoso (Osmolaridad):**
     *   Si $D\% > 12.5\%$, requiere acceso central obligatorio (UVC / PICC) debido al alto riesgo de tromboflebitis periférica.
-2.  **Regla de las 48 Horas:**
-    *   En los primeros 2 días de vida extracorpórea ($DOL \le 2$), no se debe dosificar Sodio ($Na$) ni Potasio ($K$) en los líquidos de mantenimiento para permitir la pérdida transepidérmica fisiológica de agua libre.
+2.  **Regla de las 48 Horas (Electrolitos):**
+    *   En los primeros 2 días de vida extracorpórea ($DOL \le 2$), se recomienda no dosificar Sodio ($Na$) ni Potasio ($K$) en los líquidos de mantenimiento para permitir la pérdida transepidérmica fisiológica de agua libre.
+    *   **Excepción:** Si un tratante decide prescribir Sodio temprano (ej. a las 36 horas) bajo el respaldo de un ionograma, el sistema debe permitirlo, pero debe mostrar un **Warning** clínico en la interfaz.
 3.  **Restricción de Potasio en Oliguria:**
     *   Si el gasto urinario es $< 1.0 \text{ mL/kg/h}$, está contraindicado el uso de potasio para evitar hiperpotasemia iatrogénica.
 
@@ -393,5 +394,10 @@ Establece los rangos de normalidad y desvíos tensionales según edad gestaciona
 *   **Hipertensión Límite:** Cualquier medida $\ge P90$.
 *   **Hipertensión Severa:** Cualquier medida $\ge P99$ (disponible para cohorte post-transicional).
 
+---
 
-
+## 11. Variables Clínicas Globales Obligatorias
+Para garantizar la seguridad de los cálculos en todos los módulos de NeoCalc, rigen las siguientes reglas absolutas sobre el ingreso de datos del paciente:
+1. **Obligatoriedad:** Las variables clínicas base (**Peso, Edad Gestacional, Sexo y Edad Posnatal**) DEBEN ser globales y NO debe permitirse ningún cálculo en el sistema que las use si el usuario no las ha introducido previamente. Si faltan, el módulo debe bloquear el cálculo y exigir los datos.
+2. **Estandarización de Memoria:** Todas las calculadoras consumirán estas variables de una misma fuente (ej. `localStorage`) usando claves estandarizadas.
+3. **Unidad Estricta de Peso:** El peso global siempre debe almacenarse y transmitirse en **gramos ($g$)**. La conversión a kilogramos ($kg$) se debe hacer única e internamente dentro de la función de cálculo cuando la fórmula lo exija. Esto previene desfases de $1000\times$.

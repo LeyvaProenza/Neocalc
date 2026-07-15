@@ -110,8 +110,8 @@ function calcular() {
 
   const inputVigDisplay = document.getElementById('input-vig-display');
 
-  // Si los datos no son válidos
-  if (!peso || peso < CONFIG.rangos.peso.min || peso > CONFIG.rangos.peso.max || !glucosa || glucosa < 5 || glucosa > 25) {
+  // Si los datos no son válidos o faltan las variables globales obligatorias
+  if (!validateGlobalPatientData() || !peso || peso < CONFIG.rangos.peso.min || peso > CONFIG.rangos.peso.max || !glucosa || glucosa < 5 || glucosa > 25) {
     resVolTotal.textContent = '0.0 mL';
     resVolMeds.textContent = '0.0 mL';
     if (resVolLeche) resVolLeche.textContent = '0.0 mL';
@@ -229,10 +229,10 @@ function calcular() {
   const puedeKSugerido = calc.puedeIniciarElectrolito(horasVida, reglas.k);
 
   if (naAporte > 0 && !puedeNaSugerido) {
-    alertas.push(html.alerta('warning', `⚠️ Sodio ingresado antes del periodo sugerido (esperar a las ${reglas.na}h de vida).`));
+    alertas.push(html.alerta('warning', `⚠️ WARNING: Sodio ingresado antes del periodo sugerido (esperar a las ${reglas.na}h de vida). Permisible sólo con ionograma de respaldo.`));
   }
   if (kAporte > 0 && !puedeKSugerido) {
-    alertas.push(html.alerta('warning', `⚠️ Potasio ingresado antes del periodo sugerido (esperar a las ${reglas.k}h de vida).`));
+    alertas.push(html.alerta('warning', `⚠️ WARNING: Potasio ingresado antes del periodo sugerido (esperar a las ${reglas.k}h de vida). Permisible sólo con ionograma de respaldo.`));
   }
 
   if (tipoRN === 'termino' && horasVida < 48 && naAporte === 0) {
@@ -245,6 +245,7 @@ function calcular() {
     alertas.push(html.alerta('info', 'ℹ️ VLBW: considerar iniciar K+ después de 72h'));
   }
   if (tipoRN === 'elbw' && naAporte === 0) {
+    // Info reminder for ELBW
     alertas.push(html.alerta('info', 'ℹ️ ELBW: ESPGHAN 2024 sugiere considerar Na+ desde día 1 si es necesario'));
   }
 

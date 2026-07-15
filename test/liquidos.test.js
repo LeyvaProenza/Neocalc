@@ -106,6 +106,10 @@ function runLiquidosCalculator(inputs = {}, action = "calculate") {
     }
 
     const sandbox = {
+        validateGlobalPatientData: () => true,
+        getSharedWeightG: () => '1500',
+        getSharedWeeks: () => '32',
+        getSharedDol: () => '3',
         document: {
             addEventListener: () => {},
             querySelectorAll: () => [],
@@ -278,7 +282,7 @@ describe('Fluid Management and VIG Calculations', () => {
                 'in-targetk': 0
             });
 
-            assert.ok(outputs['out-elec-alerts'].innerHTML.includes("VIOLACIÓN DE REGLA DE LAS 48 HORAS"));
+            assert.ok(outputs['out-elec-alerts'].innerHTML.includes("WARNING - REGLA DE LAS 48 HORAS"));
         });
 
         it('triggers oliguria potassium danger if diuresis is < 1.0 mL/kg/h', () => {

@@ -50,6 +50,10 @@ function runTensionCalculator(inputs = {}) {
     }
 
     const sandbox = {
+        validateGlobalPatientData: () => true,
+        getSharedWeightG: () => '1500',
+        getSharedWeeks: () => '32',
+        getSharedDol: () => '3',
         document: {
             addEventListener: () => {},
             querySelectorAll: () => []

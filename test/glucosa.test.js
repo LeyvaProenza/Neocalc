@@ -87,6 +87,10 @@ function runGlucosaCalculator(C, V_tot, method = "M1", priorities = null) {
     mockElements.volObjetivo.value = V_tot.toString();
 
     const sandbox = {
+        validateGlobalPatientData: () => true,
+        getSharedWeightG: () => '1500',
+        getSharedWeeks: () => '32',
+        getSharedDol: () => '3',
         document: {
             addEventListener: () => {},
             querySelectorAll: () => [],

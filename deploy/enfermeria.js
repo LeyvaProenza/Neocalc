@@ -665,10 +665,10 @@ function calculateDrug() {
 
     guideBox.innerHTML = drug.infoEs;
 
-    if (weight <= 0) {
+    if (!validateGlobalPatientData() || weight <= 0) {
         clearResults(unit);
         safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = alertHTML("error", "Por favor, ingrese un peso mayor a 0 kg.");
+        safetyAlert.innerHTML = alertHTML("error", "Datos del paciente incompletos o peso no válido. Regrese a la pantalla principal.");
         return;
     }
 
@@ -811,13 +811,18 @@ function onPresentacionChange() {
 }
 
 function updatePatientInfoDisplay() {
+    if (!validateGlobalPatientData()) {
+        const infoDisplay = el("patientInfoDisplay");
+        if (infoDisplay) infoDisplay.innerHTML = `<span style="color:var(--danger)">Datos de paciente incompletos. Regrese a la pantalla principal.</span>`;
+        return;
+    }
+    const weightG = parseFloat(getSharedWeightG());
     const weightInput = el("pesoEnf");
-    const weightVal = weightInput ? parseFloat(weightInput.value) / 1000 : 1.5;
+    if (weightInput) weightInput.value = weightG;
     const dol = getSharedDol();
     const infoDisplay = el("patientInfoDisplay");
     
     if (infoDisplay) {
-        const weightG = weightInput ? parseFloat(weightInput.value) : 1500;
         let text = `Peso: <strong>${Math.round(weightG)} g</strong>`;
         if (dol !== null && dol !== "") {
             text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${dol} ${parseInt(dol) === 1 ? 'día' : 'días'}</strong>`;
@@ -835,7 +840,7 @@ document.addEventListener("DOMContentLoaded", () => {
     el("indicacionMedsSelect").addEventListener("change", calculateDrug);
     el("presentacionSelect").addEventListener("change", onPresentacionChange);
 
-    initWeightInput("pesoEnf", "neoCalcWeight_medicamentos", "1500", calculateDrug);
+    initWeightInput("pesoEnf", "neoCalcWeight_medicamentos", "", calculateDrug);
     updatePatientInfoDisplay();
 
     el("vialMg").addEventListener("input", calculateDrug);

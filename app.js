@@ -7,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Initialize global patient weight
-    initWeightInput("peso", "neoCalcWeight_nutricion", "1500", () => {
+    initWeightInput("peso", "neoCalcWeight_nutricion", "", () => {
         updatePatientInfoDisplay();
         calculate();
     });

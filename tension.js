@@ -292,11 +292,16 @@ function saveSharedValues() {
 }
 
 function updatePatientInfoDisplay() {
-    const rawWeight = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight") || "1500";
-    const weightVal = parseFloat(rawWeight) / 1000;
-    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "32";
-    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "0";
-    const epnVal = localStorage.getItem("neoCalcShare_dol") || "3";
+    if (typeof validateGlobalPatientData === "function" && !validateGlobalPatientData()) {
+        const infoDisplay = el("patientInfoDisplay");
+        if (infoDisplay) infoDisplay.innerHTML = `<span style="color:var(--danger)">Datos de paciente incompletos. Regrese a la pantalla principal.</span>`;
+        return;
+    }
+
+    const rawWeight = getSharedWeightG() || "";
+    const egWeeks = getSharedWeeks() || "";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
+    const epnVal = getSharedDol() || "";
     
     if (el("in-ga")) el("in-ga").value = egWeeks;
     if (el("in-dol")) el("in-dol").value = epnVal;
