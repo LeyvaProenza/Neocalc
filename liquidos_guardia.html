@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora rápida de líquidos y electrólitos para la guardia (ESPGHAN). NICU_Calc.">
+    <title>NICU_Calc — Líquidos Rápido (Guardia)</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Estilo personalizado y premium para el panel de Guardia */
+        .guardia-banner {
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.06), rgba(13, 148, 136, 0.06));
+            border-left: 4px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            margin-bottom: 1rem;
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .toggle-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 6px;
+            background-color: var(--input-bg);
+            padding: 4px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+        
+        .toggle-btn {
+            padding: 10px 4px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+        
+        .toggle-btn:hover {
+            color: var(--text-primary);
+            background-color: rgba(0,0,0,0.03);
+        }
+        
+        [data-theme="dark"] .toggle-btn:hover {
+            background-color: rgba(255,255,255,0.03);
+        }
+        
+        .toggle-btn.active {
+            background: linear-gradient(135deg, var(--primary), #0d9488);
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.2);
+        }
+        
+        /* Resultados en Guardia - Estilo Ficha Clínica */
+        .results-sheet {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+        
+        .results-header {
+            background: linear-gradient(135deg, var(--primary), #0d9488);
+            color: #ffffff;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .results-header h2 {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            color: #ffffff !important;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .results-content {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .result-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        
+        .result-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .result-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        
+        .result-desc {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+        }
+        
+        .result-data {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+        
+        .result-row.highlight-row {
+            background-color: rgba(2, 132, 199, 0.04);
+            border: 1px solid rgba(2, 132, 199, 0.12);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            margin: 4px 0;
+        }
+        
+        [data-theme="dark"] .result-row.highlight-row {
+            background-color: rgba(2, 132, 199, 0.1);
+            border-color: rgba(2, 132, 199, 0.2);
+        }
+        
+        .result-row.highlight-row .result-data {
+            color: var(--primary);
+            font-size: 1.3rem;
+        }
+        
+        .tig-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        
+        .tig-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        
+        .tig-badge.normal {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+        
+        .tig-badge.low {
+            background-color: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .tig-badge.high {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        
+        /* Ajustes de control deslizante */
+        input[type="range"] {
+            accent-color: var(--primary);
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            margin-top: 8px;
+        }
+
+        /* Pestañas y paneles dinámicos */
+        .panel-container {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.22s ease-in-out;
+        }
+        
+        .panel-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Forzar diseño vertical de una columna */
+        .app-container {
+            grid-template-columns: 1fr !important;
+            max-width: 580px;
+            margin: 0 auto;
+            padding: 12px 16px;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, var(--primary), #0d9488);
+            color: #ffffff;
+            font-size: 1rem;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            border: none;
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+            width: 100%;
+            justify-content: center;
+            margin-top: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .btn-calculate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+        }
+        
+        .btn-back-edit {
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            font-size: 0.95rem;
+            font-weight: 700;
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+            width: 100%;
+            justify-content: center;
+            margin-top: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .btn-back-edit:hover {
+            background-color: var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-brand-container">
+            <a href="index.html" class="theme-btn header-back-btn" aria-label="Volver al inicio">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </a>
+            <div>
+                <h1 class="header-title-inner">NICU_Calc</h1>
+                <p class="header-subtitle-inner">Líquidos Guardia — Cálculo Hídrico Rápido</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <main class="app-container">
+
+        <!-- PANTALLA 1: VALORES DE ENTRADA -->
+        <div id="panel-inputs" class="panel-container active">
+            <section class="input-column">
+
+                <!-- Guías Base Card Colapsable -->
+                <details class="card guide-details" style="border-left: 4px solid var(--primary); margin-bottom: 15px;">
+                    <summary class="card-title" style="cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; font-weight: 700; color: var(--primary);">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+                            </svg>
+                            <span>Guías Clínicas de Aporte Hídrico</span>
+                        </div>
+                        <span style="font-size: 0.8rem; font-weight: normal; color: var(--text-muted);">Ver Guías ▼</span>
+                    </summary>
+                    <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5; margin-top: 10px; border-top: 1px solid var(--border-color); padding-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                        <div>
+                            <strong style="color: var(--text-primary);">• Guía ESPGHAN (Recomendado):</strong>
+                            <div style="margin-left: 10px; margin-top: 2px;">
+                                <strong>Día 1:</strong> 60–80 | <strong>Día 2:</strong> 80–100 | <strong>Día 3:</strong> 100–120 | <strong>Día 4-7:</strong> 120–150 | <strong>Día 8+:</strong> 150–160 mL/kg/d.
+                            </div>
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">• Guía Gomella (Neonatología):</strong>
+                            <div style="margin-left: 10px; margin-top: 2px;">
+                                <strong>RN término:</strong> Día 1: 60–80 | Día 2: 80–100 | Día 3+: 100–150 mL/kg/d.<br>
+                                <strong>RN pretérmino:</strong> Día 1: 70–90 | Día 2: 90–110 | Día 3+: 120–150 mL/kg/d.
+                            </div>
+                        </div>
+                        <div>
+                            <strong style="color: var(--text-primary);">• Guía NICE (Reino Unido):</strong>
+                            <div style="margin-left: 10px; margin-top: 2px;">
+                                <strong>Día 1:</strong> 50–60 | <strong>Día 2:</strong> 70–80 | <strong>Día 3:</strong> 80–100 | <strong>Día 4:</strong> 100–120 | <strong>Día 5+:</strong> 120–150 mL/kg/d.
+                            </div>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Datos del Paciente Card -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        <span>Datos del Paciente</span>
+                    </h2>
+                    <div class="patient-info-line" id="patientInfoDisplay">
+                        Cargando datos del paciente...
+                    </div>
+                    <!-- Hidden fields to keep original script working -->
+                    <input type="hidden" id="peso" value="1500">
+                    <input type="hidden" id="tipo-rn" value="prematuro">
+
+                    <div class="input-group" style="margin-top: 15px;">
+                        <label>Día de Vida</label>
+                        <div class="toggle-buttons">
+                            <button class="toggle-btn active" data-day="1">Día 1</button>
+                            <button class="toggle-btn" data-day="2">Día 2</button>
+                            <button class="toggle-btn" data-day="3">Día 3</button>
+                            <button class="toggle-btn" data-day="7">Día 4-7</button>
+                            <button class="toggle-btn" data-day="8">Día 8+</button>
+                        </div>
+                    </div>
+
+                    <div class="input-group" style="margin-top: 15px;">
+                        <label for="liquidos-val">Requerimiento Hídrico Total</label>
+                        <div class="slider-container" style="margin-top: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-weight:600;">
+                                <span style="font-size: 0.72rem; color: var(--text-secondary);">60 mL/kg/d</span>
+                                <div class="input-row" style="width: auto; max-width: 90px; gap: 4px;">
+                                    <input type="number" id="liquidos-val" class="calc-input" value="70" min="60" max="160" step="5" style="text-align: center; font-weight:700; padding: 4px 6px;">
+                                    <span class="input-unit" style="font-size: 0.7rem; min-width: auto;">mL/kg</span>
+                                </div>
+                                <span style="font-size: 0.72rem; color: var(--text-secondary);">160 mL/kg/d</span>
+                            </div>
+                            <input type="range" id="liquidos" min="60" max="160" value="70" step="5" style="width:100%;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aportes Enterales y Medicamentos a Restar -->
+                <div class="card">
+                    <h2 class="card-title" style="color: var(--warning);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+                        <span>Aportes Enterales y Medicamentos (Restar)</span>
+                    </h2>
+                    
+                    <!-- Slider de Aporte Enteral de Leche -->
+                    <div class="input-group">
+                        <label for="leche-val">Aporte Enteral (Leche) — mL/kg/día</label>
+                        <div class="slider-container" style="margin-top: 8px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-weight:600;">
+                                <span style="font-size: 0.72rem; color: var(--text-secondary);">0 mL/kg/d (NPO)</span>
+                                <div class="input-row" style="width: auto; max-width: 100px; gap: 4px;">
+                                    <input type="number" id="leche-val" class="calc-input" value="0" min="0" max="160" step="5" style="text-align: center; font-weight:700; padding: 4px 6px;">
+                                    <span class="input-unit" style="font-size: 0.65rem; min-width: auto; padding:0 4px;">mL/kg/d</span>
+                                </div>
+                                <span style="font-size: 0.72rem; color: var(--text-secondary);">160 mL/kg/d</span>
+                            </div>
+                            <input type="range" id="leche-slider" min="0" max="160" value="0" step="5" style="width:100%;">
+                            <div id="leche-volume-calc" style="font-size: 0.76rem; font-weight:700; color: var(--primary); margin-top: 6px; text-align: center;">
+                                Volumen de Leche: 0 mL/día (8 tomas de 0.0 mL)
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2" style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
+                        <div class="input-group">
+                            <label for="antibioticos">Antibióticos (Volumen total)</label>
+                            <div class="input-row">
+                                <input type="number" id="antibioticos" class="calc-input" placeholder="0" min="0" max="200" step="1" value="0">
+                                <span class="input-unit">mL/d</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="calcio">Gluconato de Calcio 10%</label>
+                            <div class="input-row">
+                                <input type="number" id="calcio" class="calc-input" placeholder="0" min="0" max="200" step="1" value="0">
+                                <span class="input-unit">mL/d</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Parámetros de Glucosa -->
+                <div class="card">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 22h20L12 2z"/></svg>
+                        <span>Concentración de Dextrosa</span>
+                    </h2>
+                    <div class="form-grid-2">
+                        <div class="input-group">
+                            <label for="glucosa">Concentración de Glucosa (%)</label>
+                            <div class="input-row">
+                                <input type="number" id="glucosa" class="calc-input" placeholder="Ej: 10" min="5" max="25" step="0.5" value="10">
+                                <span class="input-unit">%</span>
+                            </div>
+                        </div>
+                        <div class="input-group" style="display: flex; flex-direction: column; justify-content: flex-end;">
+                            <label style="color: var(--primary); font-weight:600;">VIG / TIG Estimada</label>
+                            <div id="input-vig-display" style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px; height: 42px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem; color: var(--primary); text-shadow: 0 0 10px rgba(96, 165, 250, 0.2);">
+                                -
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Aportes de Electrólitos -->
+                <div class="card">
+                    <h2 class="card-title" style="color: var(--primary);">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>Aportes de Electrólitos</span>
+                    </h2>
+                    <div class="form-grid-2">
+                        <div class="input-group">
+                            <label for="na-aportes">Sodio (Na+)</label>
+                            <div class="input-row">
+                                <input type="number" id="na-aportes" class="calc-input" placeholder="Ej: 2.0" min="0" max="6" step="0.5" value="2.0">
+                                <span class="input-unit">mEq/kg/d</span>
+                            </div>
+                        </div>
+                        <div class="input-group">
+                            <label for="k-aportes">Potasio (K+)</label>
+                            <div class="input-row">
+                                <input type="number" id="k-aportes" class="calc-input" placeholder="Ej: 2.0" min="0" max="3" step="0.5" value="2.0">
+                                <span class="input-unit">mEq/kg/d</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botón para pasar a la vista de resultados -->
+                <button id="btn-show-results" class="btn-calculate">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                    <span>Calcular y Ver Resultados</span>
+                </button>
+
+            </section>
+        </div>
+
+        <!-- PANTALLA 2: VALORES DE RESULTADOS -->
+        <div id="panel-resultados" class="panel-container">
+            <section class="result-column">
+
+                <div class="results-sheet">
+                    <div class="results-header">
+                        <h2>
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                            Reporte de Guardia Basal
+                        </h2>
+                    </div>
+
+                    <div class="results-content">
+                        <div class="result-row">
+                            <div class="result-info">
+                                <span class="result-title">Volumen Hídrico Total</span>
+                                <span class="result-desc">Aporte de agua estimado por peso</span>
+                            </div>
+                            <span class="result-data" id="res-vol-total">0.0 mL</span>
+                        </div>
+
+                        <div class="result-row">
+                            <div class="result-info">
+                                <span class="result-title">- Aporte Enteral (Leche)</span>
+                                <span class="result-desc" id="res-leche-pct-label">0% del total hídrico</span>
+                            </div>
+                            <span class="result-data text-warning" id="res-vol-leche">0.0 mL</span>
+                        </div>
+
+                        <div class="result-row">
+                            <div class="result-info">
+                                <span class="result-title">- Medicamentos a Restar</span>
+                                <span class="result-desc">Antibióticos + Gluconato de Calcio</span>
+                            </div>
+                            <span class="result-data text-warning" id="res-vol-meds">0.0 mL</span>
+                        </div>
+
+                        <div class="result-row highlight-row">
+                            <div class="result-info">
+                                <span class="result-title" style="color:var(--primary); font-weight:700;">Líquidos Basales Netos</span>
+                                <span class="result-desc" style="color:var(--text-muted);">Volumen de dextrosa para infusión</span>
+                            </div>
+                            <span class="result-data" id="res-vol-neto">0.0 mL</span>
+                        </div>
+
+                        <div class="result-row">
+                            <div class="result-info">
+                                <span class="result-title">Velocidad de Infusión</span>
+                                <span class="result-desc">Tasa por bomba de infusión</span>
+                            </div>
+                            <span class="result-data" id="res-vel-hora">0.0 mL/h</span>
+                        </div>
+
+                        <div class="result-row">
+                            <div class="result-info">
+                                <span class="result-title">Tasa de Infusión de Glucosa (TIG)</span>
+                                <span class="result-desc">Aporte de glucosa por minuto</span>
+                            </div>
+                            <div class="tig-container">
+                                <span class="result-data" id="res-tig">0.00 mg/kg/min</span>
+                                <span id="tig-status-badge" class="tig-badge normal">Estable</span>
+                            </div>
+                        </div>
+
+                        <div class="result-row">
+                            <div class="result-info">
+                                <span class="result-title">Sodio Basal (Na+)</span>
+                                <span class="result-desc" id="res-na-desc">Aporte diario total calculado</span>
+                            </div>
+                            <span class="result-data" id="res-na">0.0 mEq/d</span>
+                        </div>
+
+                        <div class="result-row">
+                            <div class="result-info">
+                                <span class="result-title">Potasio Basal (K+)</span>
+                                <span class="result-desc" id="res-k-desc">Aporte diario total calculado</span>
+                            </div>
+                            <span class="result-data" id="res-k">0.0 mEq/d</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indicación Médica Sugerida Card -->
+                <div class="card" id="prescriptionCard" style="margin-top: 16px;">
+                    <h2 class="card-title" style="color: var(--primary);">
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align: middle; margin-right: 4px;"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        <span>Indicación Médica Sugerida</span>
+                    </h2>
+                    <div class="info-box" style="margin-top: 8px;">
+                        <div style="display:flex; align-items:flex-start; gap:8px; width: 100%;">
+                            <div id="medicalIndicationText" style="font-family: monospace; font-size:0.8rem; line-height:1.4; color: var(--text-primary); background-color: var(--input-bg); padding: 10px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); white-space: pre-wrap; word-break: break-word; flex: 1;">-</div>
+                            <button id="copyIndicationBtn" class="btn btn-primary" onclick="copyIndicationToClipboard()" style="flex-shrink:0; padding:8px 12px; font-size:0.8rem; height: auto;">
+                                <span id="copyBtnText">Copiar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="alerts"></div>
+
+                <!-- Botón de retorno para ajustar parámetros -->
+                <button id="btn-back-inputs" class="btn-back-edit">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    <span>Volver a Editar Parámetros</span>
+                </button>
+
+            </section>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>NICU_Calc 0.2</p>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="liquidos_guardia.js"></script>
+</body>
+</html>

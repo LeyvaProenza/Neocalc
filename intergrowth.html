@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="NeoCalc IESS — Percentiles de Crecimiento del Recién Nacido según Curvas INTERGROWTH-21st.">
-    <title>NeoCalc IESS — Percentiles Intergrowth-21</title>
+    <meta name="description" content="NICU_Calc — Percentiles de Crecimiento del Recién Nacido según Curvas INTERGROWTH-21st.">
+    <title>NICU_Calc — Percentiles Intergrowth-21</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         .unit-toggle-group {
@@ -186,6 +186,90 @@
                 min-height: 44px !important;
             }
         }
+
+        /* SVG Chart styles */
+        .chart-wrapper {
+            position: relative;
+            width: 100%;
+            height: 320px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        @media (max-width: 600px) {
+            .chart-wrapper {
+                height: 245px;
+            }
+        }
+        @media (max-width: 400px) {
+            .chart-wrapper {
+                height: 215px;
+            }
+        }
+        .svg-chart {
+            width: 100%;
+            height: 100%;
+        }
+        .grid-line {
+            stroke: var(--border-color);
+            stroke-dasharray: 4,4;
+            opacity: 0.35;
+        }
+        .axis-line {
+            stroke: var(--text-primary);
+            stroke-width: 1.5;
+        }
+        .axis-label {
+            font-size: 9px;
+            fill: var(--text-secondary);
+            font-family: inherit;
+        }
+        .curve-shading {
+            fill: var(--primary-light);
+            opacity: 0.6;
+        }
+        .curve-p50 {
+            stroke: var(--primary);
+            stroke-width: 2.5;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .curve-p10 {
+            stroke: var(--danger);
+            stroke-width: 1.5;
+            stroke-dasharray: 4,4;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .curve-p90 {
+            stroke: var(--success);
+            stroke-width: 1.5;
+            stroke-dasharray: 4,4;
+            fill: none;
+            stroke-linecap: round;
+        }
+        .patient-dot {
+            cursor: default;
+        }
+        .patient-dot-outer {
+            fill: none;
+            stroke-width: 2;
+        }
+        .patient-dot-pulse {
+            animation: pulse 2.5s infinite;
+        }
+        @keyframes pulse {
+            0% {
+                r: 6px;
+                opacity: 0.7;
+            }
+            100% {
+                r: 16px;
+                opacity: 0;
+            }
+        }
     </style>
 </head>
 <body>
@@ -198,16 +282,11 @@
                 </svg>
             </a>
             <div>
-                <h1 class="header-title-inner">NeoCalc IESS</h1>
+                <h1 class="header-title-inner">NICU_Calc</h1>
                 <p class="header-subtitle-inner">Percentiles Recién Nacido (INTERGROWTH-21st)</p>
             </div>
         </div>
         <div class="header-controls">
-            <a href="configuracion.html" class="theme-btn" aria-label="Configuración" style="text-decoration:none;">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-                </svg>
-            </a>
             <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
         </div>
     </header>
@@ -221,36 +300,25 @@
         <!-- Input Column -->
         <section class="input-column">
             
-            <!-- Patient Parameters Card -->
+            <!-- Datos del Paciente Card -->
             <div class="card">
                 <h2 class="card-title">
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
-                    <span>Datos del Neonato</span>
+                    <span>Datos del Paciente</span>
                 </h2>
-                
-                <div class="input-group">
-                    <label>Sexo del Neonato</label>
-                    <div class="unit-toggle-group" style="margin-top: 4px;">
-                        <button type="button" id="sexM" class="unit-btn active">Masculino (M)</button>
-                        <button type="button" id="sexF" class="unit-btn">Femenino (F)</button>
-                    </div>
+                <div class="patient-info-line" id="patientInfoDisplay">
+                    Cargando datos del paciente...
                 </div>
-
-                <div class="form-grid-2 margin-top-10">
-                    <div class="input-group">
-                        <label for="egWeeks">Edad Gestacional (Semanas)</label>
-                        <div class="input-row">
-                            <input type="number" id="egWeeks" class="calc-input" min="24" max="42" value="38">
-                            <span class="input-unit">sem</span>
-                        </div>
-                    </div>
-                    <div class="input-group">
-                        <label for="egDays">Días Adicionales</label>
-                        <div class="input-row">
-                            <input type="number" id="egDays" class="calc-input" min="0" max="6" value="0">
-                            <span class="input-unit">días</span>
-                        </div>
-                    </div>
+                <!-- Hidden fields to keep original script working -->
+                <input type="hidden" id="egWeeks" value="38">
+                <input type="hidden" id="egDays" value="0">
+                <input type="hidden" id="weightInput" value="3200">
+                
+                <!-- Keeps DOM selectors in JS from throwing errors -->
+                <div style="display:none">
+                    <button type="button" id="sexM"></button>
+                    <button type="button" id="sexF"></button>
+                    <span id="weightKgDisplay">3.20</span>
                 </div>
             </div>
 
@@ -262,23 +330,6 @@
                 </h2>
                 
                 <div class="form-grid-2">
-                    <div class="input-group">
-                        <label for="weightInput">Peso al Nacer</label>
-                        <div class="input-row">
-                            <input type="number" id="weightInput" class="calc-input" min="100" max="6000" step="10" value="3200">
-                            <span class="input-unit">g</span>
-                        </div>
-                    </div>
-                    <div class="input-group" style="opacity: 0.85;">
-                        <label>Peso en Kilogramos</label>
-                        <div class="input-row">
-                            <span id="weightKgDisplay" class="calc-input" style="display:flex;align-items:center;background:var(--bg-primary);border-color:transparent;font-weight:600;">3.20</span>
-                            <span class="input-unit">kg</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="form-grid-2 margin-top-10">
                     <div class="input-group">
                         <label for="lengthInput">Longitud / Talla</label>
                         <div class="input-row">
@@ -438,7 +489,39 @@
                         </div>
                     </div>
                 </div>
+            </div>
 
+            <!-- SVG Curves Card -->
+            <div class="card">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18"/><path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"/>
+                    </svg>
+                    <span>Curva de Crecimiento Intergrowth-21</span>
+                </h2>
+
+                <div class="unit-toggle-group" style="margin-top: 4px; margin-bottom: 10px;">
+                    <button type="button" id="tab_weight" class="unit-btn active" onclick="switchChartTab('weight')">Peso</button>
+                    <button type="button" id="tab_stature" class="unit-btn" onclick="switchChartTab('stature')">Talla</button>
+                    <button type="button" id="tab_head_circumference" class="unit-btn" onclick="switchChartTab('head_circumference')">PC</button>
+                </div>
+
+                <div class="chart-wrapper">
+                    <svg class="svg-chart" id="intergrowthChart" viewBox="0 0 600 320">
+                        <!-- Content generated dynamically -->
+                    </svg>
+                </div>
+
+                <div style="display:flex; justify-content:center; gap:20px; font-size:0.75rem; margin-top:10px; font-weight:600; color:var(--text-secondary);">
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span style="display:inline-block; width:12px; height:12px; background:var(--primary-light); border:1.5px solid var(--primary); border-radius:3px;"></span>
+                        <span>Percentil 50 (Mediana)</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <span style="display:inline-block; width:12px; height:0px; border-top:2px dashed var(--danger);"></span>
+                        <span>Percentil 10 / 90</span>
+                    </div>
+                </div>
             </div>
 
         </section>

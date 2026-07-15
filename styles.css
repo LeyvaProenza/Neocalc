@@ -75,133 +75,142 @@ html {
     --glass-border: rgba(255, 255, 255, 0.03);
 }
 
-[data-theme="teal"] {
-    --bg-primary: #ecfdf5;
-    --bg-secondary: #ffffff;
-    --bg-card: rgba(255, 255, 255, 0.88);
-    
-    --primary: #0d9488;
-    --primary-hover: #0f766e;
-    --primary-light: rgba(13, 148, 136, 0.08);
-    
-    --success: #059669;
-    --success-light: rgba(5, 150, 105, 0.08);
-    --warning: #d97706;
-    --warning-light: rgba(217, 119, 6, 0.08);
-    --danger: #dc2626;
-    --danger-light: rgba(220, 38, 38, 0.08);
-    
-    --text-primary: #0f172a;
-    --text-secondary: #475569;
-    --text-muted: #64748b;
-    
-    --border-color: #a7f3d0;
-    --input-bg: #f0fdfa;
-    --input-focus-border: #14b8a6;
-    
-    --card-shadow: 0 4px 20px -2px rgba(13, 148, 136, 0.06), 0 2px 6px -1px rgba(13, 148, 136, 0.03);
-    --glass-shadow: 0 8px 32px 0 rgba(13, 148, 136, 0.04);
-    --glass-border: rgba(255, 255, 255, 0.7);
+/* --- TEMAS DE ACCESIBILIDAD / DALTONISMO MODULARES --- */
+
+/* 1. Protanopía (daltonismo rojo) */
+[data-accessibility="protanopia"] {
+    --primary: #0969da;
+    --primary-hover: #0550ae;
+    --primary-light: rgba(9, 105, 218, 0.08);
+    --success: #2188ff;
+    --success-light: rgba(33, 136, 255, 0.08);
+    --warning: #b07d00;
+    --warning-light: rgba(176, 125, 0, 0.08);
+    --danger: #e36209;
+    --danger-light: rgba(227, 98, 9, 0.08);
+}
+[data-theme="dark"][data-accessibility="protanopia"] {
+    --primary: #38bdf8;
+    --success: #58a6ff;
+    --success-light: rgba(88, 166, 255, 0.08);
+    --warning: #d29922;
+    --warning-light: rgba(210, 153, 34, 0.08);
+    --danger: #f78166;
+    --danger-light: rgba(247, 129, 102, 0.08);
 }
 
-[data-theme="teal"] body::before {
-    background: radial-gradient(circle at 50% -20%, rgba(13, 148, 136, 0.07) 0%, transparent 60%);
+/* 2. Deuteranopía (daltonismo verde) */
+[data-accessibility="deuteranopia"] {
+    --primary: #0969da;
+    --primary-hover: #0550ae;
+    --primary-light: rgba(9, 105, 218, 0.08);
+    --success: #8f5df4;
+    --success-light: rgba(143, 93, 244, 0.08);
+    --warning: #b07d00;
+    --warning-light: rgba(176, 125, 0, 0.08);
+    --danger: #e36209;
+    --danger-light: rgba(227, 98, 9, 0.08);
+}
+[data-theme="dark"][data-accessibility="deuteranopia"] {
+    --primary: #38bdf8;
+    --success: #bc8cff;
+    --success-light: rgba(188, 140, 255, 0.08);
+    --warning: #d29922;
+    --warning-light: rgba(210, 153, 34, 0.08);
+    --danger: #f78166;
+    --danger-light: rgba(247, 129, 102, 0.08);
 }
 
-[data-theme="sunset"] {
-    --bg-primary: #fffbeb;
-    --bg-secondary: #fffcf0;
-    --bg-card: rgba(255, 252, 240, 0.88);
-    
-    --primary: #b45309;
-    --primary-hover: #92400e;
-    --primary-light: rgba(180, 83, 9, 0.08);
-    
-    --success: #65a30d;
-    --success-light: rgba(101, 163, 13, 0.08);
-    --warning: #ca8a04;
-    --warning-light: rgba(202, 138, 4, 0.08);
-    --danger: #dc2626;
-    --danger-light: rgba(220, 38, 38, 0.08);
-    
-    --text-primary: #1c1917;
-    --text-secondary: #57534e;
-    --text-muted: #78716c;
-    
-    --border-color: #fed7aa;
-    --input-bg: #fff7ed;
-    --input-focus-border: #f97316;
-    
-    --card-shadow: 0 4px 20px -2px rgba(180, 83, 9, 0.06), 0 2px 6px -1px rgba(180, 83, 9, 0.03);
-    --glass-shadow: 0 8px 32px 0 rgba(180, 83, 9, 0.04);
-    --glass-border: rgba(255, 255, 255, 0.7);
-}
-
-[data-theme="sunset"] body::before {
-    background: radial-gradient(circle at 50% -20%, rgba(180, 83, 9, 0.06) 0%, transparent 60%);
-}
-
-[data-theme="highcontrast"] {
+/* 3. Alto Contraste */
+[data-accessibility="highcontrast"] {
     --bg-primary: #ffffff;
     --bg-secondary: #ffffff;
     --bg-card: #ffffff;
-    
-    --primary: #0030a0;
-    --primary-hover: #002070;
-    --primary-light: rgba(0, 48, 160, 0.08);
-    
-    --success: #007a3d;
-    --success-light: rgba(0, 122, 61, 0.08);
-    --warning: #8e5a00;
-    --warning-light: rgba(142, 90, 0, 0.08);
-    --danger: #c00000;
-    --danger-light: rgba(192, 0, 0, 0.08);
-    
+    --primary: #002080;
+    --primary-hover: #001050;
+    --primary-light: rgba(0, 32, 128, 0.08);
+    --success: #005000;
+    --success-light: rgba(0, 80, 0, 0.08);
+    --warning: #604000;
+    --warning-light: rgba(96, 64, 0, 0.08);
+    --danger: #800000;
+    --danger-light: rgba(128, 0, 0, 0.08);
     --text-primary: #000000;
-    --text-secondary: #1a1a1a;
+    --text-secondary: #111111;
     --text-muted: #333333;
-    
     --border-color: #000000;
     --input-bg: #ffffff;
-    --input-focus-border: #0030a0;
-    
-    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    --glass-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --input-focus-border: #002080;
+    --card-shadow: none;
+    --glass-shadow: none;
     --glass-border: #000000;
 }
-
-[data-theme="highcontrast"] body::before {
+[data-accessibility="highcontrast"] body::before {
     display: none;
 }
-
-[data-theme="highcontrast"] .card:hover {
+[data-accessibility="highcontrast"] .card,
+[data-accessibility="highcontrast"] .portal-card,
+[data-accessibility="highcontrast"] input,
+[data-accessibility="highcontrast"] select,
+[data-accessibility="highcontrast"] .theme-btn,
+[data-accessibility="highcontrast"] .header-back-btn {
+    border: 2px solid #000000 !important;
+    box-shadow: none !important;
+}
+[data-accessibility="highcontrast"] .card:hover {
     border-color: #000000 !important;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2) !important;
+}
+[data-accessibility="highcontrast"] .card-title {
+    border-bottom: 2px solid #000000 !important;
+}
+[data-accessibility="highcontrast"] .btn-primary {
+    background-color: #000000 !important;
+    color: #ffffff !important;
+    border: 2px solid #000000 !important;
+}
+[data-accessibility="highcontrast"] .btn-primary:hover {
+    background-color: #333333 !important;
 }
 
-[data-theme="highcontrast"] .card-title {
-    border-bottom-color: #000000;
+[data-theme="dark"][data-accessibility="highcontrast"] {
+    --bg-primary: #000000;
+    --bg-secondary: #000000;
+    --bg-card: #000000;
+    --primary: #80b0ff;
+    --primary-hover: #b0d0ff;
+    --primary-light: rgba(128, 176, 255, 0.08);
+    --success: #80ff80;
+    --success-light: rgba(128, 255, 128, 0.08);
+    --warning: #ffff80;
+    --warning-light: rgba(255, 255, 128, 0.08);
+    --danger: #ff8080;
+    --danger-light: rgba(255, 128, 128, 0.08);
+    --text-primary: #ffffff;
+    --text-secondary: #eeeeee;
+    --text-muted: #cccccc;
+    --border-color: #ffffff;
+    --input-bg: #000000;
+    --input-focus-border: #80b0ff;
+    --glass-border: #ffffff;
 }
-
-[data-theme="highcontrast"] .btn-primary {
-    background-color: #000000;
-    color: #ffffff;
+[data-theme="dark"][data-accessibility="highcontrast"] .card,
+[data-theme="dark"][data-accessibility="highcontrast"] .portal-card,
+[data-theme="dark"][data-accessibility="highcontrast"] input,
+[data-theme="dark"][data-accessibility="highcontrast"] select,
+[data-theme="dark"][data-accessibility="highcontrast"] .theme-btn,
+[data-theme="dark"][data-accessibility="highcontrast"] .header-back-btn {
+    border: 2px solid #ffffff !important;
 }
-
-[data-theme="highcontrast"] .btn-primary:hover {
-    background-color: #333333;
+[data-theme="dark"][data-accessibility="highcontrast"] .card-title {
+    border-bottom: 2px solid #ffffff !important;
 }
-
-[data-theme="highcontrast"] .theme-btn, [data-theme="highcontrast"] .header-back-btn {
-    border-color: #000000;
+[data-theme="dark"][data-accessibility="highcontrast"] .btn-primary {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    border: 2px solid #ffffff !important;
 }
-
-[data-theme="highcontrast"] input, [data-theme="highcontrast"] select {
-    border-color: #000000;
-}
-
-[data-theme="highcontrast"] .portal-card {
-    border-color: #000000;
+[data-theme="dark"][data-accessibility="highcontrast"] .btn-primary:hover {
+    background-color: #eeeeee !important;
 }
 
 * {
@@ -863,7 +872,7 @@ header p {
     background-color: var(--input-bg);
     border: 1px solid var(--border-color);
     color: var(--text-primary);
-    padding: 8px 12px;
+    padding: 11px 12px;
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: 0.88rem;
@@ -1233,7 +1242,7 @@ table.recipe-table tr.lipid-row {
 }
 
 .btn {
-    padding: 8px 16px;
+    padding: 11px 16px;
     border-radius: var(--radius-sm);
     font-family: inherit;
     font-size: 0.85rem;
@@ -3011,3 +3020,45 @@ footer {
         display: none !important;
     }
 }
+
+/* Patient Info Display Line */
+.patient-info-line {
+    background: var(--primary-light);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.9rem;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    text-align: center;
+    margin: 0.25rem 0;
+    transition: var(--transition);
+}
+
+.patient-info-line strong {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.mobile-section-divider {
+    display: none;
+}
+
+@media screen and (max-width: 768px) {
+    .mobile-section-divider {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--text-secondary);
+        margin: 1.5rem 0 0.8rem;
+        padding-left: 0.5rem;
+        border-left: 3px solid var(--primary);
+    }
+}
+

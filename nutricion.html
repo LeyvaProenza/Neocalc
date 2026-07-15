@@ -21,17 +21,12 @@
             </a>
             <div>
                 <h1 class="header-title-inner">
-                    NeoCalc IESS
+                    NICU_Calc
                 </h1>
                 <p class="header-subtitle-inner">Calculadora de Nutrición Parenteral en Neonatología</p>
             </div>
         </div>
         <div class="header-controls">
-            <a href="configuracion.html" class="theme-btn" aria-label="Configuración" style="text-decoration:none;">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-                </svg>
-            </a>
             <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
         </div>
     </header>
@@ -54,24 +49,16 @@
                     </svg>
                     <span data-translate="titlePatientData">Datos del Paciente</span>
                 </h2>
-                <div class="form-grid-3">
-                    <div class="input-group">
-                        <label for="pacienteNombre" data-translate="lblPatientName">Nombre Completo</label>
-                        <input type="text" id="pacienteNombre" class="calc-input"
-                            data-translate-placeholder="patientNamePlaceholder" placeholder="Nombre del neonato">
-                    </div>
-                    <div class="input-group">
-                        <label for="pacienteEdad" data-translate="lblPatientAge">Edad / Días</label>
-                        <input type="text" id="pacienteEdad" class="calc-input"
-                            data-translate-placeholder="patientAgePlaceholder" placeholder="Ej: 3 DIAS">
-                    </div>
-                    <div class="input-group hide-mobile">
-                        <label for="pacienteFecha" data-translate="lblPatientDate">Fecha de Registro</label>
-                        <input type="date" id="pacienteFecha" class="calc-input">
-                    </div>
+                <div class="patient-info-line" id="patientInfoDisplay">
+                    Cargando datos del paciente...
                 </div>
+                <input type="hidden" id="pacienteNombre" value="Paciente">
+                <input type="hidden" id="pacienteEdad" value="N/A">
+                <input type="hidden" id="pacienteFecha" value="">
+                <input type="hidden" id="peso" value="1500">
+            </div>
 
-                    <!-- Requerimientos Base Card -->
+            <!-- Requerimientos Base Card -->
             <div class="card">
                 <h2 class="card-title">
                     <svg viewBox="0 0 24 24">
@@ -80,15 +67,7 @@
                     <span data-translate="titleNutritionalReq">Requerimientos Base</span>
                 </h2>
 
-                <div class="form-grid-4">
-                    <div class="input-group">
-                        <label for="peso" data-translate="lblWeight">Peso de Cálculo</label>
-                        <div class="input-row">
-                            <input type="number" id="peso" class="calc-input" step="0.001" value="1.5"
-                                placeholder="0.000">
-                            <span class="input-unit">kg</span>
-                        </div>
-                    </div>
+                <div class="form-grid-3">
                     <div class="input-group">
                         <label for="liqTot" data-translate="lblTotalFluids">Líquidos Totales</label>
                         <div class="input-row">
@@ -240,10 +219,10 @@
                 </div>
                 <div class="form-grid-3 form-grid-margin">
                     <div class="input-group">
-                        <label for="kpo4" data-translate="lblP">Fosfato Potasio (KPO4)</label>
+                        <label for="kpo4" data-translate="lblP">Fósforo (KPO4)</label>
                         <div class="input-row">
-                            <input type="number" id="kpo4" class="calc-input" step="0.1" value="0.0" placeholder="0">
-                            <span class="input-unit">mEq/k/d</span>
+                            <input type="number" id="kpo4" class="calc-input" step="0.1" value="0.0" placeholder="1-2">
+                            <span class="input-unit">mmol/k/d</span>
                         </div>
                     </div>
                     <div class="input-group">
@@ -286,6 +265,7 @@
                     </summary>
                     <ul class="micro-recs-list">
                         <li data-translate="recCalcio"><strong>Calcio:</strong> 100 - 400 mg/kg/día</li>
+                        <li data-translate="recFosforo"><strong>Fósforo:</strong> 1.0 - 2.0 mmol/kg/día (hasta 2.5 en prematuros extremos)</li>
                         <li data-translate="recMagnesio"><strong>Magnesio:</strong> 30 - 60 mg/kg/día</li>
                         <li data-translate="recVitaminas"><strong>Vitaminas:</strong> 1000 - 1500 UI/día (según Vit. A)</li>
                         <li data-translate="recOligo"><strong>Oligoelementos:</strong> &lt;3kg: 400 ug/kg/d; &gt;3kg: 100 ug/kg/d</li>
@@ -595,7 +575,7 @@
     </main>
 
     <footer>
-        <p>Neocalc 0.1</p>
+        <p>NICU_Calc 0.2</p>
     </footer>
 
     <script src="theme.js"></script>

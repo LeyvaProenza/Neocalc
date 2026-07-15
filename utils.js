@@ -48,13 +48,95 @@ function formatShortDate(date) {
 
 function el(id) { return document.getElementById(id); }
 
+function getSharedWeightG() {
+    const shareG = localStorage.getItem("neoCalcShare_weight");
+    if (shareG && !isNaN(parseFloat(shareG))) {
+        return shareG;
+    }
+    return null;
+}
+
+function setSharedWeightG(gValue) {
+    const parsed = parseFloat(gValue);
+    if (isNaN(parsed) || parsed <= 0) return;
+    const g = Math.round(parsed);
+    localStorage.setItem("neoCalcShare_weight", g.toString());
+    localStorage.setItem("neoCalcFenton_weight", g.toString());
+    localStorage.setItem("neoCalcIntergrowth_weight", g.toString());
+    
+    localStorage.setItem("neoCalcWeight_nutricion", g.toString());
+    localStorage.setItem("neoCalcWeight_medicamentos", g.toString());
+    localStorage.setItem("neoCalcWeight_antibioticos", g.toString());
+    localStorage.setItem("neoCalcWeight_infusiones", g.toString());
+}
+
+function getSharedWeeks() {
+    const weeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks");
+    return weeks ? weeks : null;
+}
+
+function setSharedWeeks(weeksVal) {
+    const val = parseInt(weeksVal);
+    if (isNaN(val) || val <= 0) return;
+    localStorage.setItem("neoCalcShare_weeks", val.toString());
+    localStorage.setItem("neoCalcFenton_weeks", val.toString());
+    localStorage.setItem("neoCalcIntergrowth_weeks", val.toString());
+}
+
+// --- Sexo del paciente ---
+function getSharedSex() {
+    return localStorage.getItem("neoCalcShare_sex") || null;
+}
+function setSharedSex(value) {
+    const v = (value || "").toUpperCase();
+    if (v === "M" || v === "F") {
+        localStorage.setItem("neoCalcShare_sex", v);
+        localStorage.setItem("neoCalcFenton_sex", v);
+        localStorage.setItem("neoCalcIntergrowth_sex", v);
+    }
+}
+
+// --- Días de vida (Day of Life) ---
+function getSharedDol() {
+    const v = localStorage.getItem("neoCalcShare_dol");
+    return v !== null ? v : null;
+}
+function setSharedDol(value) {
+    const val = parseInt(value);
+    if (!isNaN(val) && val >= 0) {
+        localStorage.setItem("neoCalcShare_dol", val.toString());
+    } else {
+        localStorage.removeItem("neoCalcShare_dol");
+    }
+}
+
+// --- ID / Nombre del paciente (opcional) ---
+function getSharedPatientId() {
+    return localStorage.getItem("neoCalcShare_id") || "";
+}
+function setSharedPatientId(value) {
+    if (value && value.trim().length > 0) {
+        localStorage.setItem("neoCalcShare_id", value.trim());
+    } else {
+        localStorage.removeItem("neoCalcShare_id");
+    }
+}
+
 function initWeightInput(inputId, storageKey, defaultValue, callback) {
     const input = el(inputId);
     if (!input) return;
-    const saved = localStorage.getItem(storageKey);
-    input.value = saved !== null ? saved : defaultValue;
+    
+    const shared = getSharedWeightG();
+    if (shared !== null) {
+        input.value = shared;
+    } else {
+        input.value = "";
+    }
+    
     input.addEventListener("input", (e) => {
-        localStorage.setItem(storageKey, e.target.value);
+        const val = e.target.value;
+        localStorage.setItem(storageKey, val);
+        setSharedWeightG(val);
         callback();
     });
 }
@@ -86,5 +168,27 @@ function sanitizeInnerText(el, text) {
 
 function safeWeight(val) {
     const parsed = parseFloat(val);
-    return isNaN(parsed) || parsed < 0.1 ? 0 : parsed;
+    return isNaN(parsed) || parsed < 10 ? 0 : parsed / 1000;
+}
+
+function validateGlobalPatientData(requireSex = false) {
+    const weight = getSharedWeightG();
+    const weeks = getSharedWeeks();
+    const dol = getSharedDol();
+    
+    let missing = [];
+    if (!weight) missing.push("Peso");
+    if (!weeks) missing.push("Edad Gest.");
+    if (dol === null || dol === "") missing.push("Edad Posnatal");
+    
+    if (requireSex) {
+        const sex = getSharedSex();
+        if (!sex) missing.push("Sexo");
+    }
+    
+    if (missing.length > 0) {
+        showToast("Error: Faltan datos del paciente (" + missing.join(", ") + ").");
+        return false;
+    }
+    return true;
 }

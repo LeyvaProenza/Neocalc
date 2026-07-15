@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="NICU_Calc Hub — Portal de herramientas de precisión y cálculo clínico en neonatología y pediatría.">
+    <title>NICU_Calc — Hub Clínico</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        html,
+        body {
+            background-color: var(--bg-primary) !important;
+            color: var(--text-primary) !important;
+        }
+
+        header {
+            background-color: var(--bg-secondary) !important;
+            border-bottom: 1px solid var(--border-color) !important;
+        }
+
+        footer {
+            background-color: var(--bg-secondary) !important;
+            border-top: 1px solid var(--border-color) !important;
+        }
+
+        .theme-btn {
+            background-color: var(--input-bg) !important;
+            border-color: var(--border-color) !important;
+            color: var(--text-primary) !important;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .hub-hero {
+            background: linear-gradient(135deg, var(--primary-light) 0%, transparent 60%);
+            border-bottom: 1px solid var(--border-color);
+            padding: 3rem 1.5rem 2rem;
+            text-align: center;
+        }
+
+        .hub-hero h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin: 0 0 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .hub-hero p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .hub-stats {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-top: 1.25rem;
+        }
+
+        .hub-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .hub-stat-val {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .hub-stat-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hub-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        .hub-section-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .hub-section-title::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .hub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .hub-grid.active {
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        }
+
+        .hub-card {
+            text-decoration: none;
+            color: inherit;
+            background: var(--bg-card) !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hub-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), #0d9488);
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .hub-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+            border-color: var(--primary) !important;
+        }
+
+        .hub-card:hover::before {
+            opacity: 1;
+        }
+
+        [data-theme="dark"] .hub-card:hover,
+        [data-theme="teal"] .hub-card:hover,
+        [data-theme="sunset"] .hub-card:hover {
+            box-shadow: 0 8px 24px rgba(56, 189, 248, 0.08);
+        }
+
+        [data-theme="teal"] .hub-card:hover {
+            box-shadow: 0 8px 24px rgba(13, 148, 136, 0.08);
+        }
+
+        [data-theme="sunset"] .hub-card:hover {
+            box-shadow: 0 8px 24px rgba(180, 83, 9, 0.08);
+        }
+
+        .hub-card.disabled {
+            opacity: 0.45;
+            pointer-events: none;
+            filter: grayscale(0.3);
+        }
+
+        .hub-card-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .hub-card:hover .hub-card-icon {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .hub-card h3 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin: 0;
+            color: var(--text-primary);
+            line-height: 1.25;
+        }
+
+        .hub-card p {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+            margin: 0;
+            flex-grow: 1;
+        }
+
+        .hub-card .hub-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.64rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 3px 8px;
+            border-radius: 99px;
+            background: var(--primary-light);
+            color: var(--primary);
+            align-self: flex-start;
+        }
+
+        .hub-card .hub-pill.warn {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        [data-theme="dark"] .hub-card .hub-pill.warn {
+            background: #451a03;
+            color: #fbbf24;
+        }
+
+        .hub-notice {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.9rem 1.15rem;
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .hub-notice-badge {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), #0d9488);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        .hub-notice h4 {
+            margin: 0 0 2px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .hub-notice p {
+            margin: 0;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            line-height: 1.35;
+        }
+
+        .hub-grid.dev-grid.collapsed {
+            display: none;
+        }
+
+        .toggle-arrow.open {
+            transform: rotate(180deg);
+        }
+
+        @media (max-width: 640px) {
+            .hub-hero {
+                display: none !important;
+            }
+
+            .hub-notice {
+                display: none !important;
+            }
+
+            header {
+                padding: 0.4rem 0.75rem !important;
+                min-height: 44px !important;
+            }
+
+            header h1 {
+                font-size: 0.95rem !important;
+            }
+
+            header h1 svg {
+                width: 18px !important;
+                height: 18px !important;
+            }
+
+            header p {
+                display: none !important;
+            }
+
+            .hub-container {
+                padding: 0.75rem 0.35rem !important;
+            }
+
+            .hub-section-title {
+                font-size: 0.7rem !important;
+                margin-top: 0.5rem;
+                margin-bottom: 0.5rem !important;
+                letter-spacing: 0.5px;
+            }
+
+            .hub-grid,
+            .hub-grid.active {
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+                margin-bottom: 0.8rem;
+            }
+
+            .hub-card {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 0.8rem 0.5rem;
+                gap: 0.4rem;
+                border-radius: 12px;
+                min-height: 90px;
+            }
+
+            .hub-card::before {
+                height: 2px;
+            }
+
+            .hub-card h3 {
+                font-size: 0.72rem;
+                line-height: 1.2;
+                margin: 0;
+                text-align: center;
+            }
+
+            .hub-card p {
+                display: none;
+            }
+
+            .hub-card .hub-pill {
+                display: none;
+            }
+
+            .hub-card-icon {
+                width: 28px;
+                height: 28px;
+                border-radius: 8px;
+                margin: 0;
+            }
+
+            .hub-card-icon svg {
+                width: 15px;
+                height: 15px;
+            }
+
+            .hub-grid.dev-grid {
+                margin-bottom: 0.4rem;
+            }
+
+            .footer-disclaimer {
+                font-size: 0.65rem;
+                color: var(--text-muted);
+                line-height: 1.4;
+                background: var(--bg-card);
+                border: 1px solid var(--border-color);
+                border-radius: 8px;
+                padding: 0.6rem 0.8rem;
+                margin-bottom: 1rem;
+                text-align: left;
+            }
+        }
+
+        /* Estilos para Tarjeta de Paciente Activo en el Portal */
+        /* ── Patient bar ── */
+        .hub-patient-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.75rem 1.1rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+        }
+
+        .hub-patient-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.6rem;
+        }
+
+        .hub-patient-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .pbar-field {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .pbar-label {
+            font-size: 0.67rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        /* Sex toggle pills */
+        .sex-toggle {
+            display: flex;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .sex-btn {
+            background: transparent;
+            border: none;
+            padding: 0 10px;
+            height: 32px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+            line-height: 1;
+        }
+
+        .sex-btn:not(:last-child) {
+            border-right: 1px solid var(--border-color);
+        }
+
+        .sex-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Compact number/select inputs */
+        .pbar-input {
+            height: 32px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--input-bg, #fff);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 0 0.45rem;
+            outline: none;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+            -moz-appearance: textfield;
+        }
+
+        .pbar-input::-webkit-outer-spin-button,
+        .pbar-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .pbar-input:focus {
+            border-color: var(--primary);
+        }
+
+        #hub-weight {
+            width: 70px;
+        }
+
+        #hub-weeks {
+            width: 62px;
+        }
+
+        #hub-dol {
+            width: 52px;
+        }
+
+        #hub-id {
+            width: 120px;
+            font-weight: 600;
+        }
+
+        .pbar-unit {
+            font-size: 0.67rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-left: -2px;
+        }
+
+        .pbar-divider {
+            width: 1px;
+            height: 22px;
+            background: var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .hub-patient-footer {
+            margin-top: 0.45rem;
+            font-size: 0.6rem;
+            color: var(--text-muted);
+        }
+
+        .pbar-optional-toggle {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            width: 32px;
+            height: 32px;
+            font-size: 1rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+
+        .pbar-optional-toggle:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .pbar-optional-toggle.open {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .hub-optional-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 0.4rem;
+        }
+
+        @media (max-width: 600px) {
+            .hub-patient-bar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.8rem;
+            }
+
+            .pbar-divider {
+                display: none !important;
+            }
+
+            .pbar-field {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 6px;
+                width: 100%;
+            }
+
+            .pbar-field-eg {
+                grid-column: span 2;
+            }
+
+            .pbar-field-eg-inputs {
+                display: flex;
+                align-items: center;
+                gap: 0.35rem;
+                width: 100%;
+            }
+
+            .pbar-input,
+            .sex-btn {
+                height: 42px !important;
+                font-size: 0.9rem !important;
+            }
+
+            .sex-toggle {
+                width: 100%;
+            }
+
+            .sex-btn {
+                flex: 1;
+            }
+
+            #hub-weight,
+            #hub-dol {
+                width: 100% !important;
+            }
+
+            #hub-weeks {
+                width: 100% !important;
+            }
+
+            #hub-days {
+                width: 70px !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>
+                <svg viewBox="0 0 24 24"
+                    style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:24px;height:24px;">
+                    <rect x="4" y="2" width="16" height="20" rx="2" />
+                    <rect x="7" y="5" width="10" height="4" rx="0.5" />
+                    <circle cx="8.5" cy="12" r="0.8" fill="currentColor" />
+                    <circle cx="12" cy="12" r="0.8" fill="currentColor" />
+                    <circle cx="15.5" cy="12" r="0.8" fill="currentColor" />
+                    <circle cx="8.5" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="12" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="15.5" cy="15.5" r="0.8" fill="currentColor" />
+                    <circle cx="8.5" cy="19" r="0.8" fill="currentColor" />
+                    <line x1="11" y1="19" x2="16" y2="19" stroke="currentColor" stroke-width="1.8" />
+                </svg>
+                NICU_Calc
+            </h1>
+            <p>Portal de Herramientas Clínicas en Neonatología</p>
+        </div>
+        <div class="header-controls">
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <div class="hub-container">
+
+        <!-- Tarjeta de Paciente Activo -->
+        <div class="hub-patient-card">
+            <div class="hub-patient-title">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round" style="color: var(--primary);">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                </svg>
+                <span>Datos del paciente</span>
+            </div>
+            <!-- Barra compacta de datos del paciente -->
+            <div class="hub-patient-bar">
+                <!-- Sexo: toggle pills -->
+                <div class="pbar-field pbar-field-sex">
+                    <span class="pbar-label">Sexo</span>
+                    <div class="sex-toggle" role="group" aria-label="Sexo">
+                        <button type="button" class="sex-btn" id="hub-sex-m" data-val="M">M</button>
+                        <button type="button" class="sex-btn" id="hub-sex-f" data-val="F">F</button>
+                    </div>
+                </div>
+                <div class="pbar-divider"></div>
+                <!-- Peso -->
+                <div class="pbar-field pbar-field-weight">
+                    <span class="pbar-label">Peso</span>
+                    <div style="display: flex; align-items: center; gap: 0.35rem; width: 100%;">
+                        <input type="number" class="pbar-input" id="hub-weight" step="1" min="400" max="9000"
+                            placeholder="1500" inputmode="numeric" pattern="[0-9]*" style="flex: 1;">
+                        <span class="pbar-unit">g</span>
+                    </div>
+                </div>
+                <div class="pbar-divider"></div>
+                <!-- EG -->
+                <div class="pbar-field pbar-field-eg">
+                    <span class="pbar-label">EG</span>
+                    <div class="pbar-field-eg-inputs"
+                        style="display: flex; align-items: center; gap: 0.35rem; width: 100%;">
+                        <select class="pbar-input" id="hub-weeks" style="flex: 1;">
+                            <option value="" disabled selected>—</option>
+                        </select>
+                        <span class="pbar-unit">sem +</span>
+                        <select class="pbar-input" id="hub-days" style="width: 48px;">
+                            <option value="" disabled selected>—</option>
+                            <option value="0">0</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                        </select>
+                        <span class="pbar-unit">días</span>
+                    </div>
+                </div>
+                <div class="pbar-divider"></div>
+                <!-- Día de vida -->
+                <div class="pbar-field pbar-field-dol">
+                    <span class="pbar-label">Edad en días</span>
+                    <input type="number" class="pbar-input" id="hub-dol" min="0" max="365" placeholder="0"
+                        inputmode="numeric" pattern="[0-9]*">
+                </div>
+            </div>
+
+        </div>
+
+        <div class="hub-section-title">Uso Rápido en Guardia / Emergencias</div>
+        <div class="hub-grid active">
+
+            <a href="medicamentos.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path
+                            d="M6 2h12v2H6V2zm0 4h12v2H6V6zm0 4h8v2H6v-2zm-2 4h16c1.1 0 2 .9 2 2v4c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2v-4c0-1.1.9-2 2-2z" />
+                    </svg>
+                </div>
+                <h3>(OK) Medicamentos</h3>
+                <p>Cálculo rápido de la dosis, intervalo y vía de administración. </p>
+            </a>
+
+
+            <a href="antibioticos.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                    </svg>
+                </div>
+                <h3>(OK) Antimicrobianos</h3>
+                <p>Dosificación por edad gestacional, posnatal y peso.</p>
+            </a>
+
+            <a href="infusiones.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path
+                            d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                    </svg>
+                </div>
+                <h3>(OK) Infusiones Continuas</h3>
+                <p>Matriz interactiva de sedación, vasoactivos y anticonvulsivantes.</p>
+            </a>
+
+            <a href="insulina.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path
+                            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z" />
+                    </svg>
+                </div>
+                <h3>(OK) Infusión de Insulina</h3>
+                <p>Calculadora de insulina para el tratamiento de hiperglicemia e hiperpotasemia.</p>
+            </a>
+
+            <a href="liquidos_guardia.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z" />
+                    </svg>
+                </div>
+                <h3>(en desarrollo) Líquidos Rápido</h3>
+                <p>Cálculo rápido de aportes hídricos y electrólitos.</p>
+            </a>
+
+            <a href="tension.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+                        stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 12l3-3" />
+                    </svg></div>
+                <h3>(OK) Tensión Arterial</h3>
+                <p>Clasificación de PA según percentiles de edad gestacional.</p>
+            </a>
+
+            <a href="scores.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round">
+                        <path d="M9 11l3 3L22 4" />
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                </div>
+                <h3>Scores Neonatales (usar con cuidado)</h3>
+                <p>APGAR, Silverman-Andersen, Downes, NIPS...</p>
+            </a>
+
+        </div>
+
+        <div class="hub-section-title" style="margin-top: 2rem;">Planificación Clínica e Historial</div>
+        <div class="hub-grid active">
+
+            <a href="nutricion.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path
+                            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" />
+                    </svg>
+                </div>
+                <h3>Nutrición Parenteral</h3>
+                <p>Formulación completa de NPT Neonatal: balance de líquidos, macronutrientes, osmolaridad y solubilidad
+                    Ca/P.</p>
+            </a>
+
+            <a href="liquidos.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z" />
+                    </svg>
+                </div>
+                <h3>Manejo de Líquidos / VIG</h3>
+                <p>Cálculo de velocidad de infusión de glucosa, metas hídricas y electrólitos con alertas de seguridad
+                    (Gomella).</p>
+            </a>
+
+            <a href="glucosa.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2-6-4.8-6 4.8 2.4-7.2-6-4.8h7.6z" />
+                    </svg>
+                </div>
+                <h3>Mezclas de Glucosa</h3>
+                <p>Doble mezcla con algoritmo de bracketing o prioridad de stock de dextrosas.</p>
+            </a>
+
+            <a href="bilirrubina.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    </svg>
+                </div>
+                <h3>Hiperbilirrubinemia (NICE)</h3>
+                <p>Umbrales de fototerapia y exanguinotransfusión según curvas NICE CG98.</p>
+            </a>
+
+            <a href="bilirrubina_aap.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5" />
+                        <line x1="12" y1="1" x2="12" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="23" />
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                    </svg>
+                </div>
+                <h3>Hiperbilirrubinemia (AAP 2022)</h3>
+                <p>Nuevas curvas de fototerapia, escalación y exanguinotransfusión según guías de la AAP 2022.</p>
+            </a>
+
+            <a href="intergrowth.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 20V10M12 20V4M6 20v-6" />
+                    </svg>
+                </div>
+                <h3>Curvas Intergrowth-21</h3>
+                <p>Percentiles de peso, longitud y perímetro cefálico al nacer para prematuros y a término.</p>
+            </a>
+
+            <a href="fenton.html" class="hub-card" data-requires-patient="true">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18" />
+                        <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3" />
+                    </svg>
+                </div>
+                <h3>Curvas de Fenton</h3>
+                <p>Percentiles y Z-scores para recién nacidos prematuros desde las 22 hasta las 50 semanas.</p>
+            </a>
+
+            <!--
+            <a href="ballard.html" class="hub-card">
+                <div class="hub-card-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                <h3>Edad Gestacional (Ballard)</h3>
+                <p>Estimación por criterios físicos y neuromusculares con imágenes interactivas.</p>
+            </a>
+            -->
+
+
+        </div>
+
+        <div class="hub-section-title" style="margin-top: 2rem;">Ajustes del Sistema</div>
+        <div class="hub-grid active">
+            <a href="configuracion.html" class="hub-card">
+                <div class="hub-card-icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path
+                            d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z" />
+                    </svg>
+                </div>
+                <h3>Configuración de la Suite</h3>
+                <p>Personalización de la base de datos de medicamentos, dosis sugeridas y parámetros globales.</p>
+            </a>
+        </div>
+
+        <footer>
+            <p>NICU_Calc 0.2</p>
+        </footer>
+
+        <script src="theme.js"></script>
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const inputWeight = document.getElementById("hub-weight");
+                const inputWeeks = document.getElementById("hub-weeks");
+                const inputDays = document.getElementById("hub-days");
+                const inputDol = document.getElementById("hub-dol");
+                const sexBtns = document.querySelectorAll(".sex-btn");
+
+                // ── Estado de sexo compartido ─────────────────────────────────
+                let currentSexVal = localStorage.getItem("neoCalcShare_sex") || "";
+                function applySexActive(val) {
+                    sexBtns.forEach(b => b.classList.toggle("active", b.dataset.val === val));
+                }
+                applySexActive(currentSexVal);
+                sexBtns.forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        currentSexVal = btn.dataset.val;
+                        applySexActive(currentSexVal);
+                        saveSex();
+                    });
+                });
+                function saveSex() {
+                    if (currentSexVal === "M" || currentSexVal === "F") {
+                        localStorage.setItem("neoCalcShare_sex", currentSexVal);
+                        localStorage.setItem("neoCalcFenton_sex", currentSexVal);
+                        localStorage.setItem("neoCalcIntergrowth_sex", currentSexVal);
+                    } else {
+                        localStorage.removeItem("neoCalcShare_sex");
+                        localStorage.removeItem("neoCalcFenton_sex");
+                        localStorage.removeItem("neoCalcIntergrowth_sex");
+                    }
+                }
+
+                // ── Peso (gramos en pantalla e internamente) ──────────────────
+                if (inputWeight) {
+                    const savedG = localStorage.getItem("neoCalcShare_weight") || localStorage.getItem("neoCalcFenton_weight");
+                    inputWeight.value = savedG ? savedG : "";
+                    inputWeight.addEventListener("input", saveWeight);
+                }
+                function saveWeight() {
+                    const wG = parseInt(inputWeight?.value) || 0;
+                    const wKg = wG / 1000;
+                    if (wG > 0) {
+                        localStorage.setItem("neoCalcShare_weight", wG);
+                        localStorage.setItem("neoCalcFenton_weight", wG);
+                        localStorage.setItem("neoCalcIntergrowth_weight", wG);
+                        localStorage.setItem("neoCalcWeight_nutricion", wG.toString());
+                        localStorage.setItem("neoCalcWeight_medicamentos", wG.toString());
+                        localStorage.setItem("neoCalcWeight_antibioticos", wG.toString());
+                        localStorage.setItem("neoCalcWeight_infusiones", wG.toString());
+                    } else {
+                        ["neoCalcShare_weight", "neoCalcFenton_weight", "neoCalcIntergrowth_weight",
+                            "neoCalcWeight_nutricion", "neoCalcWeight_medicamentos",
+                            "neoCalcWeight_antibioticos", "neoCalcWeight_infusiones"].forEach(k => localStorage.removeItem(k));
+                    }
+                }
+
+                // ── EG Semanas (22–44 sem) ────────────────────────────────────
+                if (inputWeeks) {
+                    const savedWk = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "";
+                    inputWeeks.innerHTML = "";
+                    const emptyOpt = document.createElement("option");
+                    emptyOpt.value = "";
+                    emptyOpt.textContent = "—";
+                    emptyOpt.disabled = true;
+                    if (!savedWk) emptyOpt.selected = true;
+                    inputWeeks.appendChild(emptyOpt);
+                    for (let w = 22; w <= 44; w++) {
+                        const opt = document.createElement("option");
+                        opt.value = String(w);
+                        opt.textContent = w === 44 ? "≥44" : String(w);
+                        inputWeeks.appendChild(opt);
+                    }
+                    if (savedWk) {
+                        inputWeeks.value = savedWk;
+                    }
+                    inputWeeks.addEventListener("change", () => {
+                        const wk = parseInt(inputWeeks.value) || 0;
+                        if (wk > 0) {
+                            localStorage.setItem("neoCalcShare_weeks", wk);
+                            localStorage.setItem("neoCalcFenton_weeks", wk);
+                            localStorage.setItem("neoCalcIntergrowth_weeks", wk);
+                        } else {
+                            localStorage.removeItem("neoCalcShare_weeks");
+                            localStorage.removeItem("neoCalcFenton_weeks");
+                            localStorage.removeItem("neoCalcIntergrowth_weeks");
+                        }
+                    });
+                }
+
+                // ── EG Días (0–6 días) ────────────────────────────────────────
+                if (inputDays) {
+                    const savedDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
+                    if (savedDays) {
+                        inputDays.value = savedDays;
+                    }
+                    inputDays.addEventListener("change", () => {
+                        const d = inputDays.value;
+                        if (d !== "") {
+                            const dVal = parseInt(d) || 0;
+                            localStorage.setItem("neoCalcShare_days", dVal);
+                            localStorage.setItem("neoCalcFenton_days", dVal);
+                            localStorage.setItem("neoCalcIntergrowth_days", dVal);
+                        } else {
+                            localStorage.removeItem("neoCalcShare_days");
+                            localStorage.removeItem("neoCalcFenton_days");
+                            localStorage.removeItem("neoCalcIntergrowth_days");
+                        }
+                    });
+                }
+
+                // ── Días de nacido (Edad Posnatal) ────────────────────────────
+                if (inputDol) {
+                    const savedDol = localStorage.getItem("neoCalcShare_dol");
+                    inputDol.value = savedDol !== null ? savedDol : "";
+                    inputDol.addEventListener("input", () => {
+                        const d = parseInt(inputDol.value);
+                        if (inputDol.value !== "" && !isNaN(d) && d >= 0)
+                            localStorage.setItem("neoCalcShare_dol", d);
+                        else
+                            localStorage.removeItem("neoCalcShare_dol");
+                    });
+                }
+                // ── Interceptar acceso a calculadoras restringidas ─────────────
+                const restrictedLinks = document.querySelectorAll('a[data-requires-patient="true"]');
+                restrictedLinks.forEach(link => {
+                    link.addEventListener('click', (e) => {
+                        const w = localStorage.getItem("neoCalcShare_weight");
+                        const wk = localStorage.getItem("neoCalcShare_weeks");
+                        const dol = localStorage.getItem("neoCalcShare_dol");
+                        
+                        let missing = [];
+                        if (!w) missing.push("Peso");
+                        if (!wk) missing.push("Edad Gestacional");
+                        if (dol === null) missing.push("Edad en días");
+                        
+                        if (missing.length > 0) {
+                            e.preventDefault();
+                            alert("ACCESO DENEGADO:\nFaltan datos críticos del paciente (" + missing.join(", ") + ").\n\nPor favor, complete los datos en la tarjeta superior antes de ingresar a la calculadora.");
+                            
+                            // Resaltar visualmente la tarjeta de paciente
+                            const pCard = document.querySelector('.hub-patient-card');
+                            if (pCard) {
+                                pCard.style.transition = "transform 0.1s, box-shadow 0.1s";
+                                pCard.style.transform = "scale(1.02)";
+                                pCard.style.boxShadow = "0 0 15px var(--danger)";
+                                setTimeout(() => {
+                                    pCard.style.transform = "scale(1)";
+                                    pCard.style.boxShadow = "0 1px 3px rgba(0,0,0,0.02)";
+                                }, 350);
+                            }
+                        }
+                    });
+                });
+            });
+        </script>
+</body>
+
+</html>

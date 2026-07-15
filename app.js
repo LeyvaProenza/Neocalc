@@ -7,7 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Initialize global patient weight
-    initWeightInput("peso", "neoCalcWeight_nutricion", "1.5", calculate);
+    initWeightInput("peso", "neoCalcWeight_nutricion", "", () => {
+        updatePatientInfoDisplay();
+        calculate();
+    });
 
     // Attach listeners to all inputs to trigger calculations (except peso, handled by initWeightInput)
     const inputs = document.querySelectorAll(".calc-input");
@@ -78,9 +81,48 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Initial patient info display update
+    updatePatientInfoDisplay();
+
     // Run initial calculation with default values
     calculate();
 });
+
+function updatePatientInfoDisplay() {
+    const rawWeight = el("peso")?.value || "";
+    const weightVal = rawWeight !== "" ? parseFloat(rawWeight) / 1000 : 0;
+    const egWeeks = localStorage.getItem("neoCalcShare_weeks") || localStorage.getItem("neoCalcFenton_weeks") || "";
+    const egDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
+    const epnVal = localStorage.getItem("neoCalcShare_dol") || "";
+    
+    // Set hidden fields for NPT copying / metadata compatibility
+    const nameVal = localStorage.getItem("neoCalcShare_id") || "Paciente";
+    if (el("pacienteNombre")) el("pacienteNombre").value = nameVal;
+    if (el("pacienteEdad")) el("pacienteEdad").value = epnVal ? epnVal + " días" : "N/A";
+    
+    const infoDisplay = el("patientInfoDisplay");
+    if (infoDisplay) {
+        let text = "";
+        if (rawWeight !== "" && parseFloat(rawWeight) > 0) {
+            text += `Peso: <strong>${Math.round(parseFloat(rawWeight))} g</strong>`;
+        } else {
+            text += `Peso: <strong>—</strong>`;
+        }
+        
+        if (egWeeks !== "") {
+            text += ` &nbsp;|&nbsp; EG: <strong>${egWeeks} sem${egDays !== "" ? ' + ' + egDays + ' días' : ''}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; EG: <strong>—</strong>`;
+        }
+
+        if (epnVal !== "") {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${parseInt(epnVal) === 1 ? 'día' : 'días'}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>—</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
 
 function fetchInputs() {
     const aaTargetVal = Math.max(0, parseFloat(el("aaTarget")?.value) || 1.5);
@@ -156,7 +198,7 @@ function computeVolumes(inp) {
     const totalIvRate = lipidsInfusionRate + nptInfusionRate;
     const constante = vr > 0 ? (vr + inp.surplus) / vr : 0;
 
-    const aaFactor = inp.aaConc === 15 ? 6.6 : 10;
+    const aaFactor = inp.aaConc === 15 ? 6.667 : 10;
     const c16_gramsAA = inp.weight * inp.aaTargetVal;
     const aaVol = c16_gramsAA * aaFactor * constante;
     const c17_na = inp.weight * inp.naTarget;
@@ -164,8 +206,8 @@ function computeVolumes(inp) {
     const c18_acNa = inp.weight * inp.acNaTarget;
     const acNaVol = (c18_acNa / 2) * constante;
     const c20_kpo4 = inp.weight * inp.kpo4Target;
-    const kpo4Vol = (c20_kpo4 / 4.4) * constante;
-    const netKclTarget = Math.max(0, inp.kclTarget - inp.kpo4Target);
+    const kpo4Vol = (c20_kpo4 / 3.0) * constante;
+    const netKclTarget = Math.max(0, inp.kclTarget - (inp.kpo4Target * 1.4667));
     const c19_kcl = inp.weight * netKclTarget;
     const kclVol = (c19_kcl / 2) * constante;
     const c21_ca = inp.weight * inp.caTarget;
@@ -271,7 +313,7 @@ function computeOsmolarity(inp, vol) {
     const aaOsm = aaFinalPct * 100;
     const totalNaMeq = vol.c17_na + vol.c18_acNa;
     const naOsm = vol.vr > 0 ? (totalNaMeq / (vol.vr / 1000)) * 2 : 0;
-    const totalKMeq = vol.c19_kcl + vol.c20_kpo4;
+    const totalKMeq = vol.c19_kcl + (vol.c20_kpo4 * 1.4667);
     const kOsm = vol.vr > 0 ? (totalKMeq / (vol.vr / 1000)) * 2 : 0;
     const caOsm = vol.preparedTotalVolume > 0 ? (vol.caVol * 700) / vol.preparedTotalVolume : 0;
     const mgOsm = vol.preparedTotalVolume > 0 ? (vol.mgVol * 1620) / vol.preparedTotalVolume : 0;

@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="NeoCalc IESS — Calculadora de Hiperbilirrubinemia Neonatal según Curvas NICE CG98.">
-    <title>NeoCalc IESS — Hiperbilirrubinemia</title>
+    <meta name="description" content="NICU_Calc — Calculadora de Hiperbilirrubinemia Neonatal según Curvas NICE CG98.">
+    <title>NICU_Calc — Hiperbilirrubinemia</title>
     <link rel="stylesheet" href="styles.css">
     <style>
         /* Custom Styles for Bilirubin Calculator */
@@ -281,16 +281,11 @@
                 </svg>
             </a>
             <div>
-                <h1 class="header-title-inner">NeoCalc IESS</h1>
+                <h1 class="header-title-inner">NICU_Calc</h1>
                 <p class="header-subtitle-inner">Hiperbilirrubinemia Neonatal (Curvas NICE CG98)</p>
             </div>
         </div>
         <div class="header-controls">
-            <a href="configuracion.html" class="theme-btn" aria-label="Configuración" style="text-decoration:none;">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
-                </svg>
-            </a>
             <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
         </div>
     </header>
@@ -306,36 +301,16 @@
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
                     <span>Datos del Paciente</span>
                 </h2>
-                
-                <div class="form-grid-2">
-                    <div class="input-group">
-                        <label for="egSelect">Edad Gestacional (EG)</label>
-                        <select id="egSelect" class="calc-input">
-                            <option value="23">23 Semanas</option>
-                            <option value="24">24 Semanas</option>
-                            <option value="25">25 Semanas</option>
-                            <option value="26">26 Semanas</option>
-                            <option value="27">27 Semanas</option>
-                            <option value="28">28 Semanas</option>
-                            <option value="29">29 Semanas</option>
-                            <option value="30">30 Semanas</option>
-                            <option value="31">31 Semanas</option>
-                            <option value="32">32 Semanas</option>
-                            <option value="33">33 Semanas</option>
-                            <option value="34">34 Semanas</option>
-                            <option value="35">35 Semanas</option>
-                            <option value="36">36 Semanas</option>
-                            <option value="37">37 Semanas</option>
-                            <option value="38" selected>38 Semanas o más</option>
-                        </select>
-                    </div>
+                <div class="patient-info-line" id="patientInfoDisplay">
+                    Cargando datos del paciente...
+                </div>
+                <input type="hidden" id="egSelect" value="38">
 
-                    <div class="input-group">
-                        <label for="epnHours">Edad Posnatal (EPN)</label>
-                        <div class="input-row">
-                            <input type="number" id="epnHours" class="calc-input" min="0" max="336" value="48">
-                            <span class="input-unit">horas</span>
-                        </div>
+                <div class="input-group margin-top-10">
+                    <label for="epnHours">Edad Posnatal del Muestreo (EPN)</label>
+                    <div class="input-row">
+                        <input type="number" id="epnHours" class="calc-input" min="0" max="336" value="48">
+                        <span class="input-unit">horas de vida</span>
                     </div>
                 </div>
 
@@ -497,7 +472,7 @@
     </main>
 
     <footer>
-        <p>Neocalc 0.1</p>
+        <p>NICU_Calc 0.2</p>
     </footer>
 
     <script src="theme.js"></script>

@@ -1,0 +1,2236 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="NICU_Calc — Módulo unificado de Scores en Neonatología (APGAR, Silverman-Andersen, Downes, NIPS, Abstinencia).">
+    <title>NICU_Calc — Scores en Neonatología</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .category-nav-container { display:flex; gap:4px; overflow-x:auto; padding:6px 12px; max-width:1550px; margin:6px auto 0; width:calc(100% - 2.4rem); scrollbar-width:none; position:sticky; top:52px; z-index:100; box-sizing:border-box; }
+        .category-nav-container::-webkit-scrollbar { display:none; }
+        .category-nav-btn { padding:4px 12px; border:none; background:var(--bg-primary); color:var(--text-muted); font-family:inherit; font-weight:600; font-size:0.78rem; cursor:pointer; border-radius:20px; transition:var(--transition); white-space:nowrap; }
+        .category-nav-btn:hover { background:var(--primary-light); color:var(--primary); }
+        .category-nav-btn.active { background:var(--primary); color:#fff; }
+
+        .tabs-nav-container { display:flex; gap:2px; overflow-x:auto; padding:4px 12px; max-width:1550px; margin:2px auto 8px; width:calc(100% - 2.4rem); scrollbar-width:none; box-sizing:border-box; border-bottom:1px solid var(--border-color); }
+        .tabs-nav-container::-webkit-scrollbar { display:none; }
+        .tab-nav-btn { padding:4px 10px 6px; border:none; background:transparent; color:var(--text-muted); font-family:inherit; font-weight:600; font-size:0.78rem; cursor:pointer; transition:var(--transition); white-space:nowrap; border-bottom:2px solid transparent; margin-bottom:-1px; }
+        .tab-nav-btn.hidden { display:none !important; }
+        .tab-nav-btn:hover { color:var(--text-primary); }
+        .tab-nav-btn.active { color:var(--primary); border-bottom-color:var(--primary); }
+
+        @media (min-width:768px) { .category-nav-container, .tabs-nav-container { flex-wrap:wrap; justify-content:center; } }
+        @media (max-width:480px) { .category-nav-container { padding:4px 8px; width:calc(100% - 1.2rem); } .tabs-nav-container { padding:3px 8px; width:calc(100% - 1.2rem); } .category-nav-btn { font-size:0.72rem; padding:3px 10px; } .tab-nav-btn { font-size:0.72rem; padding:3px 8px 5px; } }
+        @media (max-width:600px) {
+            .tab-panel > .card > p { display:none; }
+            .parameter-card { padding:6px 8px; }
+            .parameter-label { font-size:0.78rem !important; }
+            .parameter-desc { display:none; }
+            .score-btn { padding:4px 6px !important; font-size:0.7rem !important; gap:3px !important; }
+            .score-num-badge { width:16px !important; height:16px !important; font-size:0.6rem !important; }
+            .score-btn-text { font-size:0.65rem !important; }
+            .category-nav-container { top:42px; }
+            .tabs-nav-container { top:72px; }
+            .result-column .card { position:static !important; }
+            .score-display-card { padding:10px !important; }
+            .score-display-card .final-score-value { font-size:1.8rem !important; }
+        }
+
+        .tab-panel { display:none; }
+        .tab-panel.active { display:block; }
+
+        .parameter-card { margin-bottom:6px; padding:10px 12px; border-radius:var(--radius-sm); background:var(--bg-card); border:1px solid var(--border-color); transition:var(--transition); }
+        .parameter-card:hover { border-color:var(--primary); }
+        .parameter-label { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; font-size:0.85rem; font-weight:700; color:var(--text-primary); margin-bottom:6px; }
+        .parameter-label .parameter-desc { font-size:0.75rem; color:var(--text-muted); font-weight:400; flex:1; }
+        .parameter-label .selected-val { font-size:0.85rem; font-weight:800; color:var(--primary); background:var(--primary-light); padding:1px 10px; border-radius:12px; display:none; margin-left:auto; }
+
+        .options-grid-score { display:flex; gap:4px; }
+        .score-btn { flex:1; display:flex; align-items:center; justify-content:center; gap:4px; padding:5px 4px; border:1px solid var(--border-color); background:var(--bg-secondary); border-radius:6px; cursor:pointer; transition:var(--transition); font-family:inherit; color:var(--text-secondary); min-height:30px; }
+        .score-btn:hover { border-color:var(--primary); background:var(--primary-light); }
+        .score-btn.selected { border-color:var(--primary); background:var(--primary-light); color:var(--primary); }
+        .score-btn.selected.btn-safe { border-color:var(--success); background:var(--success-light); color:var(--success); }
+        .score-btn.selected.btn-monitor { border-color:var(--warning); background:var(--warning-light); color:var(--warning); }
+        .score-btn.selected.btn-danger { border-color:var(--danger); background:var(--danger-light); color:var(--danger); }
+        .score-num-badge { font-size:0.78rem; font-weight:800; }
+        .score-btn-text { font-size:0.7rem; font-weight:600; line-height:1.15; }
+
+        .parameter-card.answered { border-left:3px solid var(--primary); }
+        .parameter-card.answered.ans-safe { border-left-color:var(--success); }
+        .parameter-card.answered.ans-monitor { border-left-color:var(--warning); }
+        .parameter-card.answered.ans-danger { border-left-color:var(--danger); }
+
+        .score-display-card { text-align:center; padding:18px; border-radius:var(--radius-md); margin-bottom:12px; background:var(--bg-card); border:1px solid var(--border-color); }
+        .score-display-card.safe { background:var(--success-light); border-color:var(--success); }
+        .score-display-card.monitor { background:var(--warning-light); border-color:var(--warning); }
+        .score-display-card.danger { background:var(--danger-light); border-color:var(--danger); }
+        .score-val { font-size:3.2rem; font-weight:800; line-height:1; margin:2px 0; color:var(--text-primary); }
+        .score-display-card.safe .score-val { color:var(--success); }
+        .score-display-card.monitor .score-val { color:var(--warning); }
+        .score-display-card.danger .score-val { color:var(--danger); }
+        .score-label { font-size:0.85rem; font-weight:600; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; }
+        .status-badge-lg { display:inline-block; padding:6px 18px; border-radius:20px; font-size:0.85rem; font-weight:700; margin:8px 0; background:var(--bg-primary); color:var(--text-secondary); }
+        .score-display-card.safe .status-badge-lg { background:var(--success); color:#fff; }
+        .score-display-card.monitor .status-badge-lg { background:var(--warning); color:#fff; }
+        .score-display-card.danger .status-badge-lg { background:var(--danger); color:#fff; }
+        .badge-container { margin:8px 0; display:flex; justify-content:center; }
+        .option-desc { font-size:0.82rem; color:var(--text-secondary); line-height:1.4; }
+
+        .scores-breakdown-list { border-top:1px solid var(--border-color); padding-top:10px; margin-top:10px; display:flex; flex-direction:column; gap:6px; }
+        .breakdown-item { display:flex; justify-content:space-between; align-items:center; font-size:0.82rem; }
+        .breakdown-name { color:var(--text-secondary); font-weight:500; }
+        .breakdown-val { font-weight:700; color:var(--text-primary); background:var(--bg-primary); padding:1px 8px; border-radius:4px; }
+
+        .detail-group-title { font-size:1.05rem; font-weight:800; color:var(--text-primary); padding-bottom:6px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+        .detail-group-title svg { width:20px; height:20px; fill:var(--primary); flex-shrink:0; }
+
+        @media (max-width:600px) {
+            .parameter-card { padding:8px 10px; margin-bottom:4px; }
+            .parameter-label { font-size:0.8rem; }
+            .score-btn { min-height:28px; padding:4px 3px; }
+            .score-num-badge { font-size:0.72rem; }
+            .score-btn-text { font-size:0.65rem; }
+            .score-val { font-size:2.5rem; }
+            .score-display-card { padding:14px; }
+            .option-desc { font-size:0.78rem; }
+            .options-grid-score { gap:3px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-brand-container">
+            <a href="index.html" class="theme-btn header-back-btn" aria-label="Volver al inicio">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/>
+                </svg>
+            </a>
+            <div>
+                <h1 class="header-title-inner">NICU_Calc</h1>
+                <p class="header-subtitle-inner">Scores en Neonatología</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button id="themeToggle" class="theme-btn" aria-label="Cambiar tema">🌙</button>
+        </div>
+    </header>
+
+    <!-- Category Selector (Row 1) -->
+    <div class="category-nav-container">
+        <button type="button" class="category-nav-btn active" data-category="neuro">General / Neuro</button>
+        <button type="button" class="category-nav-btn" data-category="resp">Respiratorio</button>
+        <button type="button" class="category-nav-btn" data-category="dolor">Dolor / Analgesia</button>
+        <button type="button" class="category-nav-btn" data-category="abstinencia">Abstinencia</button>
+        <button type="button" class="category-nav-btn" data-category="gestacional">Edad Gestacional</button>
+        <button type="button" class="category-nav-btn" data-category="riesgo">Riesgo UCIN</button>
+        <button type="button" class="category-nav-btn" data-category="patologias">Patologías</button>
+    </div>
+
+    <!-- Scale Tabs Selector (Row 2 - dynamically filtered) -->
+    <div class="tabs-nav-container">
+        <!-- neuro -->
+        <button type="button" class="tab-nav-btn active" data-tab="apgar" data-category="neuro">APGAR</button>
+        <button type="button" class="tab-nav-btn" data-tab="sarnat" data-category="neuro">Sarnat</button>
+        <button type="button" class="tab-nav-btn" data-tab="thompson" data-category="neuro">Thompson</button>
+
+        <!-- resp -->
+        <button type="button" class="tab-nav-btn" data-tab="silverman" data-category="resp">Silverman-Andersen</button>
+        <button type="button" class="tab-nav-btn" data-tab="downes" data-category="resp">Downes (Ecuador)</button>
+
+        <!-- dolor -->
+        <button type="button" class="tab-nav-btn" data-tab="nips" data-category="dolor">NIPS</button>
+        <button type="button" class="tab-nav-btn" data-tab="pippr" data-category="dolor">PIPP-R</button>
+        <button type="button" class="tab-nav-btn" data-tab="cries" data-category="dolor">CRIES</button>
+
+        <!-- abstinencia -->
+        <button type="button" class="tab-nav-btn" data-tab="abstinencia" data-category="abstinencia">Finnegan (SAN)</button>
+        <button type="button" class="tab-nav-btn" data-tab="wat1" data-category="abstinencia">WAT-1</button>
+
+        <!-- gestacional -->
+        <button type="button" class="tab-nav-btn" data-tab="capurro" data-category="gestacional">Capurro</button>
+        <button type="button" class="tab-nav-btn" data-tab="usher" data-category="gestacional">Usher</button>
+
+        <!-- riesgo -->
+        <button type="button" class="tab-nav-btn" data-tab="crib2" data-category="riesgo">CRIB-II</button>
+        <button type="button" class="tab-nav-btn" data-tab="snappe2" data-category="riesgo">SNAPPE-II</button>
+
+        <!-- patologias -->
+        <button type="button" class="tab-nav-btn" data-tab="kramer" data-category="patologias">Kramer</button>
+        <button type="button" class="tab-nav-btn" data-tab="bell" data-category="patologias">Bell (ECN)</button>
+    </div>
+
+    <main class="app-container" style="margin-top: 8px;">
+        
+        <!-- Input Column -->
+        <section class="input-column">
+
+            <!-- ================= APGAR TAB PANEL ================= -->
+            <div id="panel-apgar" class="tab-panel active">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        <span>Test de APGAR (1 min y 5 min)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        Evalúa la vitalidad del recién nacido y su adaptación cardiorrespiratoria extrauterina. Se realiza al primer minuto y a los cinco minutos.
+                    </p>
+                </div>
+
+                <!-- 1. Apariencia -->
+                <div class="card parameter-card" id="apgar-apariencia-card">
+                    <div class="parameter-label">1. Apariencia (Color de piel) <span class="parameter-desc" id="apgar-apariencia-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="apgar-apariencia">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Azul / Pálido</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Acrocianosis</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Rosado completo</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Pulso -->
+                <div class="card parameter-card" id="apgar-pulso-card">
+                    <div class="parameter-label">2. Pulso (Frecuencia cardíaca) <span class="parameter-desc" id="apgar-pulso-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="apgar-pulso">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">&lt; 100 lpm</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">&ge; 100 lpm</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Gesto -->
+                <div class="card parameter-card" id="apgar-gesto-card">
+                    <div class="parameter-label">3. Gesto (Irritabilidad refleja) <span class="parameter-desc" id="apgar-gesto-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="apgar-gesto">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Sin respuesta</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Muecas / Llanto débil</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Gesto y llanto fuerte</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Actividad -->
+                <div class="card parameter-card" id="apgar-actividad-card">
+                    <div class="parameter-label">4. Actividad (Tono muscular) <span class="parameter-desc" id="apgar-actividad-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="apgar-actividad">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Flácido / Blando</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Ligera flexión</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Movimiento activo</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Respiración -->
+                <div class="card parameter-card" id="apgar-respiracion-card">
+                    <div class="parameter-label">5. Respiración (Esfuerzo) <span class="parameter-desc" id="apgar-respiracion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="apgar-respiracion">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Lenta, irregular</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Llanto enérgico / Normal</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= SILVERMAN-ANDERSEN TAB PANEL ================= -->
+            <div id="panel-silverman" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+                        <span>Test de Silverman-Andersen</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        Evalúa la gravedad de la dificultad respiratoria. <strong>Un puntaje menor es mejor (0 significa sin dificultad respiratoria)</strong>.
+                    </p>
+                </div>
+
+                <!-- 1. Toracoabdominal -->
+                <div class="card parameter-card" id="silverman-toracoabdominal-card">
+                    <div class="parameter-label">1. Movimientos toracoabdominales <span class="parameter-desc" id="silverman-toracoabdominal-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="silverman-toracoabdominal">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Rítmicos / Regulares</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Tórax inmóvil</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Disociación (Subibaja)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Tiraje -->
+                <div class="card parameter-card" id="silverman-tiraje-card">
+                    <div class="parameter-label">2. Tiraje intercostal <span class="parameter-desc" id="silverman-tiraje-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="silverman-tiraje">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Marcado</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Retracción -->
+                <div class="card parameter-card" id="silverman-retraccion-card">
+                    <div class="parameter-label">3. Retracción xifoidea <span class="parameter-desc" id="silverman-retraccion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="silverman-retraccion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Marcada</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Aleteo -->
+                <div class="card parameter-card" id="silverman-aleteo-card">
+                    <div class="parameter-label">4. Aleteo nasal <span class="parameter-desc" id="silverman-aleteo-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="silverman-aleteo">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Marcado</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Quejido -->
+                <div class="card parameter-card" id="silverman-quejido-card">
+                    <div class="parameter-label">5. Quejido espiratorio <span class="parameter-desc" id="silverman-quejido-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="silverman-quejido">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Audible con estetoscopio</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Audible a distancia</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= DOWNES (ECUADOR) TAB PANEL ================= -->
+            <div id="panel-downes" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        <span>Escala de Downes (Adaptada en Ecuador)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        Escala clínica para valorar la gravedad de la dificultad respiratoria, recomendada para prematuros en guías del MSP de Ecuador.
+                    </p>
+                </div>
+
+                <!-- 1. FR -->
+                <div class="card parameter-card" id="downes-fr-card">
+                    <div class="parameter-label">1. Frecuencia respiratoria <span class="parameter-desc" id="downes-fr-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="downes-fr">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">&lt; 60 rpm</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">60 a 80 rpm</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">&gt; 80 rpm o apneas</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Cianosis -->
+                <div class="card parameter-card" id="downes-cianosis-card">
+                    <div class="parameter-label">2. Cianosis <span class="parameter-desc" id="downes-cianosis-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="downes-cianosis">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Perioral / Distal (mejora con O2)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Generalizada persistente</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Aire -->
+                <div class="card parameter-card" id="downes-aire-card">
+                    <div class="parameter-label">3. Entrada de aire (Murmullo) <span class="parameter-desc" id="downes-aire-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="downes-aire">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Buena y simétrica</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Disminución leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Muy disminuida / Ausente</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Quejido -->
+                <div class="card parameter-card" id="downes-quejido-card">
+                    <div class="parameter-label">4. Quejido espiratorio <span class="parameter-desc" id="downes-quejido-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="downes-quejido">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Audible con estetoscopio</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Audible sin estetoscopio</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Tiraje -->
+                <div class="card parameter-card" id="downes-tiraje-card">
+                    <div class="parameter-label">5. Tiraje <span class="parameter-desc" id="downes-tiraje-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="downes-tiraje">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Leve subcostal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Marcado supraesternal / nasal</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= DOLOR (NIPS) TAB PANEL ================= -->
+            <div id="panel-nips" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 6c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 8c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+                        <span>Escala de Dolor Neonatal NIPS</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        Neonatal Infant Pain Scale. Herramienta observacional para la detección del dolor fisiológico y de comportamiento en prematuros y recién nacidos.
+                    </p>
+                </div>
+
+                <!-- 1. Expresion -->
+                <div class="card parameter-card" id="nips-expresion-card">
+                    <div class="parameter-label">1. Expresión facial <span class="parameter-desc" id="nips-expresion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="nips-expresion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Relajada / Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Mueca / Fruncido</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Llanto -->
+                <div class="card parameter-card" id="nips-llanto-card">
+                    <div class="parameter-label">2. Llanto <span class="parameter-desc" id="nips-llanto-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="nips-llanto">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Tranquilo / No llora</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Quejido / Intermitente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Vigoroso / Inconsolable</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Respiracion -->
+                <div class="card parameter-card" id="nips-respiracion-card">
+                    <div class="parameter-label">3. Patrón respiratorio <span class="parameter-desc" id="nips-respiracion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="nips-respiracion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Relajado / Habitual</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Irregular / Taquipnea</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Brazos -->
+                <div class="card parameter-card" id="nips-brazos-card">
+                    <div class="parameter-label">4. Brazos <span class="parameter-desc" id="nips-brazos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="nips-brazos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Relajados / Libres</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Tensos / Rígidos</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Piernas -->
+                <div class="card parameter-card" id="nips-piernas-card">
+                    <div class="parameter-label">5. Piernas <span class="parameter-desc" id="nips-piernas-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="nips-piernas">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Relajadas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Tensas / Pataleo tenso</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 6. Alerta -->
+                <div class="card parameter-card" id="nips-alerta-card">
+                    <div class="parameter-label">6. Estado de alerta <span class="parameter-desc" id="nips-alerta-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="nips-alerta">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Dormido / Alerta tranquilo</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Irritable / Inconsolable</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= ABSTINENCIA (FINNEGAN) TAB PANEL ================= -->
+            <div id="panel-abstinencia" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm0-8h-2V7h2v2z"/></svg>
+                        <span>Escala de Abstinencia Neonatal (Finnegan Simplificada)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Monitoreo del Síndrome de Abstinencia Neonatal (SAN) por <strong>exposición prenatal (materna)</strong> a sustancias. Agrupa signos neurológicos, autonómicos y digestivos.
+                    </p>
+                </div>
+
+                <!-- 1. SNC Llanto -->
+                <div class="card parameter-card" id="abs-llanto-card">
+                    <div class="parameter-label">1. Llanto, irritabilidad y sueño <span class="parameter-desc" id="abs-llanto-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="abs-llanto">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal / Sueño estable</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Llanto agudo / Sueño &lt; 3h</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Inconsolable / Sueño &lt; 1h</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. SNC Tono -->
+                <div class="card parameter-card" id="abs-tono-card">
+                    <div class="parameter-label">2. Tono muscular y temblores <span class="parameter-desc" id="abs-tono-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="abs-tono">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Tono normal / Sin temblores</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Hipertonía / Temblores inducidos</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Espasmos / Temblores espontáneos</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Alimentacion -->
+                <div class="card parameter-card" id="abs-alimentacion-card">
+                    <div class="parameter-label">3. Patrón de alimentación y digestión <span class="parameter-desc" id="abs-alimentacion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="abs-alimentacion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Succión coordinada</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Succión excesiva / Regurgitaciones</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Diarrea acuosa / Vómitos explosivos</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Reflejos vegetativos -->
+                <div class="card parameter-card" id="abs-reflejos-card">
+                    <div class="parameter-label">4. Estornudos, bostezos y sudoración <span class="parameter-desc" id="abs-reflejos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="abs-reflejos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal / Ocasional</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Estornudos/Bostezos &gt; 3-4 seguidos</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Respiracion -->
+                <div class="card parameter-card" id="abs-respiracion-card">
+                    <div class="parameter-label">5. Patrón respiratorio basal <span class="parameter-desc" id="abs-respiracion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="abs-respiracion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal (&lt; 60 rpm)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Taquipnea (&gt; 60 rpm) / Tiraje</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= ABSTINENCIA IATROGÉNICA (WAT-1) TAB PANEL ================= -->
+            <div id="panel-wat1" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Escala de Abstinencia Iatrogénica (WAT-1)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Withdrawal Assessment Tool-1.</strong> Diseñado para monitorear el síndrome de abstinencia por retiro de sedoanalgesia prolongada (fentanilo, midazolam, etc.) en neonatos y lactantes con ventilación o sedación ≥ 5 días.
+                    </p>
+                </div>
+
+                <!-- 1. Deposiciones -->
+                <div class="card parameter-card" id="wat1-deposiciones-card">
+                    <div class="parameter-label">1. Deposiciones líquidas o acuosas (últimas 12h) <span class="parameter-desc" id="wat1-deposiciones-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-deposiciones">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Presente</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Vomitos -->
+                <div class="card parameter-card" id="wat1-vomitos-card">
+                    <div class="parameter-label">2. Vómitos, arcadas o náuseas (últimas 12h) <span class="parameter-desc" id="wat1-vomitos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-vomitos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Presente</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Temperatura -->
+                <div class="card parameter-card" id="wat1-temperatura-card">
+                    <div class="parameter-label">3. Temperatura > 37.8°C (últimas 12h) <span class="parameter-desc" id="wat1-temperatura-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-temperatura">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≤ 37.8°C</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">> 37.8°C</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Estado -->
+                <div class="card parameter-card" id="wat1-estado-card">
+                    <div class="parameter-label">4. Estado de alerta y distrés (pre-estímulo 2 min) <span class="parameter-desc" id="wat1-estado-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-estado">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Dormido / Alerta tranquilo (SBS ≤ 0)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Despierto con distrés (SBS ≥ +1)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Temblor -->
+                <div class="card parameter-card" id="wat1-temblor-card">
+                    <div class="parameter-label">5. Temblor (pre-estímulo 2 min) <span class="parameter-desc" id="wat1-temblor-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-temblor">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente o leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Moderado a grave</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 6. Sudoracion -->
+                <div class="card parameter-card" id="wat1-sudoracion-card">
+                    <div class="parameter-label">6. Sudoración (pre-estímulo 2 min) <span class="parameter-desc" id="wat1-sudoracion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-sudoracion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Presente</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 7. Movimientos -->
+                <div class="card parameter-card" id="wat1-movimientos-card">
+                    <div class="parameter-label">7. Movimientos repetitivos/descoordinados (pre-estímulo 2 min) <span class="parameter-desc" id="wat1-movimientos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-movimientos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente o leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Moderado a grave</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 8. Bostezos -->
+                <div class="card parameter-card" id="wat1-bostezos-card">
+                    <div class="parameter-label">8. Bostezos o estornudos (pre-estímulo 2 min) <span class="parameter-desc" id="wat1-bostezos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-bostezos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">0 a 1 vez</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Más de 1 vez</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 9. Sobresalto -->
+                <div class="card parameter-card" id="wat1-sobresalto-card">
+                    <div class="parameter-label">9. Sobresalto al tacto (durante estímulo 1 min) <span class="parameter-desc" id="wat1-sobresalto-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-sobresalto">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausente o leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Moderado a grave</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 10. Tono -->
+                <div class="card parameter-card" id="wat1-tono-card">
+                    <div class="parameter-label">10. Tono muscular (durante estímulo 1 min) <span class="parameter-desc" id="wat1-tono-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-tono">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Incrementado (rigidez)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 11. Recuperacion -->
+                <div class="card parameter-card" id="wat1-recuperacion-card">
+                    <div class="parameter-label">11. Recuperación: Tiempo para calmarse (post-estímulo) <span class="parameter-desc" id="wat1-recuperacion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="wat1-recuperacion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">&lt; 2 minutos</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">2 a 5 minutos</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">&gt; 5 minutos</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= DOLOR PROCEDIMENTAL (PIPP-R) TAB PANEL ================= -->
+            <div id="panel-pippr" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Perfil de Dolor del Lactante Prematuro - Revisado (PIPP-R)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Premature Infant Pain Profile-Revised.</strong> Indicado para evaluar el **dolor agudo y procedimental** (ej: punción de talón, aspiración) tanto en recién nacidos prematuros como a término. Incorpora modificadores de edad gestacional y estado basal.
+                    </p>
+                </div>
+
+                <!-- 1. Edad Gestacional -->
+                <div class="card parameter-card" id="pippr-eg-card">
+                    <div class="parameter-label">1. Edad Gestacional (al nacer) <span class="parameter-desc" id="pippr-eg-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="pippr-eg">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 36 semanas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">32 a 35 semanas + 6d</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">28 a 31 semanas + 6d</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">&lt; 28 semanas</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Estado de Comportamiento -->
+                <div class="card parameter-card" id="pippr-estado-card">
+                    <div class="parameter-label">2. Estado de comportamiento (antes del estímulo) <span class="parameter-desc" id="pippr-estado-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="pippr-estado">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Despierto / Activo (ojos abiertos, mov. faciales)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Despierto / Tranquilo (ojos abiertos, sin movimientos)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Dormido / Activo (ojos cerrados, mov. faciales)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">Dormido / Tranquilo (ojos cerrados, sin movimientos)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Frecuencia Cardiaca -->
+                <div class="card parameter-card" id="pippr-fc-card">
+                    <div class="parameter-label">3. Frecuencia cardíaca (Aumento máximo desde el basal) <span class="parameter-desc" id="pippr-fc-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="pippr-fc">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">0 a 4 lpm</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">5 a 14 lpm</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">15 a 24 lpm</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">≥ 25 lpm</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Saturacion O2 -->
+                <div class="card parameter-card" id="pippr-saturacion-card">
+                    <div class="parameter-label">4. Saturación de Oxígeno (Descenso mínimo desde el basal) <span class="parameter-desc" id="pippr-saturacion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="pippr-saturacion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">0 a 2.4%</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">2.5 a 4.9%</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">5.0 a 7.4%</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">≥ 7.5%</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Gesto de Cejas -->
+                <div class="card parameter-card" id="pippr-cejas-card">
+                    <div class="parameter-label">5. Gesto de cejas / Ceño fruncido (Brow bulge - tiempo en 30s) <span class="parameter-desc" id="pippr-cejas-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="pippr-cejas">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ninguno (≤ 9% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Mínimo (10 a 39% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Moderado (40 a 69% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">Máximo (≥ 70% del tiempo)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 6. Ojos Apretados -->
+                <div class="card parameter-card" id="pippr-ojos-card">
+                    <div class="parameter-label">6. Ojos apretados (Eye squeeze - tiempo en 30s) <span class="parameter-desc" id="pippr-ojos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="pippr-ojos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ninguno (≤ 9% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Mínimo (10 a 39% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Moderado (40 a 69% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">Máximo (≥ 70% del tiempo)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 7. Surco Nasolabial -->
+                <div class="card parameter-card" id="pippr-surco-card">
+                    <div class="parameter-label">7. Surco nasolabial acentuado (Nasolabial furrow - tiempo en 30s) <span class="parameter-desc" id="pippr-surco-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="pippr-surco">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ninguno (≤ 9% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Mínimo (10 a 39% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Moderado (40 a 69% del tiempo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">Máximo (≥ 70% del tiempo)</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= DOLOR POSTOPERATORIO (CRIES) TAB PANEL ================= -->
+            <div id="panel-cries" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Escala de Dolor Postoperatorio Neonatal (CRIES)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>CRIES Pain Scale.</strong> Herramienta observacional y fisiológica diseñada específicamente para la evaluación del **dolor postoperatorio / quirúrgico** en neonatos (edad gestacional corregida de 32 a 60 semanas).
+                    </p>
+                </div>
+
+                <!-- 1. Crying -->
+                <div class="card parameter-card" id="cries-llanto-card">
+                    <div class="parameter-label">1. Crying (Llanto de dolor) <span class="parameter-desc" id="cries-llanto-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="cries-llanto">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Sin llanto / Llanto normal no agudo</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Llanto agudo pero consolable</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Llanto agudo e inconsolable</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Requires O2 -->
+                <div class="card parameter-card" id="cries-oxigeno-card">
+                    <div class="parameter-label">2. Requires O2 (Aporte de oxígeno para mantener SatO2 > 95%) <span class="parameter-desc" id="cries-oxigeno-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="cries-oxigeno">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">No requiere oxígeno suplementario</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Requiere aportes de &lt; 30% FiO2</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Requiere aportes de &gt; 30% FiO2</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Increased Vital Signs -->
+                <div class="card parameter-card" id="cries-vitales-card">
+                    <div class="parameter-label">3. Increased Vital Signs (FC y PA respecto al basal prequirúrgico) <span class="parameter-desc" id="cries-vitales-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="cries-vitales">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">FC y PA media estables, menores o iguales al basal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Incremento de FC o PA menor al 20% del basal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Incremento de FC o PA mayor o igual al 20% del basal</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Expression -->
+                <div class="card parameter-card" id="cries-expresion-card">
+                    <div class="parameter-label">4. Expression (Gesticulación facial de dolor) <span class="parameter-desc" id="cries-expresion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="cries-expresion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Expresión relajada o neutral</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Mueca facial de dolor</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Mueca facial acompañada de quejidos (grunting)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Sleeplessness -->
+                <div class="card parameter-card" id="cries-sueño-card">
+                    <div class="parameter-label">5. Sleeplessness (Pérdida de sueño en la hora previa) <span class="parameter-desc" id="cries-sueño-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="cries-sueño">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Durmió de manera continua o profunda</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Despierta a intervalos frecuentes o sueño fraccionado</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Despierto constantemente o llanto continuo</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= TEST DE CAPURRO TAB PANEL ================= -->
+            <div id="panel-capurro" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Test de Capurro (Capurro Somático - Método A)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Estimación clínica de la **edad gestacional** al nacer mediante la evaluación de 5 parámetros físicos somáticos. Muy utilizado en Ecuador y América Latina. Fórmula: $\text{Edad Gestacional (días)} = 204 + \text{Puntaje Total}$.
+                    </p>
+                </div>
+
+                <!-- 1. Oreja -->
+                <div class="card parameter-card" id="capurro-oreja-card">
+                    <div class="parameter-label">1. Forma de la oreja (Pabellón auricular) <span class="parameter-desc" id="capurro-oreja-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="capurro-oreja">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Plana, sin curvatura</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="8">
+                            <span class="score-num-badge">8</span>
+                            <span class="score-btn-text">Borde superior parcialmente curvado</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="16">
+                            <span class="score-num-badge">16</span>
+                            <span class="score-btn-text">Borde superior totalmente curvado</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="24">
+                            <span class="score-num-badge">24</span>
+                            <span class="score-btn-text">Pabellón totalmente curvado</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Glandula -->
+                <div class="card parameter-card" id="capurro-glandula-card">
+                    <div class="parameter-label">2. Tamaño de la glándula mamaria <span class="parameter-desc" id="capurro-glandula-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="capurro-glandula">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">No palpable</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">Palpable, menor de 5 mm</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="10">
+                            <span class="score-num-badge">10</span>
+                            <span class="score-btn-text">Palpable, de 5 a 10 mm</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="15">
+                            <span class="score-num-badge">15</span>
+                            <span class="score-btn-text">Palpable, mayor de 10 mm</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Pezon -->
+                <div class="card parameter-card" id="capurro-pezon-card">
+                    <div class="parameter-label">3. Formación del pezón <span class="parameter-desc" id="capurro-pezon-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="capurro-pezon">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Apenas visible, sin aréola</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">Diámetro &lt; 7.5 mm, aréola lisa y chata</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="10">
+                            <span class="score-num-badge">10</span>
+                            <span class="score-btn-text">Diámetro ≥ 7.5 mm, aréola punteada, borde no levantado</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="15">
+                            <span class="score-num-badge">15</span>
+                            <span class="score-btn-text">Diámetro ≥ 7.5 mm, aréola punteada, borde levantado</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Piel -->
+                <div class="card parameter-card" id="capurro-piel-card">
+                    <div class="parameter-label">4. Textura de la piel <span class="parameter-desc" id="capurro-piel-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="capurro-piel">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Muy fina, gelatinosa</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">Fina y lisa</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="10">
+                            <span class="score-num-badge">10</span>
+                            <span class="score-btn-text">Más gruesa, descamación superficial sutil</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="15">
+                            <span class="score-num-badge">15</span>
+                            <span class="score-btn-text">Gruesa, grietas superficiales, descamación de manos/pies</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="20">
+                            <span class="score-num-badge">20</span>
+                            <span class="score-btn-text">Gruesa, grietas profundas apergaminadas</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Pliegues -->
+                <div class="card parameter-card" id="capurro-pliegues-card">
+                    <div class="parameter-label">5. Pliegues plantares <span class="parameter-desc" id="capurro-pliegues-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="capurro-pliegues">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Sin pliegues plantares</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">Marcas rojas mal definidas en la mitad anterior</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="10">
+                            <span class="score-num-badge">10</span>
+                            <span class="score-btn-text">Marcas rojas definidas, surcos en tercio anterior</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="15">
+                            <span class="score-num-badge">15</span>
+                            <span class="score-btn-text">Surcos bien marcados en la mitad anterior</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="20">
+                            <span class="score-num-badge">20</span>
+                            <span class="score-btn-text">Surcos profundos en más de la mitad anterior</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= ESCALA DE KRAMER TAB PANEL ================= -->
+            <div id="panel-kramer" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Escala de Kramer (Ictericia Cefalocaudal)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Estimación visual rápida del nivel de bilirrubina sérica en base a la progresión cefalocaudal de la ictericia. **Importante:** Es una aproximación subjetiva y debe confirmarse siempre mediante transcutánea (TcB) o bilirrubina total sérica (TSB) antes de tomar decisiones terapéuticas.
+                    </p>
+                </div>
+
+                <!-- 1. Zonas Kramer -->
+                <div class="card parameter-card" id="kramer-zonas-card">
+                    <div class="parameter-label">1. Zona de máxima extensión de la ictericia <span class="parameter-desc" id="kramer-zonas-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="kramer-zonas">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Zona 0: Sin ictericia visible</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Zona 1: Cabeza y cuello</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Zona 2: Tronco superior (hasta ombligo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">Zona 3: Tronco inferior y muslos (hasta rodillas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="4">
+                            <span class="score-num-badge">4</span>
+                            <span class="score-btn-text">Zona 4: Extremidades (brazos, antebrazos y pantorrillas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">Zona 5: Palmas de manos y plantas de pies</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= ESTADIFICACION DE SARNAT TAB PANEL ================= -->
+            <div id="panel-sarnat" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Clasificación de Sarnat (Encefalopatía Hipóxico-Isquémica)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Estadiaje de la **Encefalopatía Hipóxico-Isquémica (EHI)** en recién nacidos a término o prematuros tardíos. Es crucial para definir los criterios neurológicos de elegibilidad para **hipotermia terapéutica activa** en las primeras 6 horas de vida.
+                    </p>
+                </div>
+
+                <!-- 1. Conciencia -->
+                <div class="card parameter-card" id="sarnat-conciencia-card">
+                    <div class="parameter-label">1. Nivel de conciencia <span class="parameter-desc" id="sarnat-conciencia-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="sarnat-conciencia">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">I</span>
+                            <span class="score-btn-text">Hiperalerta, irritable, insomnio</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">II</span>
+                            <span class="score-btn-text">Letárgico u obtundido, reactivo leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">III</span>
+                            <span class="score-btn-text">Estuporoso o en coma (sin respuesta)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Tono -->
+                <div class="card parameter-card" id="sarnat-tono-card">
+                    <div class="parameter-label">2. Tono muscular <span class="parameter-desc" id="sarnat-tono-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="sarnat-tono">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">I</span>
+                            <span class="score-btn-text">Normal o hipertonía leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">II</span>
+                            <span class="score-btn-text">Hipotónico (flacidez moderada)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">III</span>
+                            <span class="score-btn-text">Flácido absoluto (tono nulo)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Reflejos -->
+                <div class="card parameter-card" id="sarnat-reflejos-card">
+                    <div class="parameter-label">3. Reflejos primitivos (Moro / Succión) <span class="parameter-desc" id="sarnat-reflejos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="sarnat-reflejos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">I</span>
+                            <span class="score-btn-text">Exaltados o fuertes (Moro hiperactivo)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">II</span>
+                            <span class="score-btn-text">Débiles, incompletos o succión ineficaz</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">III</span>
+                            <span class="score-btn-text">Ausentes (Moro y succión nulos)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Pupilas -->
+                <div class="card parameter-card" id="sarnat-pupilas-card">
+                    <div class="parameter-label">4. Respuesta pupilar y tamaño <span class="parameter-desc" id="sarnat-pupilas-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="sarnat-pupilas">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">I</span>
+                            <span class="score-btn-text">Dilatadas (midriasis), reactivas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">II</span>
+                            <span class="score-btn-text">Pequeñas (miosis), reactivas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">III</span>
+                            <span class="score-btn-text">Desiguales, midriasis fijas o reflejo pupilar ausente</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Respiracion -->
+                <div class="card parameter-card" id="sarnat-respiracion-card">
+                    <div class="parameter-label">5. Patrón respiratorio <span class="parameter-desc" id="sarnat-respiracion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="sarnat-respiracion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">I</span>
+                            <span class="score-btn-text">Regular, normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">II</span>
+                            <span class="score-btn-text">Respiración periódica o pausas breves</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">III</span>
+                            <span class="score-btn-text">Apneas frecuentes o requiere ventilación asistida</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 6. Convulsiones -->
+                <div class="card parameter-card" id="sarnat-convulsiones-card">
+                    <div class="parameter-label">6. Convulsiones clínicas <span class="parameter-desc" id="sarnat-convulsiones-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="sarnat-convulsiones">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">I</span>
+                            <span class="score-btn-text">Ausentes</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">II</span>
+                            <span class="score-btn-text">Frecuentes / Comunes (clonías, mioclonías)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">III</span>
+                            <span class="score-btn-text">Raras / Ausentes en coma profundo (o muy severas)</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= CRITERIOS DE BELL TAB PANEL ================= -->
+            <div id="panel-bell" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Criterios de Bell Modificados (Enterocolitis Necrosante)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Clasificación y estadificación de la **Enterocolitis Necrosante (ECN)** neonatal. Combina hallazgos sistémicos, abdominales y radiológicos en estadios de Sospecha (Estadio I), Definitivo (Estadio II) y Avanzado (Estadio III).
+                    </p>
+                </div>
+
+                <!-- 1. Sistemicos -->
+                <div class="card parameter-card" id="bell-sistemicos-card">
+                    <div class="parameter-label">1. Signos sistémicos <span class="parameter-desc" id="bell-sistemicos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="bell-sistemicos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal / Ausentes</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">I / II</span>
+                            <span class="score-btn-text">Leves (inestabilidad térmica, letargia leve, apnea ocasional)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">IIB</span>
+                            <span class="score-btn-text">Moderados (acidosis metabólica leve, trombocitopenia leve)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">III</span>
+                            <span class="score-btn-text">Graves (shock, hipotensión, apneas graves, oliguria, acidosis grave)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Abdominales -->
+                <div class="card parameter-card" id="bell-abdominales-card">
+                    <div class="parameter-label">2. Signos abdominales <span class="parameter-desc" id="bell-abdominales-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="bell-abdominales">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">IA</span>
+                            <span class="score-btn-text">Leves (distensión leve, retención gástrica, sangre oculta)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">IB</span>
+                            <span class="score-btn-text">Sangre macroscópica (rectorragia evidente, distensión leve)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="3">
+                            <span class="score-num-badge">IIA</span>
+                            <span class="score-btn-text">Moderados (distensión marcada, dolor leve, ruidos ausentes)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="4">
+                            <span class="score-num-badge">IIB</span>
+                            <span class="score-btn-text">Dolor definido, celulitis de pared abdominal o masa palpable</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="5">
+                            <span class="score-num-badge">III</span>
+                            <span class="score-btn-text">Graves (peritonitis franca, abdomen tenso y eritematoso difuso)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Radiologicos -->
+                <div class="card parameter-card" id="bell-radiológicos-card">
+                    <div class="parameter-label">3. Signos radiológicos (Rx de abdomen) <span class="parameter-desc" id="bell-radiológicos-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="bell-radiológicos">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal o íleo inespecífico leve</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">IIA</span>
+                            <span class="score-btn-text">Neumatosis intestinal aislada o difusa</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="2">
+                            <span class="score-num-badge">IIB</span>
+                            <span class="score-btn-text">Neumatosis + gas en la vena porta</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">IIIA</span>
+                            <span class="score-btn-text">Neumatosis + ascitis definida (sin perforación)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="4">
+                            <span class="score-num-badge">IIIB</span>
+                            <span class="score-btn-text">Neumoperitoneo (aire libre peritoneal, perforación)</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= ESCALA DE THOMPSON TAB PANEL ================= -->
+            <div id="panel-thompson" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Escala de Thompson (Encefalopatía Hipóxico-Isquémica)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Valoración cuantitativa diaria de la severidad del daño neurológico en recién nacidos a término o prematuros tardíos con sospecha de asfixia perinatal o Encefalopatía Hipóxico-Isquémica (EHI).
+                    </p>
+                </div>
+
+                <!-- 1. Tono -->
+                <div class="card parameter-card" id="thompson-tono-card">
+                    <div class="parameter-label">1. Tono muscular <span class="parameter-desc" id="thompson-tono-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-tono">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Hipotonía (disminuido)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Hipertonía (aumentado / rígido)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Nivel de Conciencia -->
+                <div class="card parameter-card" id="thompson-conciencia-card">
+                    <div class="parameter-label">2. Nivel de conciencia <span class="parameter-desc" id="thompson-conciencia-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-conciencia">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Hiperalerta (mirada fija, hiperexcitable)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Letárgico / Comatoso (estupor o coma)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Convulsiones -->
+                <div class="card parameter-card" id="thompson-convulsiones-card">
+                    <div class="parameter-label">3. Convulsiones <span class="parameter-desc" id="thompson-convulsiones-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-convulsiones">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Ausentes</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Infrecuentes (crisis focales/mioclónicas aisladas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Frecuentes (crisis repetitivas o estatus)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Postura -->
+                <div class="card parameter-card" id="thompson-postura-card">
+                    <div class="parameter-label">4. Postura <span class="parameter-desc" id="thompson-postura-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-postura">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal (flexión fisiológica)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Flexión distal (muñecas/pies flectados, puño cerrado)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Descerebración / Opistótonos (extensión rígida)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Moro -->
+                <div class="card parameter-card" id="thompson-moro-card">
+                    <div class="parameter-label">5. Reflejo de Moro <span class="parameter-desc" id="thompson-moro-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-moro">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Parcial / Débil (respuesta incompleta o asimétrica)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 6. Prensión -->
+                <div class="card parameter-card" id="thompson-prension-card">
+                    <div class="parameter-label">6. Reflejo de prensión palmar <span class="parameter-desc" id="thompson-prension-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-prension">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Débil</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Ausente</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 7. Succión -->
+                <div class="card parameter-card" id="thompson-succion-card">
+                    <div class="parameter-label">7. Reflejo de succión <span class="parameter-desc" id="thompson-succion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-succion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Débil</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Ausente / Mordida patológica</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 8. Respiración -->
+                <div class="card parameter-card" id="thompson-respiracion-card">
+                    <div class="parameter-label">8. Patrón respiratorio <span class="parameter-desc" id="thompson-respiracion-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-respiracion">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Hiperventilación / Respiración irregular periódica</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Apnea o ventilación mecánica</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 9. Fontanela -->
+                <div class="card parameter-card" id="thompson-fontanela-card">
+                    <div class="parameter-label">9. Tensión de la fontanela <span class="parameter-desc" id="thompson-fontanela-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="thompson-fontanela">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Normal o deprimida</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Plana (normotensa sin abombamiento)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Tensa / abombada (edema cerebral)</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= SCORE CRIB-II TAB PANEL ================= -->
+            <div id="panel-crib2" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Score CRIB-II (Clinical Risk Index for Babies II)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Evaluación de riesgo de mortalidad intrahospitalaria y severidad clínica al ingreso en UCIN para neonatos prematuros nacidos con menos de 32 semanas de gestación o peso al nacer menor a 1500 g.
+                    </p>
+                </div>
+
+                <!-- 1. Edad Gestacional -->
+                <div class="card parameter-card" id="crib2-eg-card">
+                    <div class="parameter-label">1. Edad gestacional al nacer <span class="parameter-desc" id="crib2-eg-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="crib2-eg">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 29 semanas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">28 semanas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="6">
+                            <span class="score-num-badge">6</span>
+                            <span class="score-btn-text">27 semanas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="9">
+                            <span class="score-num-badge">9</span>
+                            <span class="score-btn-text">26 semanas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="12">
+                            <span class="score-num-badge">12</span>
+                            <span class="score-btn-text">25 semanas</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="15">
+                            <span class="score-num-badge">15</span>
+                            <span class="score-btn-text">≤ 24 semanas</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Peso al Nacer -->
+                <div class="card parameter-card" id="crib2-peso-card">
+                    <div class="parameter-label">2. Peso al nacer <span class="parameter-desc" id="crib2-peso-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="crib2-peso">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">&gt; 1100 g</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">900 - 1100 g</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="4">
+                            <span class="score-num-badge">4</span>
+                            <span class="score-btn-text">700 - 899 g</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="7">
+                            <span class="score-num-badge">7</span>
+                            <span class="score-btn-text">500 - 699 g</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="10">
+                            <span class="score-num-badge">10</span>
+                            <span class="score-btn-text">≤ 499 g</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Sexo -->
+                <div class="card parameter-card" id="crib2-sexo-card">
+                    <div class="parameter-label">3. Sexo del recién nacido <span class="parameter-desc" id="crib2-sexo-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="crib2-sexo">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Femenino</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Masculino</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Temperatura al Ingreso -->
+                <div class="card parameter-card" id="crib2-temperatura-card">
+                    <div class="parameter-label">4. Temperatura rectal al ingreso <span class="parameter-desc" id="crib2-temperatura-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="crib2-temperatura">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">36.0 - 37.5 °C (Normotermia)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">&gt; 37.5 °C (Hipertermia)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">34.0 - 35.9 °C (Hipotermia leve)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="4">
+                            <span class="score-num-badge">4</span>
+                            <span class="score-btn-text">32.0 - 33.9 °C (Hipotermia moderada)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">&lt; 32.0 °C (Hipotermia grave)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Exceso de Bases -->
+                <div class="card parameter-card" id="crib2-bases-card">
+                    <div class="parameter-label">5. Exceso de bases mínimo (primeras 12 horas) <span class="parameter-desc" id="crib2-bases-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="crib2-bases">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ -7.0 mmol/L (Normal)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">-7.0 a -9.9 mmol/L (Acidosis metabólica leve)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="3">
+                            <span class="score-num-badge">3</span>
+                            <span class="score-btn-text">-10.0 a -14.9 mmol/L (Acidosis metabólica moderada)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">≤ -15.0 mmol/L (Acidosis metabólica grave)</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= SCORE SNAPPE-II TAB PANEL ================= -->
+            <div id="panel-snappe2" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Score SNAPPE-II (Score for Neonatal Acute Physiology and Perinatal Extension II)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Clasificación de gravedad fisiológica y estimación de riesgo de mortalidad intrahospitalaria en las primeras 24 horas del ingreso a la UCIN para neonatos de cualquier peso y edad gestacional.
+                    </p>
+                </div>
+
+                <!-- 1. PAM -->
+                <div class="card parameter-card" id="snappe2-pam-card">
+                    <div class="parameter-label">1. Presión Arterial Media (PAM) mínima <span class="parameter-desc" id="snappe2-pam-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-pam">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 30 mmHg</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="9">
+                            <span class="score-num-badge">9</span>
+                            <span class="score-btn-text">20 - 29 mmHg</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="19">
+                            <span class="score-num-badge">19</span>
+                            <span class="score-btn-text">&lt; 20 mmHg</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Temperatura -->
+                <div class="card parameter-card" id="snappe2-temp-card">
+                    <div class="parameter-label">2. Temperatura corporal mínima <span class="parameter-desc" id="snappe2-temp-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-temp">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 35.6 °C</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="8">
+                            <span class="score-num-badge">8</span>
+                            <span class="score-btn-text">35.0 - 35.5 °C</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="15">
+                            <span class="score-num-badge">15</span>
+                            <span class="score-btn-text">&lt; 35.0 °C</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Relacion PaO2/FiO2 -->
+                <div class="card parameter-card" id="snappe2-o2-card">
+                    <div class="parameter-label">3. Relación PaO₂ / FiO₂ mínima <span class="parameter-desc" id="snappe2-o2-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-o2">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 250 (PaO₂ normal en aire o aporte menor)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">100 - 249 (Compromiso leve a moderado)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="16">
+                            <span class="score-num-badge">16</span>
+                            <span class="score-btn-text">30 - 99 (Compromiso grave / shunt)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="28">
+                            <span class="score-num-badge">28</span>
+                            <span class="score-btn-text">&lt; 30 (Compromiso extremo)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. pH Serico -->
+                <div class="card parameter-card" id="snappe2-ph-card">
+                    <div class="parameter-label">4. pH sérico mínimo <span class="parameter-desc" id="snappe2-ph-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-ph">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 7.20</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="7">
+                            <span class="score-num-badge">7</span>
+                            <span class="score-btn-text">7.10 - 7.19</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="16">
+                            <span class="score-num-badge">16</span>
+                            <span class="score-btn-text">&lt; 7.10</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Convulsiones multiples -->
+                <div class="card parameter-card" id="snappe2-convulsiones-card">
+                    <div class="parameter-label">5. Convulsiones múltiples (≥ 2 crisis en 24h) <span class="parameter-desc" id="snappe2-convulsiones-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-convulsiones">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">No</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="19">
+                            <span class="score-num-badge">19</span>
+                            <span class="score-btn-text">Sí (múltiples crisis motoras o subclínicas en 24h)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 6. Diuresis -->
+                <div class="card parameter-card" id="snappe2-diuresis-card">
+                    <div class="parameter-label">6. Volumen urinario (Diuresis) <span class="parameter-desc" id="snappe2-diuresis-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-diuresis">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 1.0 ml/kg/h (Gasto urinario normal)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="5">
+                            <span class="score-num-badge">5</span>
+                            <span class="score-btn-text">0.1 - 0.9 ml/kg/h (Oliguria leve a moderada)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="18">
+                            <span class="score-num-badge">18</span>
+                            <span class="score-btn-text">&lt; 0.1 ml/kg/h (Anuria u oliguria extrema)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 7. Peso al nacer -->
+                <div class="card parameter-card" id="snappe2-peso-card">
+                    <div class="parameter-label">7. Peso al nacer <span class="parameter-desc" id="snappe2-peso-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-peso">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 1000 g</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="10">
+                            <span class="score-num-badge">10</span>
+                            <span class="score-btn-text">750 - 999 g</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="17">
+                            <span class="score-num-badge">17</span>
+                            <span class="score-btn-text">&lt; 750 g</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 8. APGAR a los 5m -->
+                <div class="card parameter-card" id="snappe2-apgar-card">
+                    <div class="parameter-label">8. APGAR a los 5 minutos <span class="parameter-desc" id="snappe2-apgar-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-apgar">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">≥ 7 (Buena adaptación respiratoria/circulatoria)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-danger" data-value="18">
+                            <span class="score-num-badge">18</span>
+                            <span class="score-btn-text">&lt; 7 (Depresión cardiorrespiratoria al nacer)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 9. PEG -->
+                <div class="card parameter-card" id="snappe2-peg-card">
+                    <div class="parameter-label">9. Pequeño para la edad gestacional (PEG) <span class="parameter-desc" id="snappe2-peg-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="snappe2-peg">
+                        <button type="button" class="score-btn btn-safe" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">No (Peso ≥ percentil 10 para la EG)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="12">
+                            <span class="score-num-badge">12</span>
+                            <span class="score-btn-text">Sí (Peso &lt; percentil 10 para la EG)</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- ================= ESCALA DE USHER TAB PANEL ================= -->
+            <div id="panel-usher" class="tab-panel">
+                <div class="card" style="margin-bottom: 15px;">
+                    <h3 class="detail-group-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                        <span>Escala de Usher (Edad Gestacional Somática)</span>
+                    </h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.4;">
+                        <strong>Uso:</strong> Estimación clínica de la edad gestacional del neonato a través de la evaluación de 5 criterios somáticos de madurez física externa.
+                    </p>
+                </div>
+
+                <!-- 1. Cabello -->
+                <div class="card parameter-card" id="usher-cabello-card">
+                    <div class="parameter-label">1. Cabello <span class="parameter-desc" id="usher-cabello-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="usher-cabello">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Fino, aglutinado, difícil de separar (generalmente &lt; 36 semanas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Pelo sedoso, hebras individuales definibles (36 - 38 semanas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Cabello grueso, abundante, hebras separadas y peinable (&gt; 38 semanas)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 2. Cartilago -->
+                <div class="card parameter-card" id="usher-oreja-card">
+                    <div class="parameter-label">2. Cartílago auricular (Oreja) <span class="parameter-desc" id="usher-oreja-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="usher-oreja">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Pabellón blando y plano, se pliega fácilmente y no vuelve a su posición (&lt; 36 semanas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Cartílago regular en el pabellón, vuelve lentamente al plegarse (36 - 38 semanas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Pabellón rígido, cartílago firme, vuelve de inmediato al plegarlo (&gt; 38 semanas)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 3. Nodulo -->
+                <div class="card parameter-card" id="usher-nodulo-card">
+                    <div class="parameter-label">3. Nódulo mamario <span class="parameter-desc" id="usher-nodulo-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="usher-nodulo">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">No palpable o menor de 5 mm de diámetro (&lt; 36 semanas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Diámetro entre 5 y 10 mm (36 - 38 semanas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Diámetro mayor a 10 mm o tejido mamario muy firme (&gt; 38 semanas)</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 4. Genitales -->
+                <div class="card parameter-card" id="usher-genitales-card">
+                    <div class="parameter-label">4. Genitales externos <span class="parameter-desc" id="usher-genitales-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="usher-genitales">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Testículos altos/liso (&lt; 36 sem) / Labios mayores no cubren menores</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Testículos en escroto con pocas arrugas (36-38 sem) / Labios mayores cubren parcialmente menores</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Testículos abajo, escroto péndulo y arrugado (&gt; 38 sem) / Labios mayores cubren totalmente menores</span>
+                        </button>
+                    </div>
+                    </div>
+
+                <!-- 5. Pliegues Plantares -->
+                <div class="card parameter-card" id="usher-pliegues-card">
+                    <div class="parameter-label">5. Pliegues plantares <span class="parameter-desc" id="usher-pliegues-desc"> — Seleccione una opción.</span></div>
+                    <div class="options-grid-score" data-criterion="usher-pliegues">
+                        <button type="button" class="score-btn btn-danger" data-value="0">
+                            <span class="score-num-badge">0</span>
+                            <span class="score-btn-text">Uno o dos surcos transversales anteriores solamente (&lt; 36 semanas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-monitor" data-value="1">
+                            <span class="score-num-badge">1</span>
+                            <span class="score-btn-text">Surcos transversales en el tercio anterior y medio de la planta (36 - 38 semanas)</span>
+                        </button>
+                        <button type="button" class="score-btn btn-safe" data-value="2">
+                            <span class="score-num-badge">2</span>
+                            <span class="score-btn-text">Surcos profundos y abundantes en toda la planta (&gt; 38 semanas)</span>
+                        </button>
+                    </div>
+                    </div>
+            </div>
+
+        </section>
+        
+        <!-- Result Column -->
+        <section class="result-column">
+            
+            <!-- Result Panel -->
+            <div class="card" style="position: sticky; top: 120px; z-index: 10;">
+                <h2 class="card-title">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    <span id="resultPanelTitle">Resultado Escala</span>
+                </h2>
+
+                <div id="scoreDisplayContainer" class="score-display-card safe">
+                    <span class="score-label" id="scoreLabelDisplay">Puntaje Total</span>
+                    <div id="totalScoreVal" class="score-val">0</div>
+                    <span style="font-size: 0.8rem; font-weight: 500; color: var(--text-muted);" id="scoreMaximumLabel">Escala</span>
+                </div>
+
+                <div class="badge-container">
+                    <div id="severityBadge" class="status-badge-lg safe">
+                        Normal
+                    </div>
+                </div>
+
+                <div class="option-desc" id="classificationDesc" style="margin-bottom: 12px; border-left-width: 4px;">
+                    Seleccione todas las opciones para ver la clasificación.
+                </div>
+
+                <div class="scores-breakdown-list" id="scoreBreakdownList">
+                    <!-- Dynamic details list depending on active scale -->
+                </div>
+            </div>
+
+        </section>
+        
+    </main>
+
+    <footer>
+        <p>NICU_Calc 0.2</p>
+    </footer>
+
+    <script src="theme.js"></script>
+    <script src="utils.js"></script>
+    <script src="scores.js"></script>
+</body>
+</html>

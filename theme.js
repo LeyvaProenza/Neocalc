@@ -1,11 +1,3 @@
-const THEMES = {
-    light: { label: "Claro", icon: "☀️", desc: "Tema claro predeterminado" },
-    dark: { label: "Oscuro", icon: "🌙", desc: "Tema oscuro para baja luminosidad" },
-    teal: { label: "Verde Médico", icon: "🌿", desc: "Tonos verdes relajantes, ideal uso clínico prolongado" },
-    sunset: { label: "Atardecer", icon: "🌅", desc: "Tonos cálidos, luz azul reducida para turnos nocturnos" },
-    highcontrast: { label: "Alto Contraste", icon: "🔲", desc: "Máxima legibilidad, ideal para accesibilidad" }
-};
-
 const FONT_SIZES = [
     { value: "11", label: "Pequeña" },
     { value: "12.5", label: "Mediana" },
@@ -16,6 +8,7 @@ const FONT_SIZES = [
 
 const KEYS = {
     theme: "neoCalcTheme",
+    accessibility: "neoCalcAccessibility",
     fontSize: "neoCalcFontSize"
 };
 
@@ -23,17 +16,33 @@ function getSavedTheme() {
     return localStorage.getItem(KEYS.theme) || "light";
 }
 
+function getSavedAccessibility() {
+    return localStorage.getItem(KEYS.accessibility) || "none";
+}
+
 function getSavedFontSize() {
     return localStorage.getItem(KEYS.fontSize) || "13.5";
 }
 
-function applyTheme(theme) {
-    document.documentElement.setAttribute("data-theme", theme);
-    localStorage.setItem(KEYS.theme, theme);
+function applyTheme(theme, accessibility) {
+    const activeTheme = theme || getSavedTheme();
+    const activeAccess = accessibility || getSavedAccessibility();
+    
+    document.documentElement.setAttribute("data-theme", activeTheme);
+    document.documentElement.setAttribute("data-accessibility", activeAccess);
+    
+    localStorage.setItem(KEYS.theme, activeTheme);
+    localStorage.setItem(KEYS.accessibility, activeAccess);
+    
     const btn = document.getElementById("themeToggle");
-    if (btn && THEMES[theme]) {
-        btn.innerHTML = THEMES[theme].icon;
-        btn.title = THEMES[theme].label;
+    if (btn) {
+        if (activeTheme === "light") {
+            btn.innerHTML = "☀️";
+            btn.title = "Cambiar a Tema Oscuro";
+        } else {
+            btn.innerHTML = "🌙";
+            btn.title = "Cambiar a Tema Claro";
+        }
     }
 }
 
@@ -43,19 +52,18 @@ function applyFontSize(size) {
 }
 
 function initTheme() {
-    applyTheme(getSavedTheme());
+    applyTheme(getSavedTheme(), getSavedAccessibility());
     applyFontSize(getSavedFontSize());
 
     const btn = document.getElementById("themeToggle");
     if (btn) {
         btn.addEventListener("click", () => {
-            const current = getSavedTheme();
-            const keys = Object.keys(THEMES);
-            const idx = keys.indexOf(current);
-            const next = keys[(idx + 1) % keys.length];
-            applyTheme(next);
+            const currentMode = getSavedTheme();
+            const nextMode = currentMode === "light" ? "dark" : "light";
+            applyTheme(nextMode, getSavedAccessibility());
         });
     }
 }
 
 document.addEventListener("DOMContentLoaded", initTheme);
+

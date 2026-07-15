@@ -3,7 +3,7 @@ const ANTIBIOTICS_DB = {
         name: "Ampicilina",
         defaultVial: 500,
         defaultDil: 5,
-        adminMethod: "intravenoso lento en 3–5 minutos (o IM)",
+        adminMethod: "intravenoso lento en 3–5 minutos (IM excepcional)",
         infoEs: "<strong>Reconstitución:</strong> Disolver vial de 500 mg en 5 mL de agua bidestilada o solución salina para obtener 100 mg/mL.<br><strong>Administración:</strong> Infundir en 15-30 minutos o por inyección lenta en 3-5 minutos.<br><strong>Estabilidad:</strong> Usar dentro de las primeras 8 horas si se conserva a temperatura ambiente, o 24 horas refrigerada.",
         calc: function(eg, epn, weight, indication) {
             let dose = 50.0;
@@ -37,10 +37,10 @@ const ANTIBIOTICS_DB = {
             title: "Ampicilina — NeoFax 2026",
             headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis (mg/kg)", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => eg <= 34 && epn <= 7, data: ["≤ 34 semanas", "0 a 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
-                { cond: (eg, epn) => eg <= 34 && epn > 7 && epn <= 28, data: ["≤ 34 semanas", "8 a 28 días", "75 mg/kg", "Cada 12 horas", "IV / IM"] },
-                { cond: (eg, epn) => eg > 34 && epn <= 28, data: ["> 34 semanas", "≤ 28 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
-                { cond: (eg, epn) => eg > 34 && epn > 28, data: ["> 34 semanas", "> 28 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
+                { cond: (eg, epn) => eg <= 34 && epn <= 7, data: ["≤ 34 semanas", "0 a 7 días", "50 mg/kg", "Cada 12 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => eg <= 34 && epn > 7 && epn <= 28, data: ["≤ 34 semanas", "8 a 28 días", "75 mg/kg", "Cada 12 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => eg > 34 && epn <= 28, data: ["> 34 semanas", "≤ 28 días", "50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => eg > 34 && epn > 28, data: ["> 34 semanas", "> 28 días", "50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier edad (Meningitis)", "0 a 7 días", "100 mg/kg", "Cada 8 horas", "IV"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn > 7, data: ["Cualquier edad (Meningitis)", "≥ 8 días", "75 mg/kg", "Cada 6 horas", "IV"] }
             ],
@@ -51,7 +51,7 @@ const ANTIBIOTICS_DB = {
         name: "Gentamicina",
         defaultVial: 80,
         defaultDil: 2,
-        adminMethod: "intravenoso infundir en 30 minutos (o IM)",
+        adminMethod: "intravenoso infundir en 30 minutos (IM excepcional)",
         infoEs: "<strong>Preparación recomendada:</strong> Diluir 1 mL de ampolla (40 mg) con 9 mL de solución salina para obtener una solución diluida de <strong>4 mg/mL</strong>, lo que permite medir con precisión jeringas de insulina.<br><strong>Administración:</strong> Infundir strictly en 30 minutos.<br><strong>Seguridad:</strong> Nefrotóxico y ototóxico. Se sugiere monitorear niveles séricos 'valle' antes de la 3ª dosis (objetivo &lt; 1-2 mcg/mL).",
         calc: function(eg, epn, weight, indication) {
             const pma = eg + Math.floor(epn / 7);
@@ -88,12 +88,12 @@ const ANTIBIOTICS_DB = {
             title: "Gentamicina — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 7, data: ["< 30 semanas", "0 a 7 días", "5 mg/kg", "Cada 48 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 7 && epn <= 28, data: ["< 30 semanas", "8 a 28 días", "4 mg/kg", "Cada 36 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn >= 29, data: ["< 30 semanas", "≥ 29 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "4.5 mg/kg", "Cada 36 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7; }, data: ["30 a 34 semanas", "≥ 8 días", "4 mg/kg", "Cada 24 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "4 mg/kg", "Cada 24 horas", "IV / IM"] }
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 7, data: ["< 30 semanas", "0 a 7 días", "5 mg/kg", "Cada 48 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 7 && epn <= 28, data: ["< 30 semanas", "8 a 28 días", "4 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn >= 29, data: ["< 30 semanas", "≥ 29 días", "4 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "4.5 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7; }, data: ["30 a 34 semanas", "≥ 8 días", "4 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "4 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] }
             ],
             notes: "<strong>Nota clínica:</strong> * O en caso de asfixia perinatal significativa, conducto arterioso persistente (PDA) o tratamiento concomitante con indometacina (prolongar intervalos). Se sugiere monitorear niveles valle antes de la 3ª dosis (objetivo &lt; 1–2 mcg/mL)."
         }
@@ -102,7 +102,7 @@ const ANTIBIOTICS_DB = {
         name: "Amikacina",
         defaultVial: 100,
         defaultDil: 2,
-        adminMethod: "intravenoso infundir en 30 minutos (o IM)",
+        adminMethod: "intravenoso infundir en 30 minutos (IM excepcional)",
         infoEs: "<strong>Preparación recomendada:</strong> Diluir 1 mL de ampolla (50 mg) con 9 mL de solución salina para obtener una concentración final de <strong>5 mg/mL</strong>.<br><strong>Administración:</strong> Infundir en 30 minutos.<br><strong>Seguridad:</strong> Ototóxico y nefrotóxico. Tomar niveles séricos si el tratamiento se prolonga más de 5 días o en prematuros extremos.",
         calc: function(eg, epn, weight, indication) {
             const pma = eg + Math.floor(epn / 7);
@@ -142,13 +142,13 @@ const ANTIBIOTICS_DB = {
             title: "Amikacina — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 7, data: ["< 30 semanas", "0 a 7 días", "14 mg/kg", "Cada 48 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 7 && epn <= 28, data: ["< 30 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn >= 29, data: ["< 30 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7 && epn <= 28; }, data: ["30 a 34 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn >= 29; }, data: ["30 a 34 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "12 mg/kg", "Cada 24 horas", "IV / IM"] }
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 7, data: ["< 30 semanas", "0 a 7 días", "14 mg/kg", "Cada 48 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 7 && epn <= 28, data: ["< 30 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn >= 29, data: ["< 30 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "12 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7 && epn <= 28; }, data: ["30 a 34 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn >= 29; }, data: ["30 a 34 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "12 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] }
             ],
             notes: "<strong>Nota clínica:</strong> Existe también un esquema alternativo basado en peso y edad posnatal (≤800g, 801–1200g, 1201–2000g, etc.) para optimizar picos (>24 mg/L) y valles (<3 mg/L)."
         }
@@ -157,7 +157,7 @@ const ANTIBIOTICS_DB = {
         name: "Cefotaxime",
         defaultVial: 500,
         defaultDil: 5,
-        adminMethod: "intravenoso infundir en 15–30 minutos (o IM)",
+        adminMethod: "intravenoso infundir en 15–30 minutos (IM excepcional)",
         infoEs: "<strong>Reconstitución:</strong> Diluir vial de 500 mg en 5 mL de agua para inyección para obtener 100 mg/mL.<br><strong>Administración:</strong> Infundir en 15-30 minutos.<br><strong>Clínica:</strong> Cefalosporina segura en insuficiencia renal. Excelente penetración al sistema nervioso central (LCR).",
         calc: function(eg, epn, weight, indication) {
             let dose = 50.0;
@@ -186,9 +186,9 @@ const ANTIBIOTICS_DB = {
             title: "Cefotaxima — NeoFax 2026",
             headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn, ind) => ind !== "meningitis" && epn <= 7, data: ["Cualquier EG", "≤ 7 días", "50 mg/kg", "Cada 12 horas", "IV / IM"] },
-                { cond: (eg, epn, ind) => ind !== "meningitis" && eg < 32 && epn >= 7, data: ["< 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 8 horas", "IV / IM"] },
-                { cond: (eg, epn, ind) => ind !== "meningitis" && eg >= 32 && epn >= 7, data: ["≥ 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 6 horas", "IV / IM"] },
+                { cond: (eg, epn, ind) => ind !== "meningitis" && epn <= 7, data: ["Cualquier EG", "≤ 7 días", "50 mg/kg", "Cada 12 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn, ind) => ind !== "meningitis" && eg < 32 && epn >= 7, data: ["< 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn, ind) => ind !== "meningitis" && eg >= 32 && epn >= 7, data: ["≥ 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 6 horas", "IV (IM excepcional)"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier EG (Meningitis)", "0 a 7 días", "100–150 mg/kg/día", "Dividido c/ 8–12h", "IV"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn >= 8, data: ["Cualquier EG (Meningitis)", "≥ 8 días", "150–200 mg/kg/día", "Dividido c/ 6–8h", "IV"] }
             ],
@@ -348,13 +348,13 @@ const ANTIBIOTICS_DB = {
             title: "Oxacilina — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Sepsis / Meningitis)", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 28, data: ["< 30 semanas", "0 a 28 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 28, data: ["< 30 semanas", "> 28 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "25 / 50 mg/kg", "Cada 6 horas", "IV lenta / IM"] }
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 28, data: ["< 30 semanas", "0 a 28 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 28, data: ["< 30 semanas", "> 28 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "25 / 50 mg/kg", "Cada 12 horas", "IV lenta (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "25 / 50 mg/kg", "Cada 8 horas", "IV lenta (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "25 / 50 mg/kg", "Cada 6 horas", "IV lenta (IM excepcional)"] }
             ],
             notes: "<strong>Nota clínica:</strong> Infundir en al menos 10 minutos. Prevenir la administración extravascular ya que puede ocasionar necrosis tisular grave."
         }
@@ -446,7 +446,7 @@ const ANTIBIOTICS_DB = {
         name: "Ceftazidima",
         defaultVial: 500,
         defaultDil: 5,
-        adminMethod: "intravenoso en 15–30 minutos (o IM)",
+        adminMethod: "intravenoso en 15–30 minutos (IM excepcional)",
         infoEs: "<strong>Reconstitución:</strong> Disolver vial de 500 mg en 4.8 mL de agua para inyección para obtener <strong>100 mg/mL</strong>.<br><strong>Administración:</strong> Infundir por vía IV en 15-30 minutos.<br><strong>Clínica:</strong> Cefalosporina de 3ª generación con excelente cobertura frente a Pseudomonas aeruginosa.",
         calc: function(eg, epn, weight, indication) {
             let dose = 30.0;
@@ -473,13 +473,13 @@ const ANTIBIOTICS_DB = {
             title: "Ceftazidima — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis (Sepsis / Meningitis)", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 28, data: ["< 30 semanas", "0 a 28 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 28, data: ["< 30 semanas", "> 28 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "30 / 50 mg/kg", "Cada 12 horas", "IV / IM"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "30 / 50 mg/kg", "Cada 8 horas", "IV / IM"] }
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 28, data: ["< 30 semanas", "0 a 28 días", "30 / 50 mg/kg", "Cada 12 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 28, data: ["< 30 semanas", "> 28 días", "30 / 50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn <= 14; }, data: ["30 a 36 semanas", "0 a 14 días", "30 / 50 mg/kg", "Cada 12 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 36 && epn > 14; }, data: ["30 a 36 semanas", "> 14 días", "30 / 50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn <= 7; }, data: ["37 a 44 semanas", "0 a 7 días", "30 / 50 mg/kg", "Cada 12 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 37 && pma <= 44 && epn > 7; }, data: ["37 a 44 semanas", "> 7 días", "30 / 50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 45, data: ["≥ 45 semanas", "Cualquier edad", "30 / 50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] }
             ],
             notes: "<strong>Nota clínica:</strong> Dosis de 30 mg/kg es para infecciones usuales. Para sospecha o confirmación de meningitis bacteriana, la dosis recomendada es de 50 mg/kg/dosis cada 8 o 12 horas."
         }
@@ -650,23 +650,44 @@ function renderNeoFaxTable(abKey, eg, epn, indication) {
     notesDiv.innerHTML = config.notes || "";
 }
 
+function updatePatientInfoDisplay() {
+    const weightInput = el("pesoAb");
+    const weightVal = weightInput ? parseFloat(weightInput.value) / 1000 : 1.5;
+    const egInput = el("egSelect");
+    const egVal = egInput ? parseInt(egInput.value) : 37;
+    const epnInput = el("epnDays");
+    const epnVal = epnInput ? parseInt(epnInput.value) : 0;
+    
+    const infoDisplay = el("patientInfoDisplay");
+    if (infoDisplay) {
+        const weightG = parseFloat(getSharedWeightG());
+        let text = `Peso: <strong>${Math.round(weightG)} g</strong>`;
+        text += ` &nbsp;|&nbsp; EG: <strong>${egVal} semanas</strong>`;
+        if (epnVal !== null && epnVal !== undefined && !isNaN(epnVal)) {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${epnVal} ${epnVal === 1 ? 'día' : 'días'}</strong>`;
+        } else {
+            text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>--</strong>`;
+        }
+        infoDisplay.innerHTML = text;
+    }
+}
+
 function updateLanguageUI() {
     // Populate gestational age select options (Spanish only)
     const egSelect = el("egSelect");
-    const egVal = egSelect.value;
-    egSelect.innerHTML = "";
-    const egOpts = [
-        { val: "28", textEs: "EG < 30 semanas" },
-        { val: "32", textEs: "EG 30 - 34 semanas" },
-        { val: "37", textEs: "EG \u2265 35 semanas" }
-    ];
-    egOpts.forEach(o => {
-        const opt = document.createElement("option");
-        opt.value = o.val;
-        opt.textContent = o.textEs;
-        egSelect.appendChild(opt);
-    });
-    egSelect.value = egVal;
+    const egVal = getSharedWeeks();
+    if (egSelect) {
+        if (egSelect.tagName === "SELECT") {
+            egSelect.innerHTML = "";
+            for (let w = 22; w <= 44; w++) {
+                const opt = document.createElement("option");
+                opt.value = String(w);
+                opt.textContent = w === 44 ? "EG \u2265 44 semanas" : `EG ${w} semanas`;
+                egSelect.appendChild(opt);
+            }
+        }
+        egSelect.value = egVal;
+    }
 
     // Populate antibiotic selector options
     const abSelect = el("abSelect");
@@ -712,13 +733,16 @@ function onAntibioticChange() {
     }
 
     // Populate presentation defaults
-    el("vialMg").value = ab.defaultVial;
-    el("dilutionMl").value = ab.defaultDil;
+    const vialMgEl = el("vialMg");
+    if (vialMgEl) vialMgEl.value = ab.defaultVial;
+    const dilutionMlEl = el("dilutionMl");
+    if (dilutionMlEl) dilutionMlEl.value = ab.defaultDil;
 
     calculateAntibiotic();
 }
 
 function calculateAntibiotic() {
+    updatePatientInfoDisplay();
     const weight = safeWeight(el("pesoAb").value);
     const eg = parseInt(el("egSelect").value) || 37;
     const epn = parseFloat(el("epnDays").value) || 0;
@@ -727,114 +751,93 @@ function calculateAntibiotic() {
     const ab = ANTIBIOTICS_DB[abKey];
     const indication = el("indicacionSelect").value;
 
-    const vialMg = parseFloat(el("vialMg").value) || 0;
-    const dilutionMl = parseFloat(el("dilutionMl").value) || 0;
-
     const safetyAlert = el("abSafetyAlertBox");
-    const guideBox = el("administrationGuideBox");
 
     if (!ab) return;
 
     // Determine unit (mg or UI)
     const unit = ab.unit || "mg";
-    
-    // Update labels in HTML for dynamic unit
-    const vialUnitSpan = el("vialUnitSpan");
-    if (vialUnitSpan) vialUnitSpan.innerText = unit;
-
-    const recipeMgLabel = el("recipeMgLabel");
-    if (recipeMgLabel) {
-        recipeMgLabel.innerText = `Dosis Absoluta (${unit}):`;
-    }
-
-    // Load static clinical guide
-    guideBox.innerHTML = ab.infoEs;
 
     if (weight <= 0) {
-        el("calculatedAbVolume").innerText = "0.00";
-        el("calculatedAbMgDisplay").innerText = `0.00 ${unit}`;
+        el("calculatedAbMgDisplay").innerText = "0.00";
+        const abUnitDisp = el("calculatedAbUnitDisplay");
+        if (abUnitDisp) abUnitDisp.innerText = unit;
         el("suggestedDoseTextDisplay").innerText = "-";
         el("suggestedIntervalTextDisplay").innerText = "-";
-        el("reconstitutionConcDisplay").innerText = "-";
-        el("abMathFormulaDisplay").innerHTML = "";
+        const routeDisplay = el("suggestedRouteDisplay");
+        if (routeDisplay) routeDisplay.innerText = "-";
         el("medicalIndicationText").innerHTML = "-";
 
-        safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = alertHTML("error", "Por favor, ingrese un peso mayor a 0 kg.");
-        return;
-    }
-
-    if (vialMg <= 0 || dilutionMl <= 0) {
-        el("calculatedAbVolume").innerText = "0.00";
-        el("calculatedAbMgDisplay").innerText = `0.00 ${unit}`;
-        el("abMathFormulaDisplay").innerHTML = "";
-        el("medicalIndicationText").innerHTML = "-";
-
-        safetyAlert.className = "alert-message danger";
-        safetyAlert.innerHTML = alertHTML("error", "La concentración es 0. Verifique el vial y volumen de disolución.");
+        if (safetyAlert) {
+            safetyAlert.className = "alert-message danger";
+            safetyAlert.innerHTML = alertHTML("error", "Por favor, ingrese un peso mayor a 0 kg.");
+        }
         return;
     }
 
     // 1. Run clinical guidelines rules
     const result = ab.calc(eg, epn, weight, indication);
 
-    // 2. Concentration of reconstituted mix
-    const concMgMl = vialMg / dilutionMl;
-    el("reconstitutionConcDisplay").innerText = concMgMl.toFixed(2) + " " + unit + "/mL";
-
-    // 3. Absolute dose (mg or UI)
+    // 2. Absolute dose (mg or UI)
     const absoluteDoseMg = weight * result.dose;
 
-    // 4. Injectable volume (mL)
-    const volumeMl = absoluteDoseMg / concMgMl;
-
     // Display basic results
-    el("calculatedAbMgDisplay").innerText = absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2) + " " + unit;
-    el("calculatedAbVolume").innerText = volumeMl.toFixed(2);
+    el("calculatedAbMgDisplay").innerText = absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2);
+    const abUnitDisp = el("calculatedAbUnitDisplay");
+    if (abUnitDisp) abUnitDisp.innerText = unit;
+    
     el("suggestedDoseTextDisplay").innerText = result.dose.toFixed(unit === "UI" ? 0 : 1) + " " + unit + "/kg";
     el("suggestedIntervalTextDisplay").innerText = `Cada ${result.interval} horas`;
 
-    // Generate copy-pasteable medical indication text (e.g. "vancomicina administrar 30 mg intravenoso en 60 minutos (15 mg/kg/dosis)")
+    const adminMethodRaw = ab.adminMethod || "intravenoso";
+    let adminMethod = adminMethodRaw;
+    let adminNote = "";
+    if (adminMethodRaw.includes(" (")) {
+        const parts = adminMethodRaw.split(" (");
+        adminMethod = parts[0].trim();
+        adminNote = parts[1].replace(")", "").trim();
+    }
+    const routeDisplay = el("suggestedRouteDisplay");
+    if (routeDisplay) {
+        if (adminNote) {
+            routeDisplay.innerHTML = `${adminMethod} <span style="display:block; font-size:0.75rem; color:var(--danger); font-weight:600; margin-top:2px;">(${adminNote})</span>`;
+        } else {
+            routeDisplay.innerText = adminMethod;
+        }
+    }
+
+    // Generate copy-pasteable medical indication text (e.g. "vancomicina administrar 30 mg intravenoso cada 12 horas (15 mg/kg/dosis)")
     const drugNameLower = ab.name.toLowerCase();
     const formattedRoundedDose = formatDoseValue(absoluteDoseMg);
     const formattedSuggestedDose = formatDoseValue(result.dose);
-    const adminMethod = ab.adminMethod || "intravenoso";
     
     let displayIndication = "";
     let plainIndication = "";
+    const intervalText = result.interval === 0 ? "dosis única" : `cada ${result.interval} horas`;
 
     if (ab.hasLoadingDose) {
         const loadingDoseMg = weight * ab.loadingDose;
         const formattedLoadingDose = formatDoseValue(loadingDoseMg);
         const formattedLoadingDoseKg = formatDoseValue(ab.loadingDose);
 
-        displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>dosis única de carga de ${formattedLoadingDose} ${unit}</strong> ${adminMethod} (${formattedLoadingDoseKg} ${unit}/kg/dosis); luego administrar <strong>cada ${result.interval} horas ${formattedRoundedDose} ${unit}</strong> ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
+        displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>dosis única de carga de ${formattedLoadingDose} ${unit}</strong> ${adminMethod}; luego administrar <strong>${formattedRoundedDose} ${unit}</strong> ${adminMethod} <strong>${intervalText}</strong> (${formattedSuggestedDose} ${unit}/kg/dosis)`;
         
-        plainIndication = `${drugNameLower} administrar dosis única de carga de ${formattedLoadingDose} ${unit} ${adminMethod} (${formattedLoadingDoseKg} ${unit}/kg/dosis); luego administrar cada ${result.interval} horas ${formattedRoundedDose} ${unit} ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
+        plainIndication = `${drugNameLower} administrar dosis única de carga de ${formattedLoadingDose} ${unit} ${adminMethod}; luego administrar ${formattedRoundedDose} ${unit} ${adminMethod} ${intervalText} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
     } else {
-        displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>cada ${result.interval} horas ${formattedRoundedDose} ${unit}</strong> ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
+        displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>${formattedRoundedDose} ${unit}</strong> ${adminMethod} <strong>${intervalText}</strong> (${formattedSuggestedDose} ${unit}/kg/dosis)`;
         
-        plainIndication = `${drugNameLower} administrar cada ${result.interval} horas ${formattedRoundedDose} ${unit} ${adminMethod} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
+        plainIndication = `${drugNameLower} administrar ${formattedRoundedDose} ${unit} ${adminMethod} ${intervalText} (${formattedSuggestedDose} ${unit}/kg/dosis)`;
     }
     
     const indicationEl = el("medicalIndicationText");
     indicationEl.innerHTML = displayIndication;
     indicationEl.dataset.plainText = plainIndication;
 
-    // Render Math Steps
-    let mathHtml = `
-        <strong>Algoritmo de Dosificación (Edad Gestacional / Posnatal):</strong><br>
-        - Dosis asignada por guías: <strong>${result.dose.toFixed(unit === "UI" ? 0 : 1)} ${unit}/kg</strong>, cada <strong>${result.interval} horas</strong>.<br><br>
-        <strong>Cálculo Matemático:</strong><br>
-        1. Dosis Absoluta (${unit}) = Peso (${weight.toFixed(3)} kg) × Dosis (${result.dose.toFixed(unit === "UI" ? 0 : 1)} ${unit}/kg) = <strong>${absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2)} ${unit}</strong><br>
-        2. Concentración Vial = ${vialMg.toFixed(0)} ${unit} / ${dilutionMl.toFixed(0)} mL = <strong>${concMgMl.toFixed(2)} ${unit}/mL</strong><br>
-        3. Volumen a inyectar = Dosis (${absoluteDoseMg.toFixed(unit === "UI" ? 0 : 2)} ${unit}) / Conc (${concMgMl.toFixed(2)} ${unit}/mL) = <strong>${volumeMl.toFixed(2)} mL</strong>
-    `;
-    el("abMathFormulaDisplay").innerHTML = mathHtml;
-
     // Safe confirmation
-    safetyAlert.className = "alert-message safe";
-    safetyAlert.innerHTML = alertHTML("check", "Dosis e intervalo adecuados para la edad gestacional y posnatal del neonato.");
+    if (safetyAlert) {
+        safetyAlert.className = "alert-message safe";
+        safetyAlert.innerHTML = alertHTML("check", "Dosis e intervalo adecuados para la edad gestacional y posnatal del neonato.");
+    }
 
     // Render NeoFax reference table
     renderNeoFaxTable(abKey, eg, epn, indication);
@@ -850,12 +853,27 @@ document.addEventListener("DOMContentLoaded", () => {
     // Listeners
     el("abSelect").addEventListener("change", onAntibioticChange);
     el("indicacionSelect").addEventListener("change", calculateAntibiotic);
-    el("egSelect").addEventListener("change", calculateAntibiotic);
+    el("egSelect").addEventListener("change", (e) => {
+        setSharedWeeks(e.target.value);
+        calculateAntibiotic();
+    });
     
-    initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "1.5", calculateAntibiotic);
-    el("epnDays").addEventListener("input", calculateAntibiotic);
-    el("vialMg").addEventListener("input", calculateAntibiotic);
-    el("dilutionMl").addEventListener("input", calculateAntibiotic);
+    initWeightInput("pesoAb", "neoCalcWeight_antibioticos", "", calculateAntibiotic);
+    
+    // Inicializar y sincronizar edad postnatal
+    const savedDol = getSharedDol();
+    if (savedDol !== null) {
+        el("epnDays").value = savedDol;
+    }
+    el("epnDays").addEventListener("input", (e) => {
+        setSharedDol(e.target.value);
+        calculateAntibiotic();
+    });
+    
+    const vialMgEl = el("vialMg");
+    if (vialMgEl) vialMgEl.addEventListener("input", calculateAntibiotic);
+    const dilutionMlEl = el("dilutionMl");
+    if (dilutionMlEl) dilutionMlEl.addEventListener("input", calculateAntibiotic);
 
     // Init UI
     updateLanguageUI();
