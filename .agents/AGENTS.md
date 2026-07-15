@@ -8,4 +8,5 @@
   1. Realiza una verificación de sintaxis (`node -c`) tras editar archivos Javascript cuando el cambio sea complejo.
   2. Ejecuta la suite de pruebas (`npm test`) únicamente cuando el usuario lo solicite explícitamente.
 - **Normativa de Despliegue (Actualización de Deploy):** La carpeta de despliegue `deploy/` no se debe actualizar con cada cambio individual de archivos. En su lugar, solo se actualizará cada vez que se realice un `push` en GitHub (o si el usuario lo solicita explícitamente).
-
+- **Gatekeeper de Datos del Paciente:** Cualquier nueva calculadora o módulo clínico que dependa de Peso, Edad Gestacional, Edad en días o Sexo debe estar protegido. En la interfaz gráfica (`index.html`), el acceso a estas calculadoras debe estar restringido mediante el atributo `data-requires-patient="true"`. A nivel de lógica JS, deben utilizar `validateGlobalPatientData()` antes de procesar cálculos, para evitar ejecución de algoritmos con valores nulos o basura.
+- **Restricción Binaria de Sexo:** Tanto la UI como los cálculos que requieran percentilar (Fenton, Intergrowth, Tensión Arterial) deben contemplar y exigir únicamente sexo Masculino (M) o Femenino (F). Los estados indeterminados no deben ser modelados por ser casos de rareza extrema.

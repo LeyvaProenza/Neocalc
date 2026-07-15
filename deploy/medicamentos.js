@@ -62,7 +62,7 @@ const DRUGS_DB = {
         calc: function(weight, indication) {
             if (indication === "carga") return { dose: 20.0, interval: 0 };
             if (indication === "carga_prematuro") return { dose: 15.0, interval: 0 };
-            return { dose: 5.0, interval: 12 };
+            return { dose: 2.5, interval: 12 };
         },
         presentations: [
             { name: "Solución IV (120 mg/2 mL = 60 mg/mL)", conc: 60 },
