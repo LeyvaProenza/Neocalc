@@ -11,68 +11,68 @@ html {
 }
 
 :root {
-    /* Premium Slate/Medical Color Palette */
-    --bg-primary: #f1f5f9;
+    /* Sapphire Blue / High-Contrast Colorblind Accessible Clinical Theme */
+    --bg-primary: #f8fafc;
     --bg-secondary: #ffffff;
     --bg-card: rgba(255, 255, 255, 0.85);
     
-    --primary: #0284c7;
-    --primary-hover: #0369a1;
-    --primary-light: rgba(2, 132, 199, 0.06);
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-light: rgba(37, 99, 235, 0.05);
     
-    --success: #10b981;
-    --success-light: rgba(16, 185, 129, 0.06);
-    --warning: #f59e0b;
-    --warning-light: rgba(245, 158, 11, 0.06);
-    --danger: #ef4444;
-    --danger-light: rgba(239, 68, 68, 0.06);
+    --success: #0891b2; /* Blue-shifted Cyan-Teal for high red-green contrast */
+    --success-light: rgba(8, 145, 178, 0.05);
+    --warning: #ea580c; /* Vivid Orange for clear warning detection */
+    --warning-light: rgba(234, 88, 12, 0.05);
+    --danger: #dc2626; /* Crimson Red */
+    --danger-light: rgba(220, 38, 38, 0.05);
     
     --text-primary: #0f172a;
-    --text-secondary: #475569;
+    --text-secondary: #334155;
     --text-muted: #64748b;
     
     --border-color: #cbd5e1;
-    --input-bg: #f8fafc;
-    --input-focus-border: #38bdf8;
+    --input-bg: #f1f5f9;
+    --input-focus-border: #2563eb;
     
-    --card-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 2px 6px -1px rgba(15, 23, 42, 0.02);
-    --glass-shadow: 0 8px 32px 0 rgba(15, 23, 42, 0.04);
-    --glass-border: rgba(255, 255, 255, 0.7);
+    --card-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.03), 0 4px 6px -4px rgba(15, 23, 42, 0.03), inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+    --glass-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.05);
+    --glass-border: rgba(255, 255, 255, 0.8);
     
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 20px;
     
-    --transition: all 0.2s ease-in-out;
+    --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 [data-theme="dark"] {
-    --bg-primary: #0b0f19;
-    --bg-secondary: #121824;
-    --bg-card: rgba(18, 24, 36, 0.8);
+    --bg-primary: #080c14;
+    --bg-secondary: #0e1524;
+    --bg-card: rgba(14, 21, 36, 0.7);
     
-    --primary: #38bdf8;
-    --primary-hover: #7dd3fc;
-    --primary-light: rgba(56, 189, 248, 0.08);
+    --primary: #60a5fa;
+    --primary-hover: #3b82f6;
+    --primary-light: rgba(96, 165, 250, 0.08);
     
-    --success: #34d399;
-    --success-light: rgba(52, 211, 153, 0.08);
-    --warning: #fbbf24;
-    --warning-light: rgba(251, 191, 36, 0.08);
+    --success: #22d3ee;
+    --success-light: rgba(34, 211, 238, 0.08);
+    --warning: #fb923c;
+    --warning-light: rgba(251, 146, 60, 0.08);
     --danger: #f87171;
     --danger-light: rgba(248, 113, 113, 0.08);
     
     --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
     
     --border-color: #1e293b;
-    --input-bg: #090d16;
-    --input-focus-border: #38bdf8;
+    --input-bg: #0b0f19;
+    --input-focus-border: #60a5fa;
     
-    --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.3), 0 2px 6px -1px rgba(0, 0, 0, 0.2);
-    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
-    --glass-border: rgba(255, 255, 255, 0.03);
+    --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.2);
+    --glass-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    --glass-border: rgba(255, 255, 255, 0.04);
 }
 
 /* --- TEMAS DE ACCESIBILIDAD / DALTONISMO MODULARES --- */
@@ -3061,4 +3061,136 @@ footer {
         border-left: 3px solid var(--primary);
     }
 }
+
+/* --- Shared Calculator Layout Components (Refactored) --- */
+
+.unit-toggle-group {
+    display: flex;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    background: var(--input-bg);
+    margin-top: 4px;
+}
+
+.unit-btn {
+    flex: 1;
+    padding: 8px 14px;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.unit-btn.active {
+    background: var(--primary);
+    color: #ffffff;
+}
+
+.percentile-slider-container {
+    margin-top: 8px;
+    margin-bottom: 16px;
+}
+
+.percentile-slider-track {
+    position: relative;
+    height: 8px;
+    background: linear-gradient(to right, 
+        var(--danger) 0%, var(--danger) 10%, 
+        var(--success) 10%, var(--success) 90%, 
+        var(--warning) 90%, var(--warning) 100%
+    );
+    border-radius: 4px;
+    margin: 10px 0;
+    border: 1px solid var(--border-color);
+}
+
+.percentile-slider-marker {
+    position: absolute;
+    top: -4px;
+    width: 16px;
+    height: 16px;
+    background-color: var(--text-primary);
+    border: 2px solid var(--bg-secondary);
+    border-radius: 50%;
+    transform: translateX(-50%);
+    box-shadow: var(--card-shadow);
+    transition: left 0.3s cubic-bezier(0.1, 0.8, 0.3, 1);
+}
+
+.percentile-slider-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    padding: 0 2px;
+}
+
+.percentile-details-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.percentile-details-table th, .percentile-details-table td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.percentile-details-table th {
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+}
+
+.percentile-details-table td {
+    font-size: 0.9rem;
+}
+
+.metric-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    font-weight: 700;
+    font-size: 0.78rem;
+    border: 1px solid transparent;
+}
+
+.metric-badge.sga, .metric-badge.peg {
+    background-color: var(--danger-light);
+    color: var(--danger);
+    border-color: var(--danger);
+}
+
+.metric-badge.aga, .metric-badge.aeg {
+    background-color: var(--success-light);
+    color: var(--success);
+    border-color: var(--success);
+}
+
+.metric-badge.lga, .metric-badge.geg {
+    background-color: var(--warning-light);
+    color: var(--warning);
+    border-color: var(--warning);
+}
+
+.option-desc {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background-color: var(--primary-light);
+    border-left: 4px solid var(--primary);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+    line-height: 1.4;
+    transition: var(--transition);
+}
+
 
