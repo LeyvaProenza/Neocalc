@@ -99,14 +99,14 @@ function setSharedSex(value) {
 // --- Días de vida (Day of Life) ---
 function getSharedDol() {
     const v = localStorage.getItem("neoCalcShare_dol");
-    return v !== null ? v : null;
+    return (v !== null && v !== "") ? v : "0";
 }
 function setSharedDol(value) {
     const val = parseInt(value);
     if (!isNaN(val) && val >= 0) {
         localStorage.setItem("neoCalcShare_dol", val.toString());
     } else {
-        localStorage.removeItem("neoCalcShare_dol");
+        localStorage.setItem("neoCalcShare_dol", "0");
     }
 }
 
@@ -171,18 +171,15 @@ function safeWeight(val) {
     return isNaN(parsed) || parsed < 10 ? 0 : parsed / 1000;
 }
 
-function validateGlobalPatientData(requireSex = false) {
+function validateGlobalPatientData(requireSex = true) {
     const weight = getSharedWeightG();
     const weeks = getSharedWeeks();
-    const dol = getSharedDol();
+    const sex = getSharedSex();
     
     let missing = [];
     if (!weight) missing.push("Peso");
     if (!weeks) missing.push("Edad Gest.");
-    if (dol === null || dol === "") missing.push("Edad Posnatal");
-    
     if (requireSex) {
-        const sex = getSharedSex();
         if (!sex) missing.push("Sexo");
     }
     
