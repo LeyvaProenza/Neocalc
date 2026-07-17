@@ -111,7 +111,7 @@ function calcular() {
   const inputVigDisplay = document.getElementById('input-vig-display');
 
   // Si los datos no son válidos o faltan las variables globales obligatorias
-  if (!validateGlobalPatientData() || !peso || peso < CONFIG.rangos.peso.min || peso > CONFIG.rangos.peso.max || !glucosa || glucosa < 5 || glucosa > 25) {
+  if (!validateGlobalPatientData(false) || !peso || peso < CONFIG.rangos.peso.min || peso > CONFIG.rangos.peso.max || !glucosa || glucosa < 5 || glucosa > 25) {
     resVolTotal.textContent = '0.0 mL';
     resVolMeds.textContent = '0.0 mL';
     if (resVolLeche) resVolLeche.textContent = '0.0 mL';
@@ -171,8 +171,10 @@ function calcular() {
     resLechePctLabel.textContent = `${lecheMlKg.toFixed(0)} mL/kg/d (8 tomas de ${tomaLeche.toFixed(1)} mL)`;
   }
 
+  const velInfusionHora = (volNeto + calcio) / 24;
+
   resVolNeto.textContent = volNeto.toFixed(1) + ' mL';
-  resVelHora.textContent = velHora.toFixed(1) + ' mL/h';
+  resVelHora.textContent = velInfusionHora.toFixed(1) + ' mL/h';
   resTig.textContent = tig.toFixed(2) + ' mg/kg/min';
 
   if (inputVigDisplay) {
@@ -195,6 +197,7 @@ function calcular() {
   // Generar concentraciones por cada 100 mL
   const naMeq100 = volNeto > 0 ? (naVal * 100) / volNeto : 0;
   const kMeq100 = volNeto > 0 ? (kVal * 100) / volNeto : 0;
+  const calcioMl100 = volNeto > 0 ? (calcio * 100) / volNeto : 0;
 
   resNa.textContent = naVal.toFixed(2) + ' mEq/d';
   const naDesc = document.getElementById('res-na-desc');
@@ -208,7 +211,7 @@ function calcular() {
     kDesc.textContent = `Aporte: ${kAporte.toFixed(1)} mEq/kg/d | Concentración: ${kMeq100.toFixed(2)} mEq/100 mL`;
   }
 
-  const txtIndicacion = `dextrosa al ${glucosa.toFixed(1)}% 100 ml + cloruro de sodio ${naMeq100.toFixed(2)} meq + cloruro de potasio ${kMeq100.toFixed(2)} meq pasar intravenoso en infusion continua (Liquidos totales: ${liquidos.toFixed(0)} ml/kg/dia) (VIG: ${tig.toFixed(2)} mg/kg/min)`;
+  const txtIndicacion = `dextrosa al ${glucosa.toFixed(1)}% 100 ml + cloruro de sodio ${naMeq100.toFixed(2)} meq + cloruro de potasio ${kMeq100.toFixed(2)} meq${calcio > 0 ? ' + gluconato de calcio 10% ' + calcioMl100.toFixed(2) + ' ml' : ''} pasar intravenoso a ${velInfusionHora.toFixed(1)} ml/h en infusion continua (Liquidos totales: ${liquidos.toFixed(0)} ml/kg/dia) (VIG: ${tig.toFixed(2)} mg/kg/min)`;
 
   if (prescriptionText) {
     prescriptionText.textContent = txtIndicacion;

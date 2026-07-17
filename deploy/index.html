@@ -656,6 +656,7 @@
                     <circle cx="12" cy="7" r="4" />
                 </svg>
                 <span>Datos del paciente</span>
+                <span id="hub-corrected-eg" style="font-size: 0.72rem; color: var(--text-secondary); margin-left: auto; font-weight: normal; background: var(--bg-secondary); padding: 2px 8px; border-radius: 6px; display: none;"></span>
             </div>
             <!-- Barra compacta de datos del paciente -->
             <div class="hub-patient-bar">
@@ -688,7 +689,6 @@
                         </select>
                         <span class="pbar-unit">sem +</span>
                         <select class="pbar-input" id="hub-days" style="width: 48px;">
-                            <option value="" disabled selected>—</option>
                             <option value="0">0</option>
                             <option value="1">1</option>
                             <option value="2">2</option>
@@ -908,10 +908,11 @@
                 <p>Personalización de la base de datos de medicamentos, dosis sugeridas y parámetros globales.</p>
             </a>
         </div>
+    </div>
 
-        <footer>
-            <p>NICU_Calc 0.2</p>
-        </footer>
+    <footer>
+        <p>NICU_Calc 0.2</p>
+    </footer>
 
         <script src="theme.js"></script>
         <script>
@@ -1001,54 +1002,91 @@
                             localStorage.removeItem("neoCalcFenton_weeks");
                             localStorage.removeItem("neoCalcIntergrowth_weeks");
                         }
+                        updateCorrectedEGDisplay();
                     });
                 }
 
                 // ── EG Días (0–6 días) ────────────────────────────────────────
                 if (inputDays) {
                     const savedDays = localStorage.getItem("neoCalcShare_days") || localStorage.getItem("neoCalcFenton_days") || "";
-                    if (savedDays) {
+                    if (savedDays !== "") {
                         inputDays.value = savedDays;
+                    } else {
+                        inputDays.value = "0";
+                        localStorage.setItem("neoCalcShare_days", 0);
+                        localStorage.setItem("neoCalcFenton_days", 0);
+                        localStorage.setItem("neoCalcIntergrowth_days", 0);
                     }
                     inputDays.addEventListener("change", () => {
-                        const d = inputDays.value;
-                        if (d !== "") {
-                            const dVal = parseInt(d) || 0;
-                            localStorage.setItem("neoCalcShare_days", dVal);
-                            localStorage.setItem("neoCalcFenton_days", dVal);
-                            localStorage.setItem("neoCalcIntergrowth_days", dVal);
-                        } else {
-                            localStorage.removeItem("neoCalcShare_days");
-                            localStorage.removeItem("neoCalcFenton_days");
-                            localStorage.removeItem("neoCalcIntergrowth_days");
-                        }
+                        const dVal = parseInt(inputDays.value) || 0;
+                        localStorage.setItem("neoCalcShare_days", dVal);
+                        localStorage.setItem("neoCalcFenton_days", dVal);
+                        localStorage.setItem("neoCalcIntergrowth_days", dVal);
+                        updateCorrectedEGDisplay();
                     });
                 }
 
                 // ── Días de nacido (Edad Posnatal) ────────────────────────────
                 if (inputDol) {
                     const savedDol = localStorage.getItem("neoCalcShare_dol");
-                    inputDol.value = savedDol !== null ? savedDol : "";
+                    inputDol.value = (savedDol !== null && savedDol !== "") ? savedDol : "0";
+                    if (savedDol === null || savedDol === "") {
+                        localStorage.setItem("neoCalcShare_dol", "0");
+                    }
                     inputDol.addEventListener("input", () => {
-                        const d = parseInt(inputDol.value);
-                        if (inputDol.value !== "" && !isNaN(d) && d >= 0)
-                            localStorage.setItem("neoCalcShare_dol", d);
-                        else
-                            localStorage.removeItem("neoCalcShare_dol");
+                        const val = inputDol.value.trim();
+                        const d = parseInt(val) || 0;
+                        localStorage.setItem("neoCalcShare_dol", d);
+                        updateCorrectedEGDisplay();
                     });
                 }
+
+                // ── Calcular y mostrar Edad Gestacional Corregida (EGC) ────────
+                const correctedEgDisplay = document.getElementById("hub-corrected-eg");
+                function updateCorrectedEGDisplay() {
+                    if (!correctedEgDisplay) return;
+                    
+                    const wkVal = localStorage.getItem("neoCalcShare_weeks");
+                    if (!wkVal) {
+                        correctedEgDisplay.style.display = "none";
+                        return;
+                    }
+                    
+                    const weeks = parseInt(wkVal) || 0;
+                    if (weeks >= 37 || weeks <= 0) {
+                        correctedEgDisplay.style.display = "none";
+                        return;
+                    }
+                    
+                    const daysVal = localStorage.getItem("neoCalcShare_days");
+                    const days = parseInt(daysVal) || 0;
+                    
+                    const dolVal = localStorage.getItem("neoCalcShare_dol");
+                    const dol = parseInt(dolVal) || 0;
+                    
+                    const totalDays = weeks * 7 + days + dol;
+                    const egcWeeks = Math.floor(totalDays / 7);
+                    const egcDays = totalDays % 7;
+                    
+                    correctedEgDisplay.textContent = `EG Corregida: ${egcWeeks} semanas + ${egcDays} días`;
+                    correctedEgDisplay.style.display = "inline-block";
+                }
+
+                // Inicializar visualización de EGC
+                updateCorrectedEGDisplay();
+
                 // ── Interceptar acceso a calculadoras restringidas ─────────────
                 const restrictedLinks = document.querySelectorAll('a[data-requires-patient="true"]');
                 restrictedLinks.forEach(link => {
                     link.addEventListener('click', (e) => {
                         const w = localStorage.getItem("neoCalcShare_weight");
                         const wk = localStorage.getItem("neoCalcShare_weeks");
-                        const dol = localStorage.getItem("neoCalcShare_dol");
+                        const sex = localStorage.getItem("neoCalcShare_sex");
                         
                         let missing = [];
                         if (!w) missing.push("Peso");
                         if (!wk) missing.push("Edad Gestacional");
-                        if (dol === null) missing.push("Edad en días");
+                        if (!sex) missing.push("Sexo");
                         
                         if (missing.length > 0) {
                             e.preventDefault();
