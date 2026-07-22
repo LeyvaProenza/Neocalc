@@ -742,6 +742,9 @@ function onAntibioticChange() {
 }
 
 function calculateAntibiotic() {
+    if (typeof validateGlobalPatientData === "function" && !validateGlobalPatientData(false)) {
+        return;
+    }
     updatePatientInfoDisplay();
     const weight = safeWeight(el("pesoAb").value);
     const eg = parseInt(el("egSelect").value) || 37;

@@ -766,6 +766,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- Main Tab Score Calculation and Classification Mapping ---
     function calculateActiveTab() {
+        if (typeof validateGlobalPatientData === "function" && !validateGlobalPatientData(false)) {
+            return;
+        }
         let totalScore = 0;
         let maxScore = 10;
         let severityClass = "safe"; // safe, monitor, danger

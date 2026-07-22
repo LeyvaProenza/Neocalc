@@ -58,6 +58,10 @@ function getClassification(pct) {
 }
 
 function calculate() {
+    if (typeof validateGlobalPatientData === "function" && !validateGlobalPatientData()) {
+        clearUI("Faltan datos requeridos del paciente");
+        return;
+    }
     const weeks = parseInt(el("egWeeks").value) || 0;
     const days = parseInt(el("egDays").value) || 0;
     const totalDays = weeks * 7 + days;

@@ -312,12 +312,12 @@ header p {
 
 @media (max-width: 480px) {
     header {
-        padding: 0.1rem 0.4rem;
-        min-height: 32px;
+        padding: 0.2rem 0.5rem;
+        min-height: 44px;
         backdrop-filter: blur(14px);
     }
     header h1, .header-title-inner {
-        font-size: 0.75rem !important;
+        font-size: 0.85rem !important;
         font-weight: 700;
         letter-spacing: 0;
     }
@@ -325,18 +325,23 @@ header p {
         display: none;
     }
     .theme-btn, .header-back-btn {
-        width: 24px;
-        height: 24px;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
         border: none;
         background: transparent;
-        font-size: 0.8rem;
+        font-size: 0.9rem;
     }
     .theme-btn svg, .header-back-btn svg {
-        width: 14px;
-        height: 14px;
+        width: 18px;
+        height: 18px;
     }
     .header-brand-container {
-        gap: 4px;
+        gap: 6px;
     }
 }
 
@@ -3191,6 +3196,42 @@ footer {
     font-weight: 500;
     line-height: 1.4;
     transition: var(--transition);
+}
+
+/* ==========================================================================
+   Normativa de Diseño Responsivo y Mobile-First (Point-of-Care NICU/Pediatría)
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* Garantizar área táctil mínima de 44px para uso cómodo en teléfonos en entorno clínico */
+    button, 
+    input[type="button"], 
+    input[type="submit"], 
+    input[type="reset"], 
+    select, 
+    .btn, 
+    .btn-primary, 
+    .btn-secondary, 
+    .theme-btn, 
+    .header-back-btn, 
+    .tab-btn, 
+    .hub-card,
+    .form-control,
+    .input-field {
+        min-height: 44px;
+        touch-action: manipulation;
+    }
+
+    /* Prevenir desbordamiento horizontal en pantallas estrechas (320px - 480px) */
+    html, body, .app-container {
+        max-width: 100vw;
+        overflow-x: hidden;
+    }
+
+    /* Ajuste de grid adaptable para formularios en pantallas móviles */
+    .form-grid, .grid-2, .grid-3, .grid-4 {
+        grid-template-columns: 1fr !important;
+        gap: 12px;
+    }
 }
 
 
