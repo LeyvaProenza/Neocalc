@@ -326,6 +326,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- Main Calculation Logic ---
     function calculate() {
+        if (typeof validateGlobalPatientData === "function" && !validateGlobalPatientData(false)) {
+            return;
+        }
         const eg = parseInt(egSelect.value);
         let hours = parseFloat(epnHours.value);
         let biliInput = parseFloat(bilirubinVal.value);

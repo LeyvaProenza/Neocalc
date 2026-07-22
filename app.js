@@ -519,6 +519,10 @@ function updateAdequacyUI(cal, npcNRatio) {
 }
 
 function calculate() {
+    if (typeof validateGlobalPatientData === "function" && !validateGlobalPatientData(false)) {
+        resetAllUI();
+        return;
+    }
     const inp = fetchInputs();
     el("summaryName").innerText = inp.name.toUpperCase();
     const summaryDate = el("summaryDate");
