@@ -227,6 +227,8 @@ header p {
     color: var(--text-primary);
     width: 34px;
     height: 34px;
+    padding: 0;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     cursor: pointer;
     font-size: 0.95rem;
@@ -3068,6 +3070,16 @@ footer {
     .input-field {
         min-height: 44px;
         touch-action: manipulation;
+    }
+
+    .theme-btn,
+    .header-back-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        aspect-ratio: 1 / 1;
     }
 
     /* Prevenir desbordamiento horizontal en pantallas estrechas (320px - 480px) */
