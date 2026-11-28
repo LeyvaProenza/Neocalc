@@ -18,15 +18,15 @@ function applyConsensus() {
 
     // 1. Sugerencia de Líquidos por Peso de Nacimiento y Día de Vida
     if (birthWeight < 1000) { // ELBW
-        if (dol === 1) suggestedFluid = (humidity >= 80) ? 80 : 100;
+        if (dol <= 1) suggestedFluid = (humidity >= 80) ? 80 : 100;
         else if (dol === 2) suggestedFluid = (humidity >= 80) ? 100 : 120;
         else suggestedFluid = (humidity >= 80) ? 120 : 140;
     } else if (birthWeight < 1500) { // VLBW
-        if (dol === 1) suggestedFluid = (humidity >= 80) ? 70 : 80;
+        if (dol <= 1) suggestedFluid = (humidity >= 80) ? 70 : 80;
         else if (dol === 2) suggestedFluid = 90;
         else suggestedFluid = 120;
     } else { // Término
-        if (dol === 1) suggestedFluid = 60;
+        if (dol <= 1) suggestedFluid = 60;
         else if (dol === 2) suggestedFluid = 80;
         else suggestedFluid = 100;
     }
@@ -162,9 +162,9 @@ function calculateAll() {
             }
             if (targetCa > 0) {
                 if (caRoute === "in") {
-                    calciumPart = ` + Ca Gluconate ${caConc100ml.toFixed(1)} mg/100mL`;
+                    calciumPart = ` + Ca Gluconate 10% (sal) ${caConc100ml.toFixed(1)} mg/100mL`;
                 } else {
-                    calciumPart = ` (Ca Gluconate ${targetCa.toFixed(0)} mg/kg/day scheduled SEPARATELY)`;
+                    calciumPart = ` (Ca Gluconate 10% (sal) ${targetCa.toFixed(0)} mg/kg/day scheduled SEPARATELY)`;
                 }
             }
         } else {
@@ -175,9 +175,9 @@ function calculateAll() {
             if (targetCa > 0) {
                 if (caRoute === "in") {
                     const caGramsL = caConcL / 1000;
-                    calciumPart = `, Ca Gluconate ${caGramsL.toFixed(2)} g/L`;
+                    calciumPart = `, Ca Gluconate 10% (sal) ${caGramsL.toFixed(2)} g/L`;
                 } else {
-                    calciumPart = ` (Ca Gluconate ${targetCa.toFixed(0)} mg/kg/day scheduled SEPARATELY)`;
+                    calciumPart = ` (Ca Gluconate 10% (sal) ${targetCa.toFixed(0)} mg/kg/day scheduled SEPARATELY)`;
                 }
             }
         }

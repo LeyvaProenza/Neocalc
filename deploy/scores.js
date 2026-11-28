@@ -1001,14 +1001,16 @@ document.addEventListener("DOMContentLoaded", () => {
             breakdownList.push({ name: "10. Tono muscular", val: state["wat1-tono"] });
             breakdownList.push({ name: "11. Recuperación post-est.", val: state["wat1-recuperacion"] });
         } else if (activeTab === "pippr") {
-            totalScore = 
-                state["pippr-eg"] +
-                state["pippr-estado"] +
+            const painSubtotal =
                 state["pippr-fc"] +
                 state["pippr-saturacion"] +
                 state["pippr-cejas"] +
                 state["pippr-ojos"] +
                 state["pippr-surco"];
+            // Stevens 2014: EG and behavioral state modifiers apply ONLY if painSubtotal > 0
+            totalScore = painSubtotal > 0
+                ? painSubtotal + state["pippr-eg"] + state["pippr-estado"]
+                : 0;
             
             maxScore = 21;
             panelTitleText = "Resultado PIPP-R";
@@ -1171,10 +1173,14 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             let finalStage = 1; // 1 = Leve, 2 = Moderada, 3 = Severa
-            if (cII >= cI && cII >= cIII) {
-                finalStage = 2;
-            } else if (cIII >= cI && cIII > cII) {
+            if (cIII >= cII && cIII >= cI && cIII > 0) {
                 finalStage = 3;
+            } else if (cII >= cI && cII > 0) {
+                finalStage = 2;
+            }
+            // La presencia de convulsiones excluye Estadio I (mínimo Estadio II)
+            if (state["sarnat-convulsiones"] > 0 && finalStage === 1) {
+                finalStage = 2;
             }
 
             totalScore = finalStage;
@@ -1274,6 +1280,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 severityClass = "safe";
                 badgeText = "EHI Leve";
                 recDesc = "Encefalopatía hipóxico-isquémica leve. Riesgo de secuelas neurológicas bajo. Monitoreo clínico continuo de reflejos, succión y estado de conciencia.";
+                if (totalScore >= 7) {
+                    severityClass = "monitor";
+                    recDesc += " <strong>Nota de tamizaje (Horn 2013):</strong> Puntaje ≥ 7 en las primeras 6 horas de vida se utiliza en protocolos actuales como umbral para evaluar elegibilidad de hipotermia terapéutica.";
+                }
             } else if (totalScore <= 14) {
                 severityClass = "monitor";
                 badgeText = "EHI Moderada";

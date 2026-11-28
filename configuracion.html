@@ -318,31 +318,12 @@
                 accesibilidad.</div>
 
             <!-- Modo de Brillo (Claro / Oscuro) -->
-            <div style="margin-bottom: 15px;">
+            <div>
                 <label
                     style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom: 6px;">
                     Modo de Brillo:
                 </label>
                 <div class="theme-grid" id="themeGrid"></div>
-            </div>
-
-            <!-- Adaptación de Accesibilidad -->
-            <div style="margin-top: 15px; border-top: 1px solid var(--border-color); padding-top: 15px;">
-                <label for="accessibilitySelector"
-                    style="display:block; font-size:0.82rem; font-weight:700; color:var(--text-primary); margin-bottom: 6px;">
-                    Personalizar Adaptación Especial de Accesibilidad:
-                </label>
-                <select id="accessibilitySelector" class="calc-input"
-                    style="width: 100%; max-width: 320px; padding: 8px 12px; border-radius: 6px; border: 1px solid var(--border-color); background: var(--input-bg); color: var(--text-primary); font-weight: 600;">
-                    <option value="none">Ninguna</option>
-                    <option value="highcontrast">Alto Contraste</option>
-                    <option value="protanopia">Protanopía</option>
-                    <option value="deuteranopia">Deuteranopía</option>
-                </select>
-                <p style="font-size:0.75rem; color:var(--text-secondary); margin-top:6px; line-height:1.35;">
-                    Las adaptaciones de accesibilidad se aplican automáticamente sobre el tema de brillo (Claro u
-                    Oscuro) seleccionado.
-                </p>
             </div>
         </div>
 
@@ -431,7 +412,7 @@
             <div class="theme-option-desc">${t.desc}</div>
         `;
                 div.addEventListener("click", () => {
-                    applyTheme(key, getSavedAccessibility());
+                    applyTheme(key);
                     document.querySelectorAll(".theme-option").forEach(el => el.classList.remove("active"));
                     div.classList.add("active");
                 });
@@ -458,23 +439,16 @@
         }
 
         document.addEventListener("DOMContentLoaded", () => {
-            const selector = document.getElementById("accessibilitySelector");
-            if (selector) {
-                selector.value = getSavedAccessibility();
-                selector.addEventListener("change", function () {
-                    applyTheme(getSavedTheme(), this.value);
-                    buildThemeGrid();
-                });
-            }
-
             buildThemeGrid();
             buildFontSizeGrid();
-            document.getElementById("themeCountDisplay").textContent = "8 combinaciones (2 modos de brillo y 4 de accesibilidad)";
+            const countDisplay = document.getElementById("themeCountDisplay");
+            if (countDisplay) {
+                countDisplay.textContent = "2 modos de brillo (Claro y Oscuro)";
+            }
 
             document.getElementById("resetConfigBtn").addEventListener("click", () => {
-                if (confirm("¿Restablecer configuración predeterminada (tema claro, normal y tamaño normal)?")) {
-                    if (selector) selector.value = "none";
-                    applyTheme("light", "none");
+                if (confirm("¿Restablecer configuración predeterminada (tema claro y tamaño normal)?")) {
+                    applyTheme("light");
                     applyFontSize("13.5");
                     buildThemeGrid();
                     buildFontSizeGrid();

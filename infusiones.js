@@ -180,12 +180,18 @@ function formatClinicalNumber(val) {
 
 // Logic for calculating and rendering the Ecuador Neodosis Matrix based on Excel sheet
 function calculateMatrix() {
-    const weightG = parseFloat(el("pesoInf").value) || 0;
-    const weight = weightG / 1000;
     const tbody = el("matrixTableBody");
     if (!tbody) return;
 
     tbody.innerHTML = "";
+
+    if (typeof validateGlobalPatientData === "function" && !validateGlobalPatientData(false)) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger); font-weight: bold; padding: 20px;">Faltan datos requeridos del paciente. Regrese a la pantalla principal para ingresarlos.</td></tr>`;
+        return;
+    }
+
+    const weightG = parseFloat(el("pesoInf").value) || 0;
+    const weight = weightG / 1000;
 
     if (weight <= 0) {
         tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--danger); font-weight: bold; padding: 20px;">Por favor, ingrese un peso mayor a 0 kg en la parte superior.</td></tr>`;

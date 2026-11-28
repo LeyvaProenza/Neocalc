@@ -106,33 +106,30 @@ const ANTIBIOTICS_DB = {
         infoEs: "<strong>Preparación recomendada:</strong> Diluir 1 mL de ampolla (50 mg) con 9 mL de solución salina para obtener una concentración final de <strong>5 mg/mL</strong>.<br><strong>Administración:</strong> Infundir en 30 minutos.<br><strong>Seguridad:</strong> Ototóxico y nefrotóxico. Tomar niveles séricos si el tratamiento se prolonga más de 5 días o en prematuros extremos.",
         calc: function(eg, epn, weight, indication) {
             const pma = eg + Math.floor(epn / 7);
-            let dose = 12.0;
+            let dose = 15.0;
             let interval = 24;
 
             if (pma < 30) {
                 if (epn <= 7) {
-                    dose = 14.0;
+                    dose = 18.0;
                     interval = 48;
                 } else if (epn <= 28) {
-                    dose = 12.0;
+                    dose = 15.0;
                     interval = 36;
                 } else {
-                    dose = 12.0;
+                    dose = 15.0;
                     interval = 24;
                 }
             } else if (pma <= 34) {
                 if (epn <= 7) {
-                    dose = 12.0;
-                    interval = 36;
-                } else if (epn <= 28) {
-                    dose = 12.0;
+                    dose = 15.0;
                     interval = 36;
                 } else {
-                    dose = 12.0;
+                    dose = 15.0;
                     interval = 24;
                 }
             } else {
-                dose = 12.0;
+                dose = 15.0;
                 interval = 24;
             }
 
@@ -142,13 +139,12 @@ const ANTIBIOTICS_DB = {
             title: "Amikacina — NeoFax 2026",
             headers: ["Edad Posmenstrual (EPM)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 7, data: ["< 30 semanas", "0 a 7 días", "14 mg/kg", "Cada 48 horas", "IV (IM excepcional)"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 7 && epn <= 28, data: ["< 30 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn >= 29, data: ["< 30 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "12 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7 && epn <= 28; }, data: ["30 a 34 semanas", "8 a 28 días", "12 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn >= 29; }, data: ["30 a 34 semanas", "≥ 29 días", "12 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "12 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] }
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn <= 7, data: ["< 30 semanas", "0 a 7 días", "18 mg/kg", "Cada 48 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn > 7 && epn <= 28, data: ["< 30 semanas", "8 a 28 días", "15 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30 && epn >= 29, data: ["< 30 semanas", "≥ 29 días", "15 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn <= 7; }, data: ["30 a 34 semanas", "0 a 7 días", "15 mg/kg", "Cada 36 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma <= 34 && epn > 7; }, data: ["30 a 34 semanas", "≥ 8 días", "15 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 35, data: ["≥ 35 semanas", "Cualquier edad", "15 mg/kg", "Cada 24 horas", "IV (IM excepcional)"] }
             ],
             notes: "<strong>Nota clínica:</strong> Existe también un esquema alternativo basado en peso y edad posnatal (≤800g, 801–1200g, 1201–2000g, etc.) para optimizar picos (>24 mg/L) y valles (<3 mg/L)."
         }
@@ -187,8 +183,8 @@ const ANTIBIOTICS_DB = {
             headers: ["Edad Gestacional (EG)", "Edad Posnatal (EPN)", "Dosis", "Intervalo", "Vía"],
             rows: [
                 { cond: (eg, epn, ind) => ind !== "meningitis" && epn <= 7, data: ["Cualquier EG", "≤ 7 días", "50 mg/kg", "Cada 12 horas", "IV (IM excepcional)"] },
-                { cond: (eg, epn, ind) => ind !== "meningitis" && eg < 32 && epn >= 7, data: ["< 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] },
-                { cond: (eg, epn, ind) => ind !== "meningitis" && eg >= 32 && epn >= 7, data: ["≥ 32 semanas", "≥ 7 días", "50 mg/kg", "Cada 6 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn, ind) => ind !== "meningitis" && eg < 32 && epn > 7, data: ["< 32 semanas", "≥ 8 días", "50 mg/kg", "Cada 8 horas", "IV (IM excepcional)"] },
+                { cond: (eg, epn, ind) => ind !== "meningitis" && eg >= 32 && epn > 7, data: ["≥ 32 semanas", "≥ 8 días", "50 mg/kg", "Cada 6 horas", "IV (IM excepcional)"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn <= 7, data: ["Cualquier EG (Meningitis)", "0 a 7 días", "100–150 mg/kg/día", "Dividido c/ 8–12h", "IV"] },
                 { cond: (eg, epn, ind) => ind === "meningitis" && epn >= 8, data: ["Cualquier EG (Meningitis)", "≥ 8 días", "150–200 mg/kg/día", "Dividido c/ 6–8h", "IV"] }
             ],
@@ -551,6 +547,9 @@ const ANTIBIOTICS_DB = {
             if (indication === "profilaxis") {
                 return { dose: 6.0, interval: 72 };
             }
+            if (eg < 30 && epn <= 14) {
+                return { dose: 12.0, interval: 48 };
+            }
             return { dose: 12.0, interval: 24 };
         },
         supportsProfilaxis: true,
@@ -558,7 +557,8 @@ const ANTIBIOTICS_DB = {
             title: "Fluconazol \u2014 NeoFax 2026",
             headers: ["Indicaci\u00f3n", "Dosis Carga", "Dosis Mantenimiento", "Intervalo", "V\u00eda"],
             rows: [
-                { cond: (eg, epn, ind) => ind !== "profilaxis", data: ["Tratamiento", "12 mg/kg", "6 a 12 mg/kg", "Cada 24 horas", "IV / Oral"] },
+                { cond: (eg, epn, ind) => ind !== "profilaxis" && eg < 30 && epn <= 14, data: ["Tratamiento (<30s EG, 0\u201314d)", "12 mg/kg", "6 a 12 mg/kg", "Cada 48 horas", "IV / Oral"] },
+                { cond: (eg, epn, ind) => ind !== "profilaxis" && !(eg < 30 && epn <= 14), data: ["Tratamiento (\u226530s EG o >14d)", "12 mg/kg", "6 a 12 mg/kg", "Cada 24 horas", "IV / Oral"] },
                 { cond: (eg, epn, ind) => ind === "profilaxis", data: ["Profilaxis (prematuros)", "\u2014", "3 a 6 mg/kg", "2 veces por semana", "IV / Oral"] }
             ],
             notes: "<strong>Nota cl\u00ednica:</strong> La dosis de carga recomendada es de 12 mg/kg IV \u00fanica. Continuar con dosis de mantenimiento 24 horas despu\u00e9s. En menores de 30 semanas, considerar intervalo de 36\u201348 horas en los primeros 14 d\u00edas de vida por vida media prolongada. V\u00edas IV y oral son equivalentes."
@@ -573,14 +573,7 @@ const ANTIBIOTICS_DB = {
         calc: function(eg, epn, weight, indication) {
             const pma = eg + Math.floor(epn / 7);
             let dose = 20.0;
-            let interval = 8;
-            if (pma < 30) {
-                interval = 12;
-            } else if (pma < 34) {
-                interval = 12;
-            } else {
-                interval = 8;
-            }
+            let interval = pma < 30 ? 12 : 8;
             return { dose: dose, interval: interval };
         },
         referenceTable: {
@@ -588,8 +581,7 @@ const ANTIBIOTICS_DB = {
             headers: ["Edad Posmenstrual (PMA)", "Dosis", "Intervalo", "V\u00eda"],
             rows: [
                 { cond: (eg, epn) => (eg + Math.floor(epn / 7)) < 30, data: ["< 30 semanas", "20 mg/kg", "Cada 12 horas", "IV (60 min)"] },
-                { cond: (eg, epn) => { const pma = eg + Math.floor(epn / 7); return pma >= 30 && pma < 34; }, data: ["30 a 33 semanas", "20 mg/kg", "Cada 12 horas", "IV (60 min)"] },
-                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 34, data: ["\u2265 34 semanas", "20 mg/kg", "Cada 8 horas", "IV (60 min)"] }
+                { cond: (eg, epn) => (eg + Math.floor(epn / 7)) >= 30, data: ["\u2265 30 semanas", "20 mg/kg", "Cada 8 horas", "IV (60 min)"] }
             ],
             notes: "<strong>Nota cl\u00ednica:</strong> Tratar infecci\u00f3n localizada por HSV 14 d\u00edas; enfermedad diseminada o SNC 21 d\u00edas. Para supresi\u00f3n cr\u00f3nica oral posterior: 300 mg/m\u00b2/dosis c/8h por 6 meses. Mantener hidrataci\u00f3n adecuada."
         }

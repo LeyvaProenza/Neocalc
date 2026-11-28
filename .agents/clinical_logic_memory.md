@@ -9,20 +9,15 @@ Este documento establece la **Fuente Única de Verdad (Single Source of Truth)**
 *   **Parámetros evaluados:** Peso (g), Talla (cm) y Perímetro Cefálico (cm).
 
 ### Fórmulas Matemáticas
-1.  **Interpolación de la Mediana ($M$):**
-    Para una edad gestacional exacta en semanas con decimales ($EG_{exacta} = Semanas + Días / 7$), si $EG_{exacta}$ se encuentra entre dos semanas tabuladas $w_1$ y $w_2$:
-    $$M = M(w_1) + [M(w_2) - M(w_1)] \times \frac{EG_{exacta} - w_1}{w_2 - w_1}$$
+1.  **Interpolación Diaria de Parámetros LMS ($L, M, S$):**
+    Para una edad gestacional exacta en días ($D_{exacto} = (Semanas + Días / 7) \times 7$), los valores oficiales diarios de $L$, $M$ y $S$ de Fenton 2013 (CPEG / PediTools) se interpolan linealmente entre los días tabulados $d_1$ y $d_2$:
+    $$P(D_{exacto}) = P(d_1) + [P(d_2) - P(d_1)] \times \frac{D_{exacto} - d_1}{d_2 - d_1}$$
 
-2.  **Cálculo del Z-Score (Método LMS simplificado con $L = 1$):**
-    Dado que en Fenton 2013 el parámetro de asimetría $L$ se asume como $1$ (distribución aproximadamente normal):
-    $$Z = \frac{val - M}{M \times S}$$
-    *Donde:*
-    *   $val$: Valor medido del paciente (Peso, Talla o PC).
-    *   $M$: Mediana interpolada para la edad gestacional.
-    *   $S$: Coeficiente de variación constante definido para cada parámetro:
-        *   **Peso:** $S = 0.15$
-        *   **Talla:** $S = 0.05$
-        *   **Perímetro Cefálico (PC):** $S = 0.04$
+2.  **Cálculo del Z-Score (Método LMS completo con restricción OMS "SD23"):**
+    $$Z_{bruto} = \begin{cases} \frac{\left(\frac{val}{M}\right)^L - 1}{L \times S} & \text{si } |L| > 0.01 \\ \frac{\ln\left(\frac{val}{M}\right)}{S} & \text{si } |L| \le 0.01 \end{cases}$$
+    Para valores extremos ($|Z_{bruto}| > 3$), se aplica la restricción SD23 de la OMS (Fenton 2013):
+    *   Si $Z_{bruto} > 3$: $Z = 3 + \frac{val - SD3_{pos}}{SD3_{pos} - SD2_{pos}}$
+    *   Si $Z_{bruto} < -3$: $Z = -3 + \frac{val - SD3_{neg}}{SD2_{neg} - SD3_{neg}}$
 
 3.  **Cálculo del Percentil:**
     A partir de la función de distribución acumulada (CDF) de una distribución normal estándar $\Phi(Z)$:
@@ -94,16 +89,16 @@ Cada volumen se multiplica por la `constante` de excedente:
 1.  **Aminoácidos (Proteínas):**
     $$Vol_{AA} = Peso(kg) \times AATarget(g/kg/d) \times Factor_{AA} \times constante$$
     *Donde $Factor_{AA} = 6.666$ para Aminoplasmal 15%, y $10.0$ para Aminoplasmal 10%.*
-2.  **Sodio (NaCl al 20% = 3.5 mEq/mL):**
-    $$Vol_{Na} = \frac{Peso(kg) \times NaTarget(mEq/kg/d)}{3.5} \times constante$$
+2.  **Sodio (NaCl al 20% = 3.42 mEq/mL):**
+    $$Vol_{Na} = \frac{Peso(kg) \times NaTarget(mEq/kg/d)}{3.42} \times constante$$
 3.  **Acetato de Sodio (2 mEq/mL):**
     $$Vol_{acNa} = \frac{Peso(kg) \times AcNaTarget(mEq/kg/d)}{2} \times constante$$
 4.  **Fósforo (Fosfato Potásico = 3.0 mmol/mL de P, aporta 4.4 mEq/mL de K+):**
     $$Vol_{KPO4} = \frac{Peso(kg) \times KPO4Target(mmol/kg/d)}{3.0} \times constante$$
     *La ampolla de Fosfato de Potasio aporta $4.4\text{ mEq}$ de Potasio ($K^+$) por cada $3.0\text{ mmol}$ de Fósforo ($P$). La relación molar/peso es de $1.4667\text{ mEq K / mmol P}$.*
-5.  **Potasio Neto (KCl al 20% = 2 mEq/mL, deduciendo el aporte de K+ del KPO4):**
+5.  **Potasio Neto (KCl al 15% = 2 mEq/mL, deduciendo el aporte de K+ del KPO4):**
     $$Vol_{KCl} = \frac{Peso(kg) \times \max(0, KclTarget - (KPO4Target \times 1.4667))}{2} \times constante$$
-    *Se resta el Potasio ya aportado por el KPO4 de la meta total de Potasio (`KclTarget`) del paciente para evitar sobredosificación. El volumen resultante se calcula en base a la ampolla de KCl al 20% (que contiene $2\text{ mEq/mL}$ de Potasio). Si el aporte de KPO4 iguala o supera la meta total, no se dosifica KCl ($Vol_{KCl} = 0$).*
+    *Se resta el Potasio ya aportado por el KPO4 de la meta total de Potasio (`KclTarget`) del paciente para evitar sobredosificación. El volumen resultante se calcula en base a la ampolla de KCl al 15% (que contiene $2\text{ mEq/mL}$ de Potasio). Si el aporte de KPO4 iguala o supera la meta total, no se dosifica KCl ($Vol_{KCl} = 0$).*
 6.  **Calcio (Gluconato de Calcio 10% = 0.465 mEq/mL de Ca++):**
     $$Vol_{Ca} = \frac{Peso(kg) \times CaTarget(mg/kg/d)}{100} \times constante$$
 7.  **Magnesio (Sulfato de Magnesio 20% = 1.62 mEq/mL de Mg++):**
@@ -134,9 +129,9 @@ $$V_{restante} = (V_R + Surplus) - \sum Vol_{Agregados}$$
 ### Monitoreo Clínico de Seguridad (Estabilidad de NPT)
 1.  **GIR (Tasa de Infusión de Glucosa / VIG):**
     $$VIG = \frac{V_R \times PctDa}{144 \times Peso(kg)} \text{ mg/kg/min}$$
-2.  **Calorías Totales e Ingesta:**
-    *   Calorías Dextrosa: $Cal_{dex} = V_R \times (PctDa / 100) \times 4 \text{ kcal}$
-    *   Calorías Lípidos: $Cal_{lip} = Peso(kg) \times LipidsTarget \times 11 \text{ kcal}$
+2.  **Calorías Totales e Ingesta (ESPGHAN / ASPEN 2018):**
+    *   Calorías Dextrosa (monohidratada IV): $Cal_{dex} = V_R \times (PctDa / 100) \times 3.4 \text{ kcal}$
+    *   Calorías Lípidos: $Cal_{lip} = Peso(kg) \times LipidsTarget \times (10\text{ kcal si 20\%}, 11\text{ kcal si 10\%})$
     *   Calorías Proteínas: $Cal_{prot} = Peso(kg) \times AATarget \times 4 \text{ kcal}$
     *   Calorías Leche/Fórmula: $Cal_{enteral} = (LM \times 0.666) + \frac{Formula \times CalOz}{30} \text{ kcal}$
     $$Cal_{tot} = \frac{Cal_{dex} + Cal_{lip} + Cal_{prot} + Cal_{enteral}}{Peso(kg)} \text{ kcal/kg/d}$$
@@ -391,7 +386,7 @@ Establece los rangos de normalidad y desvíos tensionales según edad gestaciona
 *   **Hipotensión:** 
     *   **Transicional ($\le 14$ días de vida):** Se define si $\text{PAM} < \text{Edad Gestacional}$ o si cualquier medida medida está por debajo de su correspondiente $P10$.
     *   **Post-transicional ($> 14$ días de vida):** Cualquier medida por debajo de su correspondiente $P10$.
-*   **Hipertensión Límite:** Cualquier medida $\ge P90$.
+*   **Hipertensión:** Cualquier medida $\ge P95$ (Dionne 2012).
 *   **Hipertensión Severa:** Cualquier medida $\ge P99$ (disponible para cohorte post-transicional).
 
 ---
@@ -401,3 +396,35 @@ Para garantizar la seguridad de los cálculos en todos los módulos de NeoCalc, 
 1. **Obligatoriedad:** Las variables clínicas base (**Peso, Edad Gestacional, Sexo y Edad Posnatal**) DEBEN ser globales y NO debe permitirse ningún cálculo en el sistema que las use si el usuario no las ha introducido previamente. Si faltan, el módulo debe bloquear el cálculo y exigir los datos.
 2. **Estandarización de Memoria:** Todas las calculadoras consumirán estas variables de una misma fuente (ej. `localStorage`) usando claves estandarizadas.
 3. **Unidad Estricta de Peso:** El peso global siempre debe almacenarse y transmitirse en **gramos ($g$)**. La conversión a kilogramos ($kg$) se debe hacer única e internamente dentro de la función de cálculo cuando la fórmula lo exija. Esto previene desfases de $1000\times$.
+
+---
+
+## 12. Estandarización de Edad Posnatal / Cronológica (Días de Vida - DOL)
+
+Conforme a las recomendaciones oficiales de la **Academia Americana de Pediatría (AAP)** (*Standardized Terminology for Ages and Chronological Age in Neonatal Care*):
+
+### Definiciones Formales
+1. **Día 0 de Vida ($\text{DOL } 0$):**
+   * El día del nacimiento ($0\text{ h}$ a $23\text{ h } 59\text{ min}$) corresponde a **Día 0** ($0$ días de vida cumplidos).
+   * Un recién nacido con $12\text{ horas}$ de vida tiene $\text{DOL } 0$.
+2. **Día 1 de Vida ($\text{DOL } 1$):**
+   * Comienza exactamente al cumplir las primeras **$24\text{ horas}$ de vida** ($24\text{ h}$ a $47\text{ h } 59\text{ min}$, $1$ día de vida cumplido).
+3. **Día 2 de Vida ($\text{DOL } 2$):**
+   * Comienza a las **$48\text{ horas}$ de vida** ($48\text{ h}$ a $71\text{ h } 59\text{ min}$, $2$ días de vida cumplidos).
+4. **Día $n$ de Vida ($\text{DOL } n$):**
+   * Horas cumplidas mínimas $= n \times 24\text{ horas}$.
+
+### Reglas de Conversión y Aplicación por Calculadora
+1. **Hiperbilirrubinemia (AAP 2022 y NICE CG98):**
+   * Las curvas y tablas de decisión se basan estrictamente en **Horas Posnatales de Vida ($h$)**.
+   * La conversión automática/sugerida desde el DOL ingresado en el Hub sigue la regla:
+     $$\text{Horas Sugeridas} = \begin{cases} 12\text{ h} & \text{si } \text{DOL} = 0 \text{ (Día del nacimiento)} \\ \text{DOL} \times 24\text{ h} & \text{si } \text{DOL} \ge 1 \\ 24\text{ h} & \text{si no se especifica DOL (predeterminado seguro)} \end{cases}$$
+2. **Manejo de Líquidos y VIG:**
+   * En la fase de transición inicial ($0\text{ a } 24\text{ horas}$), los neonatos en $\text{DOL } 0$ y $\text{DOL } 1$ deben recibir los volúmenes de transición ($60\text{--}80\text{ mL/kg/d}$ según peso al nacer y humedad) evaluados como `dol <= 1`, y nunca caer en los requerimientos de día 3 o posterior ($100\text{--}140\text{ mL/kg/d}$).
+   * Electrolitos: Regla de las 48 horas ($DOL \le 2$ sin $Na$ ni $K$ basales).
+3. **Antibióticos y Medicamentos NeoFax:**
+   * Los intervalos que citan $\le 7\text{ días}$ abarcan desde $\text{DOL } 0$ hasta $\text{DOL } 7$ (primeros 8 días de vida calendario).
+   * Los intervalos que citan $> 7\text{ días}$ o $8\text{--}28\text{ días}$ aplican a partir de $\text{DOL } 8$.
+4. **Tensión Arterial Neonatal (Zubrow):**
+   * La cohorte transicional inicial ("Días 1-3" de Zubrow) agrupa a pacientes con $\text{DOL } 0$, $1$, $2$ y $3$ ($\text{DOL} \le 3$).
+

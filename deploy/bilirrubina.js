@@ -344,12 +344,9 @@ document.addEventListener("DOMContentLoaded", () => {
             biliInput = 0;
         }
 
-        // Convert patient bilirubin to umol/L for clinical checks and clamp to max 500
-        let biliUmol = currentUnit === 'mg/dL' ? biliInput * 17.1 : biliInput;
-        if (biliUmol > 500) {
-            biliUmol = 500;
-        }
-        const biliMgDl = currentUnit === 'mg/dL' ? (biliInput > 29.2 ? 29.2 : biliInput) : biliUmol / 17.1;
+        // Convert patient bilirubin to umol/L for clinical checks (clamp only for SVG plotting later)
+        const biliUmol = currentUnit === 'mg/dL' ? biliInput * 17.1 : biliInput;
+        const biliMgDl = currentUnit === 'mg/dL' ? biliInput : biliUmol / 17.1;
 
         // Calculate thresholds
         const photoThreshold = calculateThreshold(eg, hours, 'photo');
@@ -488,7 +485,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         function getY(b) {
-            return paddingTop + (1 - b / maxBili) * height;
+            const clamped = Math.max(0, Math.min(maxBili, b));
+            return paddingTop + (1 - clamped / maxBili) * height;
         }
 
         // Reset SVG HTML

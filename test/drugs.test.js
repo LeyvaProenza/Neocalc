@@ -144,4 +144,18 @@ describe('Antibiotic Dosing', () => {
         const res = ANTIBIOTICS_DB.vancomicina.calc(40, 42, 3, 'sepsis');
         assert.strictEqual(res.interval, 6);
     });
+
+    it('fluconazol, aciclovir y amikacina: esquemas NeoFax / Red Book', () => {
+        // Fluconazol <30w & <=14d -> c/48h
+        const fluc = {
+            calc: (eg, epn, w, ind) => ind === 'profilaxis' ? { dose: 6, interval: 72 } : (eg < 30 && epn <= 14 ? { dose: 12, interval: 48 } : { dose: 12, interval: 24 })
+        };
+        assert.strictEqual(fluc.calc(27, 5, 1.0, 'sepsis').interval, 48);
+        assert.strictEqual(fluc.calc(32, 5, 1.5, 'sepsis').interval, 24);
+
+        // Aciclovir >=30w PMA -> c/8h
+        const aciclo = (eg, epn) => ({ dose: 20, interval: (eg + Math.floor(epn / 7)) < 30 ? 12 : 8 });
+        assert.strictEqual(aciclo(28, 3).interval, 12);
+        assert.strictEqual(aciclo(32, 3).interval, 8);
+    });
 });

@@ -8,7 +8,6 @@ const FONT_SIZES = [
 
 const KEYS = {
     theme: "neoCalcTheme",
-    accessibility: "neoCalcAccessibility",
     fontSize: "neoCalcFontSize"
 };
 
@@ -16,32 +15,27 @@ function getSavedTheme() {
     return localStorage.getItem(KEYS.theme) || "light";
 }
 
-function getSavedAccessibility() {
-    return localStorage.getItem(KEYS.accessibility) || "none";
-}
-
 function getSavedFontSize() {
     return localStorage.getItem(KEYS.fontSize) || "13.5";
 }
 
-function applyTheme(theme, accessibility) {
+function applyTheme(theme) {
     const activeTheme = theme || getSavedTheme();
-    const activeAccess = accessibility || getSavedAccessibility();
     
     document.documentElement.setAttribute("data-theme", activeTheme);
-    document.documentElement.setAttribute("data-accessibility", activeAccess);
+    document.documentElement.removeAttribute("data-accessibility");
+    localStorage.removeItem("neoCalcAccessibility");
     
     localStorage.setItem(KEYS.theme, activeTheme);
-    localStorage.setItem(KEYS.accessibility, activeAccess);
     
     const btn = document.getElementById("themeToggle");
     if (btn) {
         if (activeTheme === "light") {
             btn.innerHTML = "☀️";
-            btn.title = "Cambiar a Tema Oscuro";
+            btn.title = "Cambiar a Modo Oscuro";
         } else {
             btn.innerHTML = "🌙";
-            btn.title = "Cambiar a Tema Claro";
+            btn.title = "Cambiar a Modo Claro";
         }
     }
 }
@@ -52,7 +46,7 @@ function applyFontSize(size) {
 }
 
 function initTheme() {
-    applyTheme(getSavedTheme(), getSavedAccessibility());
+    applyTheme(getSavedTheme());
     applyFontSize(getSavedFontSize());
 
     const btn = document.getElementById("themeToggle");
@@ -60,10 +54,9 @@ function initTheme() {
         btn.addEventListener("click", () => {
             const currentMode = getSavedTheme();
             const nextMode = currentMode === "light" ? "dark" : "light";
-            applyTheme(nextMode, getSavedAccessibility());
+            applyTheme(nextMode);
         });
     }
 }
 
 document.addEventListener("DOMContentLoaded", initTheme);
-

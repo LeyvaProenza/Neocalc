@@ -280,11 +280,11 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (neuromuscularScoreDisplay) {
-            neuromuscularScoreDisplay.textContent = `${neuromuscularScore} / 24`;
+            neuromuscularScoreDisplay.textContent = `${neuromuscularScore} / 25`;
         }
 
         if (physicalScoreDisplay) {
-            physicalScoreDisplay.textContent = `${physicalScore} / 24`;
+            physicalScoreDisplay.textContent = `${physicalScore} / 25`;
         }
 
         if (gestationalAgeWeeks) {
@@ -343,9 +343,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function renderScoreBars(nmScore, physScore, totalScore) {
-        // NM bar: range −6 to 24 (shift by 6, total 30)
-        const nmMin = -6, nmMax = 24, nmRange = nmMax - nmMin;
-        const physMin = -6, physMax = 24, physRange = physMax - physMin;
+        // NM bar: range −6 to 25 (shift by 6, total 31)
+        const nmMin = -6, nmMax = 25, nmRange = nmMax - nmMin;
+        const physMin = -6, physMax = 25, physRange = physMax - physMin;
         const totalMin = -12, totalMax = 50, totalRange = totalMax - totalMin;
 
         const nmPct   = Math.max(0, Math.min(100, ((nmScore   - nmMin)   / nmRange)   * 100));
@@ -362,8 +362,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (nmBar)   nmBar.style.width   = nmPct   + '%';
         if (physBar) physBar.style.width  = physPct + '%';
         if (totBar)  totBar.style.width   = totPct  + '%';
-        if (nmLbl)   nmLbl.textContent   = nmScore   + ' / 24';
-        if (physLbl) physLbl.textContent  = physScore + ' / 24';
+        if (nmLbl)   nmLbl.textContent   = nmScore   + ' / 25';
+        if (physLbl) physLbl.textContent  = physScore + ' / 25';
         if (totLbl)  totLbl.textContent   = totalScore + ' / 50';
     }
 
