@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }, 2000);
             }).catch(err => {
                 console.error("Error al copiar al portapapeles: ", err);
-                alert("No se pudo copiar la receta.");
+                if (typeof showToast === "function") showToast("No se pudo copiar la receta.", "error");
             });
         });
     }

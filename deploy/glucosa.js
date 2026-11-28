@@ -310,7 +310,7 @@ function updateDiagram() {
 function copyRecipeToClipboard() {
     const data = calculatedVolumes[activeMethod];
     if (data.error) {
-        alert("No se puede copiar una receta inválida.");
+        if (typeof showToast === "function") showToast("No se puede copiar una receta inválida.", "error");
         return;
     }
 

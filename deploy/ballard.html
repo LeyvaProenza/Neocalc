@@ -6,6 +6,9 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="NICU_Calc — Calculadora del Test de Ballard para estimación de edad gestacional." name="description"/>
 <title>NICU_Calc — Test de Ballard</title>
+    <meta name="theme-color" content="#0284c7">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
 <link href="styles.css" rel="stylesheet"/>
 <style>
         /* Custom styles for Visual Ballard Calculator */
@@ -146,9 +149,15 @@
         }
         .options-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
             gap: 8px;
             margin: 8px 0 12px 0;
+        }
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+                gap: 6px;
+            }
         }
         .options-grid.physical-grid {
             grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
@@ -234,28 +243,24 @@
         }
     
         .ballard-img {
-            height: 60px;
-            width: auto;
-            max-width: 100%;
+            width: 100%;
+            max-width: 96px;
+            height: 56px;
             object-fit: contain;
             transition: var(--transition);
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.08));
+            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.06));
         }
         .option-btn:hover .ballard-img,
         .option-btn.selected .ballard-img {
-            filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.35));
+            filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.35));
         }
         [data-theme="dark"] .ballard-img {
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.2));
+            filter: invert(0.92) brightness(1.05) drop-shadow(0 1px 2px rgba(0,0,0,0.25));
         }
         [data-theme="dark"] .option-btn:hover .ballard-img,
         [data-theme="dark"] .option-btn.selected .ballard-img {
-            filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.5));
+            filter: invert(0.92) brightness(1.1) drop-shadow(0 0 6px rgba(96, 165, 250, 0.5));
         }
-        [data-theme="dark"] .ballard-img .b,
-        [data-theme="dark"] .ballard-img .bf { stroke: #e2e8f0; fill: #e2e8f0; }
-        [data-theme="dark"] .ballard-img .f { stroke: #94a3b8; }
-        [data-theme="dark"] .ballard-img .r { stroke: #64748b; }
     </style>
 </head>
 <body>
@@ -361,7 +366,7 @@
 </div>
 <!-- 3. Retroceso del Brazo -->
 <div class="card ballard-criterion-card" id="retrocesoCard">
-<div class="criterion-label">3. Retroceso del Arm</div>
+<div class="criterion-label">3. Retroceso del Brazo</div>
 <div class="options-grid" data-criterion="retroceso">
 <button class="option-btn" data-value="0" type="button">
 <img alt="retroceso 0" class="ballard-img" src="ARCHIVOS/ballard_slices/semantic/retroceso_0.svg"/>
@@ -513,13 +518,16 @@
 </div>
 <div class="detail-item">
 <span>Puntos Neuromusculares:</span>
-<span id="neuromuscularScoreDisplay">0 / 24</span>
+<span id="neuromuscularScoreDisplay">0 / 25</span>
 </div>
 <div class="detail-item">
 <span>Puntos Físicos:</span>
-<span id="physicalScoreDisplay">0 / 24</span>
+<span id="physicalScoreDisplay">0 / 25</span>
 </div>
 </div>
+<button type="button" id="applyBallardEgBtn" class="btn-primary" style="width: 100%; margin-top: 14px; min-height: 44px; border: none; border-radius: var(--radius-sm); background: var(--primary); color: #fff; font-weight: 700; font-size: 0.9rem; cursor: pointer;">
+    Aplicar EG al paciente activo
+</button>
 </div>
 <!-- === VISUAL ANALYTICS CARD === -->
 <div class="card" id="ballardChartCard" style="margin-top: 16px;">
@@ -533,7 +541,7 @@
 <div style="margin-bottom: 10px;">
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
 <span style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">Neuromuscular</span>
-<span id="nmBarLabel" style="font-size:0.78rem; font-weight:700; color:var(--primary);">0 / 24</span>
+<span id="nmBarLabel" style="font-size:0.78rem; font-weight:700; color:var(--primary);">0 / 25</span>
 </div>
 <div style="height:12px; background:var(--border-color); border-radius:99px; overflow:hidden;">
 <div id="nmBar" style="height:100%; width:0%; background:linear-gradient(90deg, var(--primary), var(--primary-hover)); border-radius:99px; transition: width 0.5s cubic-bezier(.4,0,.2,1);"></div>
@@ -543,7 +551,7 @@
 <div style="margin-bottom: 10px;">
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
 <span style="font-size:0.75rem; font-weight:700; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">Física</span>
-<span id="physBarLabel" style="font-size:0.78rem; font-weight:700; color:var(--primary);">0 / 24</span>
+<span id="physBarLabel" style="font-size:0.78rem; font-weight:700; color:var(--primary);">0 / 25</span>
 </div>
 <div style="height:12px; background:var(--border-color); border-radius:99px; overflow:hidden;">
 <div id="physBar" style="height:100%; width:0%; background:linear-gradient(90deg, #8b5cf6, #7c3aed); border-radius:99px; transition: width 0.5s cubic-bezier(.4,0,.2,1);"></div>

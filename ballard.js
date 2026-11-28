@@ -2,6 +2,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- State ---
     let currentGender = 'male'; // 'male' or 'female'
+    let latestFinalWeeks = 24;
+    let latestFinalDays = 0;
 
     const state = {
         postura: 0,
@@ -273,6 +275,8 @@ document.addEventListener("DOMContentLoaded", () => {
             finalWeeks += 1;
             finalDays = 0;
         }
+        latestFinalWeeks = finalWeeks;
+        latestFinalDays = finalDays;
 
         // Display results
         if (totalScoreVal) {
@@ -549,6 +553,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
     // ─── End Chart Rendering ──────────────────────────────────────────────────
+
+    // Apply estimated GA to global patient state
+    const applyBallardBtn = el("applyBallardEgBtn");
+    if (applyBallardBtn) {
+        applyBallardBtn.addEventListener("click", () => {
+            const clampedWeeks = Math.max(22, Math.min(44, latestFinalWeeks));
+            const clampedDays = latestFinalWeeks > 44 ? 0 : (latestFinalWeeks < 22 ? 0 : latestFinalDays);
+            if (typeof setSharedWeeks === "function") setSharedWeeks(clampedWeeks);
+            localStorage.setItem("neoCalcShare_days", String(clampedDays));
+            localStorage.setItem("neoCalcFenton_days", String(clampedDays));
+            localStorage.setItem("neoCalcIntergrowth_days", String(clampedDays));
+            if (typeof setSharedSex === "function") {
+                setSharedSex(currentGender === "male" ? "M" : "F");
+            }
+            if (typeof showToast === "function") {
+                showToast(`EG aplicada al paciente: ${clampedWeeks} sem + ${clampedDays} días`, "success");
+            }
+        });
+    }
 
     // Run initial selections setup on load
     initSelections();

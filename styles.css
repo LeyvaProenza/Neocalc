@@ -193,18 +193,6 @@ header p {
     .header-subtitle-inner {
         display: none;
     }
-    .theme-btn, .header-back-btn {
-        width: 44px;
-        height: 44px;
-        min-width: 44px;
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: none;
-        background: transparent;
-        font-size: 0.9rem;
-    }
     .theme-btn svg, .header-back-btn svg {
         width: 18px;
         height: 18px;
@@ -1625,6 +1613,18 @@ table.recipe-table tr.lipid-row {
 .toast.show {
     opacity: 1;
     transform: translateY(0);
+}
+.toast.toast-error {
+    background-color: var(--danger);
+    color: #ffffff;
+}
+.toast.toast-warning {
+    background-color: var(--warning);
+    color: #111827;
+}
+.toast.toast-success {
+    background-color: var(--success);
+    color: #ffffff;
 }
 
 /* Layout helper and spacings */

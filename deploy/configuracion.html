@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="NICU_Calc — Configuración de apariencia y accesibilidad">
     <title>NICU_Calc — Configuración</title>
+    <meta name="theme-color" content="#0284c7">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="stylesheet" href="styles.css">
     <style>
         .config-container {
@@ -446,13 +449,27 @@
                 countDisplay.textContent = "2 modos de brillo (Claro y Oscuro)";
             }
 
-            document.getElementById("resetConfigBtn").addEventListener("click", () => {
-                if (confirm("¿Restablecer configuración predeterminada (tema claro y tamaño normal)?")) {
-                    applyTheme("light");
-                    applyFontSize("13.5");
-                    buildThemeGrid();
-                    buildFontSizeGrid();
+            const resetBtn = document.getElementById("resetConfigBtn");
+            let resetArmed = false;
+            let resetTimer = null;
+            resetBtn.addEventListener("click", () => {
+                if (!resetArmed) {
+                    resetArmed = true;
+                    resetBtn.dataset.origText = resetBtn.textContent;
+                    resetBtn.textContent = "¿Confirmar restablecimiento?";
+                    resetTimer = setTimeout(() => {
+                        resetArmed = false;
+                        resetBtn.textContent = resetBtn.dataset.origText || "Restablecer Predeterminados";
+                    }, 4000);
+                    return;
                 }
+                clearTimeout(resetTimer);
+                resetArmed = false;
+                resetBtn.textContent = resetBtn.dataset.origText || "Restablecer Predeterminados";
+                applyTheme("light");
+                applyFontSize("13.5");
+                buildThemeGrid();
+                buildFontSizeGrid();
             });
         });
     </script>

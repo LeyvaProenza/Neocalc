@@ -431,7 +431,9 @@ document.addEventListener("DOMContentLoaded", () => {
       
       if (!peso || peso < CONFIG.rangos.peso.min || peso > CONFIG.rangos.peso.max || !glucosa || glucosa < 5 || glucosa > 25) {
         calcular();
-        alert("Por favor ingrese el peso del recién nacido (500 - 5000g) y la concentración de glucosa (5 - 25%) válidos antes de calcular.");
+        if (typeof showToast === "function") {
+          showToast("Ingrese un peso (500–5000 g) y dextrosa (5–25%) válidos.", "error");
+        }
         return;
       }
 

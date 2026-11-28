@@ -193,18 +193,6 @@ header p {
     .header-subtitle-inner {
         display: none;
     }
-    .theme-btn, .header-back-btn {
-        width: 44px;
-        height: 44px;
-        min-width: 44px;
-        min-height: 44px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        border: none;
-        background: transparent;
-        font-size: 0.9rem;
-    }
     .theme-btn svg, .header-back-btn svg {
         width: 18px;
         height: 18px;
@@ -227,6 +215,8 @@ header p {
     color: var(--text-primary);
     width: 34px;
     height: 34px;
+    padding: 0;
+    aspect-ratio: 1 / 1;
     border-radius: 50%;
     cursor: pointer;
     font-size: 0.95rem;
@@ -1623,6 +1613,18 @@ table.recipe-table tr.lipid-row {
 .toast.show {
     opacity: 1;
     transform: translateY(0);
+}
+.toast.toast-error {
+    background-color: var(--danger);
+    color: #ffffff;
+}
+.toast.toast-warning {
+    background-color: var(--warning);
+    color: #111827;
+}
+.toast.toast-success {
+    background-color: var(--success);
+    color: #ffffff;
 }
 
 /* Layout helper and spacings */
@@ -3068,6 +3070,16 @@ footer {
     .input-field {
         min-height: 44px;
         touch-action: manipulation;
+    }
+
+    .theme-btn,
+    .header-back-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        padding: 0;
+        aspect-ratio: 1 / 1;
     }
 
     /* Prevenir desbordamiento horizontal en pantallas estrechas (320px - 480px) */

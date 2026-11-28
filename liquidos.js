@@ -312,7 +312,7 @@ function copyToClipboard() {
                 }, 3000);
             }
         } catch(e) {
-            alert("No se pudo copiar automáticamente. Copie el texto manualmente.");
+            if (typeof showToast === "function") showToast("No se pudo copiar automáticamente. Copie el texto manualmente.", "warning");
         }
     });
 }

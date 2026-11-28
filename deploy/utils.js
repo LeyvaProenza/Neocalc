@@ -23,12 +23,22 @@ function copyIndicationToClipboard() {
     }).catch(err => console.error("Error al copiar: ", err));
 }
 
-function showToast(message) {
-    const toast = document.getElementById("toast");
-    if (!toast) return;
+function showToast(message, type = "info") {
+    let toast = document.getElementById("toast");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "toast";
+        toast.className = "toast";
+        document.body.appendChild(toast);
+    }
+    toast.classList.remove("toast-error", "toast-warning", "toast-success");
+    if (type === "error" || type === "warning" || type === "success") {
+        toast.classList.add("toast-" + type);
+    }
     toast.innerText = message;
     toast.classList.add("show");
-    setTimeout(() => toast.classList.remove("show"), 2500);
+    clearTimeout(toast._hideTimer);
+    toast._hideTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
 function getLocalYYYYMMDD(d) {
@@ -159,7 +169,41 @@ function escapeHTML(str) {
 }
 
 function sanitizeInnerHTML(el, html) {
-    if (el) el.innerHTML = html;
+    if (!el) return;
+    const str = String(html ?? "")
+        .replace(/<script\b[\s\S]*?<\/script>/gi, "")
+        .replace(/<(iframe|object|embed)\b[\s\S]*?<\/\1>/gi, "")
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+        .replace(/(href|src)\s*=\s*(["'])\s*javascript:[^"']*\2/gi, '$1=$2#$2');
+    el.innerHTML = str;
+}
+
+function clearGlobalPatientData() {
+    const keys = [
+        "neoCalcShare_sex",
+        "neoCalcShare_weight",
+        "neoCalcShare_weeks",
+        "neoCalcShare_days",
+        "neoCalcShare_dol",
+        "neoCalcShare_id",
+        "neoCalcFenton_sex",
+        "neoCalcFenton_weight",
+        "neoCalcFenton_weeks",
+        "neoCalcFenton_days",
+        "neoCalcFenton_length",
+        "neoCalcFenton_headCirc",
+        "neoCalcIntergrowth_sex",
+        "neoCalcIntergrowth_weight",
+        "neoCalcIntergrowth_weeks",
+        "neoCalcIntergrowth_days",
+        "neoCalcIntergrowth_length",
+        "neoCalcIntergrowth_headCirc",
+        "neoCalcWeight_nutricion",
+        "neoCalcWeight_medicamentos",
+        "neoCalcWeight_antibioticos",
+        "neoCalcWeight_infusiones"
+    ];
+    keys.forEach(k => localStorage.removeItem(k));
 }
 
 function sanitizeInnerText(el, text) {
