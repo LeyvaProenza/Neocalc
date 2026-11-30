@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Calculadora de Percentiles de Tensión Arterial Neonatal. NICU_Calc.">
     <title>NICU_Calc — Tensión Arterial</title>
+    <meta name="theme-color" content="#0284c7">
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="stylesheet" href="styles.css">
     <style>
         .percentile-table {
@@ -67,13 +70,13 @@
         </div>
     </header>
 
-    <!-- Mobile Tabs -->
-    <div class="mobile-tabs" id="mobileTabs">
-        <button class="mobile-tab-btn active" id="tabBtnInputs" onclick="switchMobileTab('inputs')">Datos</button>
-        <button class="mobile-tab-btn" id="tabBtnResults" onclick="switchMobileTab('results')">Resultados</button>
-    </div>
-
     <main class="app-container active-tab-inputs">
+
+        <!-- Mobile Tabs -->
+        <div class="mobile-tabs" id="mobileTabs">
+            <button class="mobile-tab-btn active" id="tabBtnInputs" onclick="switchMobileTab('inputs')">Datos</button>
+            <button class="mobile-tab-btn" id="tabBtnResults" onclick="switchMobileTab('results')">Resultados</button>
+        </div>
 
         <!-- Column 1: Inputs -->
         <section class="input-column">

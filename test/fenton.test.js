@@ -9,42 +9,68 @@ const __dirname = dirname(__filename);
 const jsPath = join(__dirname, '../fenton.js');
 const jsCode = fs.readFileSync(jsPath, 'utf8');
 
-// Parse FENTON_DATA and functions from fenton.js
+// Parse FENTON_DATA from fenton.js
 const dataMatch = jsCode.match(/const FENTON_DATA = (\{[\s\S]+?\});\r?\n/);
 if (!dataMatch) {
     throw new Error("Could not parse FENTON_DATA from fenton.js");
 }
 const FENTON_DATA = JSON.parse(dataMatch[1]);
 
-// Extract mathematical helper functions to test them in isolation
-function getInterpolatedMedian(param, sex, exactWeeks) {
-    const dataMap = FENTON_DATA[param][sex];
-    const weeksAvailable = Object.keys(dataMap).map(Number).sort((a,b)=>a-b);
-    
-    if (exactWeeks <= weeksAvailable[0]) return dataMap[weeksAvailable[0]];
-    if (exactWeeks >= weeksAvailable[weeksAvailable.length - 1]) return dataMap[weeksAvailable[weeksAvailable.length - 1]];
+function getInterpolatedLMS(param, sex, exactWeeks) {
+    const normSex = (sex || 'M').toUpperCase();
+    const dataMap = FENTON_DATA[param][normSex];
+    const daysAvailable = Object.keys(dataMap).map(Number).sort((a, b) => a - b);
+    const exactDays = exactWeeks * 7;
 
-    let w1, w2;
-    for (let i = 0; i < weeksAvailable.length - 1; i++) {
-        if (exactWeeks >= weeksAvailable[i] && exactWeeks <= weeksAvailable[i+1]) {
-            w1 = weeksAvailable[i];
-            w2 = weeksAvailable[i+1];
+    if (exactDays <= daysAvailable[0]) return dataMap[daysAvailable[0]];
+    if (exactDays >= daysAvailable[daysAvailable.length - 1]) return dataMap[daysAvailable[daysAvailable.length - 1]];
+
+    let d1 = daysAvailable[0], d2 = daysAvailable[daysAvailable.length - 1];
+    for (let i = 0; i < daysAvailable.length - 1; i++) {
+        if (exactDays >= daysAvailable[i] && exactDays <= daysAvailable[i + 1]) {
+            d1 = daysAvailable[i];
+            d2 = daysAvailable[i + 1];
             break;
         }
     }
-    
-    const m1 = dataMap[w1];
-    const m2 = dataMap[w2];
-    const fraction = (exactWeeks - w1) / (w2 - w1);
-    return m1 + (m2 - m1) * fraction;
+
+    if (d1 === d2) return dataMap[d1];
+    const [l1, m1, s1] = dataMap[d1];
+    const [l2, m2, s2] = dataMap[d2];
+    const fraction = (exactDays - d1) / (d2 - d1);
+    return [
+        l1 + (l2 - l1) * fraction,
+        m1 + (m2 - m1) * fraction,
+        s1 + (s2 - s1) * fraction
+    ];
+}
+
+function getLMSValue(m, s, l, z) {
+    if (Math.abs(l) > 0.01) {
+        return m * Math.pow(1 + l * s * z, 1 / l);
+    } else {
+        return m * Math.exp(s * z);
+    }
 }
 
 function calculateZScore(val, l, m, s) {
+    let z;
     if (Math.abs(l) > 0.01) {
-        return (Math.pow(val / m, l) - 1) / (l * s);
+        z = (Math.pow(val / m, l) - 1) / (l * s);
     } else {
-        return Math.log(val / m) / s;
+        z = Math.log(val / m) / s;
     }
+
+    if (z > 3) {
+        const sd3pos = getLMSValue(m, s, l, 3);
+        const sd2pos = getLMSValue(m, s, l, 2);
+        z = 3 + (val - sd3pos) / (sd3pos - sd2pos);
+    } else if (z < -3) {
+        const sd3neg = getLMSValue(m, s, l, -3);
+        const sd2neg = getLMSValue(m, s, l, -2);
+        z = -3 + (val - sd3neg) / (sd2neg - sd3neg);
+    }
+    return z;
 }
 
 function normalCDF(z) {
@@ -60,78 +86,69 @@ function getClassification(pct) {
     return { code: 'aga', text: 'AEG' };
 }
 
-describe('Fenton Growth Curve Calculations', () => {
-    it('verifies Boys 32 weeks: weight median is 1900g, length is 43cm, head circ is 30cm', () => {
-        const mW = getInterpolatedMedian('weight', 'M', 32);
-        const mL = getInterpolatedMedian('stature', 'M', 32);
-        const mH = getInterpolatedMedian('head_circumference', 'M', 32);
+describe('Fenton 2013 Growth Curve Calculations (Official LMS)', () => {
+    it('verifies Boys 32 weeks (224d) official Fenton 2013 LMS parameters', () => {
+        const [lW, mW, sW] = getInterpolatedLMS('weight', 'M', 32);
+        const [, mL] = getInterpolatedLMS('stature', 'M', 32);
+        const [, mH] = getInterpolatedLMS('head_circumference', 'M', 32);
 
-        assert.strictEqual(mW, 1900);
-        assert.strictEqual(mL, 43);
-        assert.strictEqual(mH, 30);
+        assert.ok(Math.abs(mW - 1790.1843) < 0.1);
+        assert.ok(Math.abs(lW - 1.2988) < 0.001);
+        assert.ok(Math.abs(sW - 0.2008) < 0.001);
+        assert.ok(Math.abs(mL - 42.0) < 0.05);
+        assert.ok(Math.abs(mH - 29.39) < 0.05);
     });
 
-    it('verifies Girls 32 weeks: weight median is 1800g, length is 42cm, head circ is 29.5cm', () => {
-        const mW = getInterpolatedMedian('weight', 'F', 32);
-        const mL = getInterpolatedMedian('stature', 'F', 32);
-        const mH = getInterpolatedMedian('head_circumference', 'F', 32);
+    it('verifies Girls 40 weeks (280d) official Fenton 2013 LMS parameters', () => {
+        const [lW, mW, sW] = getInterpolatedLMS('weight', 'F', 40);
+        const [, mL] = getInterpolatedLMS('stature', 'F', 40);
+        const [, mH] = getInterpolatedLMS('head_circumference', 'F', 40);
 
-        assert.strictEqual(mW, 1800);
-        assert.strictEqual(mL, 42);
-        assert.strictEqual(mH, 29.5);
+        assert.ok(Math.abs(mW - 3415.27) < 0.1);
+        assert.ok(Math.abs(lW - 0.1704) < 0.001);
+        assert.ok(Math.abs(sW - 0.1465) < 0.001);
+        assert.ok(Math.abs(mL - 50.44) < 0.05);
+        assert.ok(Math.abs(mH - 34.70) < 0.05);
     });
 
-    it('verifies interpolation at 32.5 weeks for Boys weight', () => {
-        // Median at 32w = 1900, at 34w = 2300.
-        // at 32.5w (1/4 of the way between 32 and 34) -> 1900 + 400 * 0.25 = 2000
-        const m = getInterpolatedMedian('weight', 'M', 32.5);
-        assert.strictEqual(m, 2000);
+    it('verifies daily interpolation at 32w + 3d for Boys weight', () => {
+        const [, m32] = getInterpolatedLMS('weight', 'M', 32);
+        const [, m32_3] = getInterpolatedLMS('weight', 'M', 32 + 3 / 7);
+        const [, m33] = getInterpolatedLMS('weight', 'M', 33);
+        assert.ok(m32_3 > m32 && m32_3 < m33);
     });
 
-    it('calculates Z-score and percentile correctly for 32 weeks Boy of median weight', () => {
-        const M = getInterpolatedMedian('weight', 'M', 32); // 1900
-        const S = 0.15; // weight S_DEFAULT
-        const L = 1;
-
-        const z = calculateZScore(1900, L, M, S);
+    it('calculates Z-score = 0 and 50th percentile at exact median', () => {
+        const [L, M, S] = getInterpolatedLMS('weight', 'M', 32);
+        const z = calculateZScore(M, L, M, S);
         const pct = normalCDF(z) * 100;
 
-        assert.strictEqual(z, 0);
+        assert.ok(Math.abs(z) < 1e-9);
         assert.ok(Math.abs(pct - 50.0) < 0.1);
         assert.strictEqual(getClassification(pct).code, 'aga');
     });
 
-    it('detects PEG (SGA) classification for weight below 10th percentile', () => {
-        const M = getInterpolatedMedian('weight', 'M', 32); // 1900
-        const S = 0.15;
-        const L = 1;
+    it('detects PEG (SGA) and GEG (LGA) accurately using Fenton 2013 LMS', () => {
+        const [L, M, S] = getInterpolatedLMS('weight', 'M', 32);
 
-        // A weight of 1400g at 32 weeks:
-        // Z = (1400/1900 - 1) / 0.15 = -0.263 / 0.15 = -1.75
-        const z = calculateZScore(1400, L, M, S);
-        const pct = normalCDF(z) * 100;
+        const zSga = calculateZScore(1200, L, M, S);
+        const pctSga = normalCDF(zSga) * 100;
+        assert.ok(pctSga < 10);
+        assert.strictEqual(getClassification(pctSga).code, 'sga');
 
-        assert.ok(pct < 10);
-        assert.strictEqual(getClassification(pct).code, 'sga');
+        const zLga = calculateZScore(2400, L, M, S);
+        const pctLga = normalCDF(zLga) * 100;
+        assert.ok(pctLga > 90);
+        assert.strictEqual(getClassification(pctLga).code, 'lga');
     });
 
-    it('detects GEG (LGA) classification for weight above 90th percentile', () => {
-        const M = getInterpolatedMedian('weight', 'M', 32); // 1900
-        const S = 0.15;
-        const L = 1;
+    it('applies WHO restricted LMS (SD23) for extreme outliers beyond ±3 SD', () => {
+        const [L, M, S] = getInterpolatedLMS('weight', 'F', 40);
+        const sd3pos = getLMSValue(M, S, L, 3);
+        const sd2pos = getLMSValue(M, S, L, 2);
+        const extremeVal = sd3pos + (sd3pos - sd2pos); // Expected Z = 4.0
 
-        // A weight of 2400g at 32 weeks:
-        // Z = (2400/1900 - 1) / 0.15 = 0.263 / 0.15 = 1.75
-        const z = calculateZScore(2400, L, M, S);
-        const pct = normalCDF(z) * 100;
-
-        assert.ok(pct > 90);
-        assert.strictEqual(getClassification(pct).code, 'lga');
-    });
-
-    it('verifies Rohrer Ponderal Index for Fenton calculator inputs', () => {
-        // 1900g, 43cm -> PI = (1900 / 43^3) * 100 = 2.39
-        const pi = (1900 / Math.pow(43, 3)) * 100;
-        assert.strictEqual(Math.round(pi * 100) / 100, 2.39);
+        const z = calculateZScore(extremeVal, L, M, S);
+        assert.ok(Math.abs(z - 4.0) < 1e-6);
     });
 });

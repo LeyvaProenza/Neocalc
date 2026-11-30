@@ -169,8 +169,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const diffMs = sampleDate - birthDate;
 
         if (diffMs < 0) {
-            if (showAlerts) {
-                alert("Error: La fecha/hora de la muestra es anterior a la fecha/hora de nacimiento.");
+            if (showAlerts && typeof showToast === "function") {
+                showToast("Error: La fecha/hora de la muestra es anterior a la de nacimiento.", "error");
             }
             return;
         }
@@ -179,8 +179,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const roundedHours = Math.round(hours * 10) / 10;
 
         if (roundedHours > 336) {
-            if (showAlerts) {
-                alert("Nota: La edad posnatal calculada es de " + roundedHours + " horas. Las curvas de NICE se aplican clínicamente hasta las 336 horas (14 días). Se limitará el valor a 336 horas para los cálculos.");
+            if (showAlerts && typeof showToast === "function") {
+                showToast("Edad > 336 h (14 días): se limitará el cálculo a 336 h (NICE).", "warning");
             }
             epnHours.value = 336;
         } else {
@@ -344,12 +344,9 @@ document.addEventListener("DOMContentLoaded", () => {
             biliInput = 0;
         }
 
-        // Convert patient bilirubin to umol/L for clinical checks and clamp to max 500
-        let biliUmol = currentUnit === 'mg/dL' ? biliInput * 17.1 : biliInput;
-        if (biliUmol > 500) {
-            biliUmol = 500;
-        }
-        const biliMgDl = currentUnit === 'mg/dL' ? (biliInput > 29.2 ? 29.2 : biliInput) : biliUmol / 17.1;
+        // Convert patient bilirubin to umol/L for clinical checks (clamp only for SVG plotting later)
+        const biliUmol = currentUnit === 'mg/dL' ? biliInput * 17.1 : biliInput;
+        const biliMgDl = currentUnit === 'mg/dL' ? biliInput : biliUmol / 17.1;
 
         // Calculate thresholds
         const photoThreshold = calculateThreshold(eg, hours, 'photo');
@@ -488,7 +485,8 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         function getY(b) {
-            return paddingTop + (1 - b / maxBili) * height;
+            const clamped = Math.max(0, Math.min(maxBili, b));
+            return paddingTop + (1 - clamped / maxBili) * height;
         }
 
         // Reset SVG HTML

@@ -76,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }, 2000);
             }).catch(err => {
                 console.error("Error al copiar al portapapeles: ", err);
-                alert("No se pudo copiar la receta.");
+                if (typeof showToast === "function") showToast("No se pudo copiar la receta.", "error");
             });
         });
     }
@@ -202,7 +202,7 @@ function computeVolumes(inp) {
     const c16_gramsAA = inp.weight * inp.aaTargetVal;
     const aaVol = c16_gramsAA * aaFactor * constante;
     const c17_na = inp.weight * inp.naTarget;
-    const naVol = (c17_na / 3.5) * constante;
+    const naVol = (c17_na / 3.42) * constante;
     const c18_acNa = inp.weight * inp.acNaTarget;
     const acNaVol = (c18_acNa / 2) * constante;
     const c20_kpo4 = inp.weight * inp.kpo4Target;
@@ -268,8 +268,8 @@ function computeDextrose(vol, pctDa) {
 }
 
 function computeCalories(inp, vol) {
-    const hcNptCal = ((vol.vr * inp.pctDa) / 100) * 4;
-    const lipidsNptCal = vol.gramsLipids * 11;
+    const hcNptCal = ((vol.vr * inp.pctDa) / 100) * 3.4;
+    const lipidsNptCal = vol.gramsLipids * (inp.lipConc === 20 ? 10 : 11);
     const proteinNptCal = vol.c16_gramsAA * 4;
     const formulaCal = (inp.formula * inp.formulaCalOz) / 30;
     const lmCal = inp.lm * 0.6666;

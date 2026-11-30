@@ -117,33 +117,30 @@ function(eg, epn, weight, indication) {
 ```javascript
 function(eg, epn, weight, indication) {
             const pma = eg + Math.floor(epn / 7);
-            let dose = 12.0;
+            let dose = 15.0;
             let interval = 24;
 
             if (pma < 30) {
                 if (epn <= 7) {
-                    dose = 14.0;
+                    dose = 18.0;
                     interval = 48;
                 } else if (epn <= 28) {
-                    dose = 12.0;
+                    dose = 15.0;
                     interval = 36;
                 } else {
-                    dose = 12.0;
+                    dose = 15.0;
                     interval = 24;
                 }
             } else if (pma <= 34) {
                 if (epn <= 7) {
-                    dose = 12.0;
-                    interval = 36;
-                } else if (epn <= 28) {
-                    dose = 12.0;
+                    dose = 15.0;
                     interval = 36;
                 } else {
-                    dose = 12.0;
+                    dose = 15.0;
                     interval = 24;
                 }
             } else {
-                dose = 12.0;
+                dose = 15.0;
                 interval = 24;
             }
 
@@ -552,6 +549,9 @@ function(eg, epn, weight, indication) {
             if (indication === "profilaxis") {
                 return { dose: 6.0, interval: 72 };
             }
+            if (eg < 30 && epn <= 14) {
+                return { dose: 12.0, interval: 48 };
+            }
             return { dose: 12.0, interval: 24 };
         }
 ```
@@ -576,14 +576,7 @@ function(eg, epn, weight, indication) {
 function(eg, epn, weight, indication) {
             const pma = eg + Math.floor(epn / 7);
             let dose = 20.0;
-            let interval = 8;
-            if (pma < 30) {
-                interval = 12;
-            } else if (pma < 34) {
-                interval = 12;
-            } else {
-                interval = 8;
-            }
+            let interval = pma < 30 ? 12 : 8;
             return { dose: dose, interval: interval };
         }
 ```
@@ -840,7 +833,6 @@ function(weight, indication) {
 #### Algoritmo de Cálculo (`calc`):
 ```javascript
 function(weight, indication) {
-            if (indication === "alcalosis") return { dose: 5.0, interval: 8 };
             return { dose: 1.0, interval: 12 };
         }
 ```
@@ -1018,9 +1010,9 @@ function(weight, indication) {
 *   **Método de administración:** intramuscular (o intravenoso lento en emergencia)
 *   **Información clínica:** **Presentación:** Solución IM/IV 10 mg/mL.
     *   **Administración:** IM en cara anterolateral del muslo. IV solo en emergencias (lento, riesgo de reacción anafilactoide).
-    *   **Clínica:** Profilaxis universal de enfermedad hemorrágica del RN.
+    *   **Clínica:** Profilaxis universal de enfermedad hemorrágica del RN (dosis fija, sin multiplicar por peso).
 
-#### Algoritmo de Cálculo (`calc`):
+#### Algoritmo de Cálculo (`calc`, `isFixedDose: true`):
 ```javascript
 function(weight, indication) {
             if (weight < 1.5) return { dose: 0.5, interval: 0 };
@@ -1040,20 +1032,20 @@ function(weight, indication) {
 *   **Dilución predeterminada:** 1 mL
 *   **Método de administración:** intravenoso en bolo (o intratraqueal, IM)
 *   **Información clínica:** **Presentación:** Solución IV 1 mg/mL.
-    *   **Administración:** IV en bolo rápido. Dosis mínima: 0.1 mg. También puede administrarse intratraqueal (seguido de 1 mL SS).
+    *   **Administración:** IV en bolo rápido. Sin dosis mínima en neonatos (AHA PALS). También puede administrarse intratraqueal (seguido de 1 mL SS).
     *   **Clínica:** Bradicardia sintomática, premedicación para intubación.
 
 #### Algoritmo de Cálculo (`calc`):
 ```javascript
 function(weight, indication) {
             if (indication === "intubacion") return { dose: 0.02, interval: 0 };
-            return { dose: 0.02, interval: 10 };
+            return { dose: 0.02, interval: 0, customIntervalText: "Repetir c/10–15 min PRN (máx 0.04 mg/kg)" };
         }
 ```
 
 #### Tabla de Referencia:
 *   **Título:** Atropina — NeoFax 2026
-*   **Notas:** **Nota:** Dosis mínima: 0.1 mg. Vía ET: 0.01–0.03 mg/kg seguido de 1 mL SS. Para organofosforados: dosis mayores con titulación.
+*   **Notas:** **Nota:** AHA PALS eliminó la dosis mínima de 0.1 mg en neonatos por riesgo de sobredosis en prematuros. Vía ET: 0.01–0.03 mg/kg seguido de 1 mL SS.
 
 ---
 

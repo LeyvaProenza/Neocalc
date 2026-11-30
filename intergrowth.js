@@ -331,7 +331,7 @@ function drawIntergrowthChart(param, sex, patientWeeks, patientItem) {
     svgContent += `<line class="axis-line" x1="${paddingLeft}" y1="${paddingTop}" x2="${paddingLeft}" y2="${320 - paddingBottom}"></line>`; // Y
 
     // Draw Titles
-    svgContent += `<text class="axis-label" x="${paddingLeft + width/2}" y="${320 - paddingBottom + 32}" text-anchor="middle" font-weight="bold" fill="var(--text-primary)">Edad Gestacional Corregida (Semanas)</text>`;
+    svgContent += `<text class="axis-label" x="${paddingLeft + width/2}" y="${320 - paddingBottom + 32}" text-anchor="middle" font-weight="bold" fill="var(--text-primary)">Edad Gestacional (Semanas)</text>`;
     svgContent += `<text class="axis-label" x="${paddingLeft - 40}" y="${paddingTop - 12}" text-anchor="start" font-weight="bold" fill="var(--text-primary)">${bounds.label}</text>`;
 
     // Generate Path points for Curves

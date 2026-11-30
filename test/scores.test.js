@@ -318,6 +318,20 @@ describe('Clinical Scores Calculations', () => {
             assert.strictEqual(mockElements.totalScoreVal.textContent, 21);
             assert.strictEqual(mockElements.severityBadge.textContent, "Dolor Grave");
         });
+
+        it('returns 0 when pain indicators are all 0 even with preterm EG/state modifiers (Stevens 2014)', () => {
+            const { context, mockElements } = getSandboxContext();
+            context.switchTab("pippr");
+            context.selectOption("pippr-eg", "3");
+            context.selectOption("pippr-estado", "3");
+            context.selectOption("pippr-fc", "0");
+            context.selectOption("pippr-saturacion", "0");
+            context.selectOption("pippr-cejas", "0");
+            context.selectOption("pippr-ojos", "0");
+            context.selectOption("pippr-surco", "0");
+            context.calculateActiveTab();
+            assert.strictEqual(mockElements.totalScoreVal.textContent, 0);
+        });
     });
 
     describe('CRIES Score', () => {
@@ -383,6 +397,28 @@ describe('Clinical Scores Calculations', () => {
             context.calculateActiveTab();
             assert.strictEqual(mockElements.totalScoreVal.textContent, "III");
             assert.strictEqual(mockElements.severityBadge.textContent, "Severa (Estadio III)");
+        });
+
+        it('resolves II/III tie to Stage III and upgrades Stage I with convulsions to Stage II', () => {
+            const { context, mockElements } = getSandboxContext();
+            context.switchTab("sarnat");
+            context.selectOption("sarnat-conciencia", "1");
+            context.selectOption("sarnat-tono", "1");
+            context.selectOption("sarnat-reflejos", "1");
+            context.selectOption("sarnat-pupilas", "2");
+            context.selectOption("sarnat-respiracion", "2");
+            context.selectOption("sarnat-convulsiones", "2");
+            context.calculateActiveTab();
+            assert.strictEqual(mockElements.totalScoreVal.textContent, "III");
+
+            context.selectOption("sarnat-conciencia", "0");
+            context.selectOption("sarnat-tono", "0");
+            context.selectOption("sarnat-reflejos", "0");
+            context.selectOption("sarnat-pupilas", "0");
+            context.selectOption("sarnat-respiracion", "0");
+            context.selectOption("sarnat-convulsiones", "1");
+            context.calculateActiveTab();
+            assert.strictEqual(mockElements.totalScoreVal.textContent, "II");
         });
     });
 

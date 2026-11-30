@@ -39,10 +39,10 @@ const DIONNE_DATABASE = [
     { pma: 30, sbp50: 65, sbp95: 80, sbp99: 85, dbp50: 40, dbp95: 55, dbp99: 60, map50: 48, map95: 63, map99: 68 },
     { pma: 32, sbp50: 68, sbp95: 83, sbp99: 88, dbp50: 40, dbp95: 55, dbp99: 60, map50: 49, map95: 64, map99: 69 },
     { pma: 34, sbp50: 70, sbp95: 85, sbp99: 90, dbp50: 40, dbp95: 55, dbp99: 60, map50: 50, map95: 65, map99: 70 },
-    { pma: 36, sbp50: 72, sbp95: 87, sbp99: 92, dbp50: 50, dbp95: 75, dbp99: 80, map50: 57, map95: 72, map99: 77 },
-    { pma: 38, sbp50: 77, sbp95: 92, sbp99: 97, dbp50: 50, dbp95: 75, dbp99: 80, map50: 59, map95: 74, map99: 79 },
-    { pma: 40, sbp50: 80, sbp95: 95, sbp99: 100, dbp50: 50, dbp95: 75, dbp99: 80, map50: 60, map95: 75, map99: 80 },
-    { pma: 42, sbp50: 85, sbp95: 98, sbp99: 102, dbp50: 50, dbp95: 75, dbp99: 80, map50: 62, map95: 76, map99: 81 },
+    { pma: 36, sbp50: 72, sbp95: 87, sbp99: 92, dbp50: 50, dbp95: 65, dbp99: 70, map50: 57, map95: 72, map99: 77 },
+    { pma: 38, sbp50: 77, sbp95: 92, sbp99: 97, dbp50: 50, dbp95: 65, dbp99: 70, map50: 59, map95: 74, map99: 79 },
+    { pma: 40, sbp50: 80, sbp95: 95, sbp99: 100, dbp50: 50, dbp95: 65, dbp99: 70, map50: 60, map95: 75, map99: 80 },
+    { pma: 42, sbp50: 85, sbp95: 98, sbp99: 102, dbp50: 50, dbp95: 65, dbp99: 70, map50: 62, map95: 76, map99: 81 },
     { pma: 44, sbp50: 88, sbp95: 105, sbp99: 110, dbp50: 50, dbp95: 68, dbp99: 73, map50: 63, map95: 80, map99: 85 }
 ];
 
@@ -179,7 +179,7 @@ function calculateAll() {
             isSevereHypertension = true;
         }
     }
-    if ((sys > 0 && sys >= sbpLimits.p90) || (dia > 0 && dia >= dbpLimits.p90) || (mapInput > 0 && mapInput >= mapLimits.p90)) {
+    if ((sys > 0 && sys >= rawLimits.sbp95) || (dia > 0 && dia >= rawLimits.dbp95) || (mapInput > 0 && mapInput >= rawLimits.map95)) {
         isHypertension = true;
     }
 
@@ -188,7 +188,7 @@ function calculateAll() {
         resultText = "HIPERTENSIÓN NEONATAL SEVERA (≥ P99)";
     } else if (isHypertension) {
         resultClass = "warning";
-        resultText = "HIPERTENSIÓN NEONATAL LÍMITE (≥ P90/P95)";
+        resultText = "HIPERTENSIÓN NEONATAL (≥ P95)";
     } else if (isHypotension) {
         resultClass = "info";
         resultText = "HIPOTENSIÓN / PRESIÓN BAJA (< P10)";

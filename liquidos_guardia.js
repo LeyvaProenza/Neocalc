@@ -171,7 +171,8 @@ function calcular() {
     resLechePctLabel.textContent = `${lecheMlKg.toFixed(0)} mL/kg/d (8 tomas de ${tomaLeche.toFixed(1)} mL)`;
   }
 
-  const velInfusionHora = (volNeto + calcio) / 24;
+  const volSolucionIV = volNeto + calcio;
+  const velInfusionHora = volSolucionIV / 24;
 
   resVolNeto.textContent = volNeto.toFixed(1) + ' mL';
   resVelHora.textContent = velInfusionHora.toFixed(1) + ' mL/h';
@@ -194,10 +195,10 @@ function calcular() {
     }
   }
 
-  // Generar concentraciones por cada 100 mL
-  const naMeq100 = volNeto > 0 ? (naVal * 100) / volNeto : 0;
-  const kMeq100 = volNeto > 0 ? (kVal * 100) / volNeto : 0;
-  const calcioMl100 = volNeto > 0 ? (calcio * 100) / volNeto : 0;
+  // Generar concentraciones por cada 100 mL sobre el volumen real de la solución IV continua
+  const naMeq100 = volSolucionIV > 0 ? (naVal * 100) / volSolucionIV : 0;
+  const kMeq100 = volSolucionIV > 0 ? (kVal * 100) / volSolucionIV : 0;
+  const calcioMl100 = volSolucionIV > 0 ? (calcio * 100) / volSolucionIV : 0;
 
   resNa.textContent = naVal.toFixed(2) + ' mEq/d';
   const naDesc = document.getElementById('res-na-desc');
@@ -249,7 +250,7 @@ function calcular() {
   }
   if (tipoRN === 'elbw' && naAporte === 0) {
     // Info reminder for ELBW
-    alertas.push(html.alerta('info', 'ℹ️ ELBW: ESPGHAN 2024 sugiere considerar Na+ desde día 1 si es necesario'));
+    alertas.push(html.alerta('info', 'ℹ️ ELBW: ESPGHAN 2018 sugiere considerar Na+ desde día 1 si es necesario'));
   }
 
   if (peso < 1000 && liquidos > 80) {
@@ -430,7 +431,9 @@ document.addEventListener("DOMContentLoaded", () => {
       
       if (!peso || peso < CONFIG.rangos.peso.min || peso > CONFIG.rangos.peso.max || !glucosa || glucosa < 5 || glucosa > 25) {
         calcular();
-        alert("Por favor ingrese el peso del recién nacido (500 - 5000g) y la concentración de glucosa (5 - 25%) válidos antes de calcular.");
+        if (typeof showToast === "function") {
+          showToast("Ingrese un peso (500–5000 g) y dextrosa (5–25%) válidos.", "error");
+        }
         return;
       }
 

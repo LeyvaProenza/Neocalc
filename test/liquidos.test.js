@@ -197,7 +197,7 @@ describe('Fluid Management and VIG Calculations', () => {
                 'in-recipe-format': '100ml'
             });
 
-            const expectedRecipe = "D7.9% + NaCl 2.0 mEq/100mL + KCl 1.0 mEq/100mL + Ca Gluconate 100.0 mg/100mL @ 6.3 mL/hr (Provides GIR: 5.5 mg/kg/min, Fluid: 100 mL/kg/day)";
+            const expectedRecipe = "D7.9% + NaCl 2.0 mEq/100mL + KCl 1.0 mEq/100mL + Ca Gluconate 10% (sal) 100.0 mg/100mL @ 6.3 mL/hr (Provides GIR: 5.5 mg/kg/min, Fluid: 100 mL/kg/day)";
             assert.strictEqual(outputs['txt-us-order'].value, expectedRecipe);
         });
 
@@ -214,7 +214,7 @@ describe('Fluid Management and VIG Calculations', () => {
                 'in-recipe-format': 'liter'
             });
 
-            const expectedRecipe = "D7.9% with NaCl 20.0 mEq/L, KCl 10.0 mEq/L, Ca Gluconate 1.00 g/L @ 6.3 mL/hr (Provides GIR: 5.5 mg/kg/min, Fluid: 100 mL/kg/day)";
+            const expectedRecipe = "D7.9% with NaCl 20.0 mEq/L, KCl 10.0 mEq/L, Ca Gluconate 10% (sal) 1.00 g/L @ 6.3 mL/hr (Provides GIR: 5.5 mg/kg/min, Fluid: 100 mL/kg/day)";
             assert.strictEqual(outputs['txt-us-order'].value, expectedRecipe);
         });
     });

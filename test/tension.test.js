@@ -188,5 +188,24 @@ describe('Neonatal Blood Pressure Calculator (Tensión Arterial)', () => {
 
             assert.ok(outputs['out-evaluation'].innerHTML.includes('HIPERTENSIÓN NEONATAL SEVERA'));
         });
+
+        it('uses corrected Dionne 2012 DBP P95 (65) and P99 (70) at 40w PMA', () => {
+            // GA = 36w, DOL = 28 (4w) -> PMA = 40w. Dionne 40w: dbp95 = 65, dbp99 = 70
+            let outputs = runTensionCalculator({
+                'in-ga': 36,
+                'in-dol': 28,
+                'in-sys': 80,
+                'in-dia': 66 // >= P95 (65) and < P99 (70)
+            });
+            assert.ok(outputs['out-evaluation'].innerHTML.includes('HIPERTENSIÓN NEONATAL (≥ P95)'));
+
+            outputs = runTensionCalculator({
+                'in-ga': 36,
+                'in-dol': 28,
+                'in-sys': 80,
+                'in-dia': 70 // >= P99 (70)
+            });
+            assert.ok(outputs['out-evaluation'].innerHTML.includes('HIPERTENSIÓN NEONATAL SEVERA'));
+        });
     });
 });

@@ -146,18 +146,18 @@ describe('Líquidos de Guardia — Math Calculations', () => {
         // 6. VIG (TIG) is only from the dextrose solution: (10 * (75/24)) / (1.5 * 6) = 3.47 mg/kg/min
         assert.equal(result['res-tig'].textContent, '3.47 mg/kg/min');
 
-        // 7. Sodium: 3 mEq total Na -> (3 * 100) / 75 = 4 mEq/100 mL
+        // 7. Sodium: 3 mEq total Na over 80 mL IV solution -> (3 * 100) / 80 = 3.75 mEq/100 mL
         assert.equal(result['res-na'].textContent, '3.00 mEq/d');
-        assert.match(result['res-na-desc'].textContent, /Concentración: 4.00 mEq\/100 mL/);
+        assert.match(result['res-na-desc'].textContent, /Concentración: 3\.75 mEq\/100 mL/);
 
-        // 8. Potassium: 1.5 mEq total K -> (1.5 * 100) / 75 = 2 mEq/100 mL
+        // 8. Potassium: 1.5 mEq total K over 80 mL IV solution -> (1.5 * 100) / 80 = 1.88 mEq/100 mL
         assert.equal(result['res-k'].textContent, '1.50 mEq/d');
-        assert.match(result['res-k-desc'].textContent, /Concentración: 2.00 mEq\/100 mL/);
+        assert.match(result['res-k-desc'].textContent, /Concentración: 1\.88 mEq\/100 mL/);
 
-        // 9. Calcium concentration: 5 mL total -> (5 * 100) / 75 = 6.67 mL/100 mL
+        // 9. Calcium concentration: 5 mL total over 80 mL IV solution -> (5 * 100) / 80 = 6.25 mL/100 mL
         // Check if indication text includes the calcium concentration and total pump rate
         const text = result['medicalIndicationText'].textContent;
-        assert.match(text, /\+ gluconato de calcio 10% 6.67 ml/);
-        assert.match(text, /pasar intravenoso a 3.3 ml\/h/);
+        assert.match(text, /\+ gluconato de calcio 10% 6\.25 ml/);
+        assert.match(text, /pasar intravenoso a 3\.3 ml\/h/);
     });
 });

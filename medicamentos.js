@@ -145,8 +145,8 @@ const DRUGS_DB = {
             return { dose: 1.0, interval: 4 };
         },
         presentations: [
-            { name: "Ampolla IV (50 mcg/mL)", conc: 0.05 },
-            { name: "Dilución Clínica IV (10 mcg/mL)", conc: 0.01 }
+            { name: "Ampolla IV (50 mcg/mL)", conc: 50 },
+            { name: "Dilución Clínica IV (10 mcg/mL)", conc: 10 }
         ],
         referenceTable: {
             title: "Fentanilo — NeoFax 2026",
@@ -271,7 +271,6 @@ const DRUGS_DB = {
         adminMethod: "intravenoso lento en 5–10 minutos (o IM)",
         infoEs: "<strong>Presentación:</strong> Solución IV 10 mg/mL.<br><strong>Administración:</strong> Administrar IV lento en 5–10 minutos.<br><strong>Clínica:</strong> Diurético de asa. Monitorear electrolitos (K⁺, Na⁺, Cl⁻) y función renal.",
         calc: function(weight, indication) {
-            if (indication === "alcalosis") return { dose: 5.0, interval: 8 };
             return { dose: 1.0, interval: 12 };
         },
         presentations: [
@@ -282,10 +281,33 @@ const DRUGS_DB = {
             title: "Furosemida — NeoFax 2026",
             headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
             rows: [
-                { cond: (ind) => ind === "alcalosis", data: ["Alcalosis metabólica", "5 mg/kg/dosis", "Cada 6–8 horas", "IV"] },
-                { cond: (ind) => ind !== "alcalosis", data: ["Sobrecarga/EAP", "1–2 mg/kg/dosis", "Cada 12–24 horas", "IV / IM / Oral"] }
+                { cond: () => true, data: ["Sobrecarga/EAP", "1–2 mg/kg/dosis", "Cada 12–24 horas", "IV / IM / Oral"] }
             ],
             notes: "<strong>Nota:</strong> Monitorear electrolitos (K⁺, Na⁺, Cl⁻) y función renal. La administración IV lenta en 5–10 min reduce el riesgo de ototoxicidad."
+        }
+    },
+
+    acetazolamida: {
+        name: "Acetazolamida",
+        defaultVial: 500,
+        defaultDil: 5,
+        unit: "mg",
+        adminMethod: "intravenoso lento o vía oral",
+        infoEs: "<strong>Presentación:</strong> Polvo IV 500 mg (reconstituir a 100 mg/mL) / Suspensión oral 25 mg/mL.<br><strong>Administración:</strong> IV lento en 5–10 minutos o vía oral.<br><strong>Clínica:</strong> Inhibidor de anhidrasa carbónica para alcalosis metabólica secundaria a diuréticos de asa.",
+        calc: function(weight, indication) {
+            return { dose: 5.0, interval: 8 };
+        },
+        presentations: [
+            { name: "Solución IV (100 mg/mL)", conc: 100 },
+            { name: "Suspensión Oral (25 mg/mL)", conc: 25 }
+        ],
+        referenceTable: {
+            title: "Acetazolamida — NeoFax 2026",
+            headers: ["Indicación", "Dosis", "Intervalo", "Vía"],
+            rows: [
+                { cond: () => true, data: ["Alcalosis metabólica (post-diuréticos)", "5 mg/kg/dosis", "Cada 6–8 horas", "IV / Oral"] }
+            ],
+            notes: "<strong>Nota:</strong> Monitorear bicarbonato, pH y electrolitos séricos (riesgo de hipopotasemia y acidosis metabólica). No usar en insuficiencia hepática o renal grave."
         }
     },
 
@@ -472,6 +494,7 @@ const DRUGS_DB = {
         defaultVial: 10,
         defaultDil: 1,
         unit: "mg",
+        isFixedDose: true,
         adminMethod: "intramuscular (o intravenoso lento en emergencia)",
         infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n IM/IV 10 mg/mL.<br><strong>Administraci\u00f3n:</strong> IM en cara anterolateral del muslo. IV solo en emergencias (lento, riesgo de reacci\u00f3n anafilactoide).<br><strong>Cl\u00ednica:</strong> Profilaxis universal de enfermedad hemorr\u00e1gica del RN.",
         calc: function(weight, indication) {
@@ -496,10 +519,10 @@ const DRUGS_DB = {
         defaultDil: 1,
         unit: "mg",
         adminMethod: "intravenoso en bolo (o intratraqueal, IM)",
-        infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n IV 1 mg/mL.<br><strong>Administraci\u00f3n:</strong> IV en bolo r\u00e1pido. Dosis m\u00ednima: 0.1 mg. Tambi\u00e9n puede administrarse intratraqueal (seguido de 1 mL SS).<br><strong>Cl\u00ednica:</strong> Bradicardia sintom\u00e1tica, premedicaci\u00f3n para intubaci\u00f3n.",
+        infoEs: "<strong>Presentaci\u00f3n:</strong> Soluci\u00f3n IV 1 mg/mL.<br><strong>Administraci\u00f3n:</strong> IV en bolo r\u00e1pido. Sin dosis m\u00ednima en neonatos (AHA PALS). Tambi\u00e9n puede administrarse intratraqueal (seguido de 1 mL SS).<br><strong>Cl\u00ednica:</strong> Bradicardia sintom\u00e1tica, premedicaci\u00f3n para intubaci\u00f3n.",
         calc: function(weight, indication) {
             if (indication === "intubacion") return { dose: 0.02, interval: 0 };
-            return { dose: 0.02, interval: 10 };
+            return { dose: 0.02, interval: 0, customIntervalText: "Repetir c/10–15 min PRN (máx 0.04 mg/kg)" };
         },
         presentations: [
             { name: "Soluci\u00f3n IV/IM (1 mg/mL)", conc: 1 }
@@ -511,7 +534,7 @@ const DRUGS_DB = {
                 { cond: (ind) => ind === "intubacion", data: ["Premedicaci\u00f3n intubaci\u00f3n", "0.01\u20130.02 mg/kg/dosis", "Dosis \u00fanica", "IV / IM"] },
                 { cond: (ind) => ind !== "intubacion", data: ["Bradicardia", "0.01\u20130.03 mg/kg/dosis", "Repetir c/10\u201315 min; m\u00e1x acumulado 0.04 mg/kg", "IV / ET / IM"] }
             ],
-            notes: "<strong>Nota:</strong> Dosis m\u00ednima: 0.1 mg. V\u00eda ET: 0.01\u20130.03 mg/kg seguido de 1 mL SS. Para organofosforados: dosis mayores con titulaci\u00f3n."
+            notes: "<strong>Nota:</strong> AHA PALS elimin\u00f3 la dosis m\u00ednima de 0.1 mg en neonatos por riesgo de sobredosis en prematuros. V\u00eda ET: 0.01\u20130.03 mg/kg seguido de 1 mL SS."
         }
     },
     naloxona: {
@@ -647,6 +670,15 @@ function calculateDrug() {
 
     if (guideBox) guideBox.innerHTML = drug.infoEs;
 
+    if (typeof validateGlobalPatientData === "function" && !validateGlobalPatientData(false)) {
+        clearResults(unit);
+        if (safetyAlert) {
+            safetyAlert.className = "alert-message danger";
+            safetyAlert.innerHTML = alertHTML("error", "Faltan datos del paciente. Complete Peso y Edad Gestacional en la pantalla principal.");
+        }
+        return;
+    }
+
     if (weight <= 0) {
         clearResults(unit);
         safetyAlert.className = "alert-message danger";
@@ -655,14 +687,18 @@ function calculateDrug() {
     }
 
     const result = drug.calc(weight, indication);
-    const absoluteDose = weight * result.dose;
+    const absoluteDose = drug.isFixedDose ? result.dose : weight * result.dose;
 
     el("calculatedMgDisplay").innerText = absoluteDose.toFixed(2);
     const unitDisplay = el("calculatedUnitDisplay");
     if (unitDisplay) unitDisplay.innerText = unit;
 
-    el("suggestedDoseTextDisplay").innerText = result.dose.toFixed(result.dose % 1 === 0 ? 0 : 2) + " " + unit + "/kg";
-    el("suggestedIntervalTextDisplay").innerText = result.interval === 0 ? "Dosis única / PRN" : `Cada ${result.interval} horas`;
+    el("suggestedDoseTextDisplay").innerText = drug.isFixedDose
+        ? `${formatDoseValue(result.dose)} ${unit} (dosis fija)`
+        : result.dose.toFixed(result.dose % 1 === 0 ? 0 : 2) + " " + unit + "/kg";
+    el("suggestedIntervalTextDisplay").innerText = result.customIntervalText
+        ? result.customIntervalText
+        : (result.interval === 0 ? "Dosis única / PRN" : `Cada ${result.interval} horas`);
     
     const routeDisplay = el("suggestedRouteDisplay");
     if (routeDisplay) {
@@ -677,11 +713,14 @@ function calculateDrug() {
     let displayIndication = "";
     let plainIndication = "";
 
-    const intervalText = result.interval === 0 ? "dosis única" : `cada ${result.interval} horas`;
+    const intervalText = result.customIntervalText
+        ? result.customIntervalText.toLowerCase()
+        : (result.interval === 0 ? "dosis única" : `cada ${result.interval} horas`);
     const tagLoading = (drug.hasLoadingDose && (indication === "carga" || indication === "carga_prematuro")) ? "carga: " : "";
+    const doseParenText = drug.isFixedDose ? "dosis fija" : `${tagLoading}${suggestedFormatted} ${unit}/kg/dosis`;
     
-    displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>${absoluteFormatted} ${unit}</strong> ${adminMethod} <strong>${intervalText}</strong> (${tagLoading}${suggestedFormatted} ${unit}/kg/dosis)`;
-    plainIndication = `${drugNameLower} administrar ${absoluteFormatted} ${unit} ${adminMethod} ${intervalText} (${tagLoading}${suggestedFormatted} ${unit}/kg/dosis)`;
+    displayIndication = `<span style="text-transform: lowercase; font-weight: 700; color: var(--primary);">${drugNameLower}</span> administrar <strong>${absoluteFormatted} ${unit}</strong> ${adminMethod} <strong>${intervalText}</strong> (${doseParenText})`;
+    plainIndication = `${drugNameLower} administrar ${absoluteFormatted} ${unit} ${adminMethod} ${intervalText} (${doseParenText})`;
 
     const indicationEl = el("medicalIndicationText");
     indicationEl.innerHTML = displayIndication;
@@ -781,8 +820,9 @@ function updatePatientInfoDisplay() {
     const infoDisplay = el("patientInfoDisplay");
     
     if (infoDisplay) {
-        const weightG = weightInput ? parseFloat(weightInput.value) : 1500;
-        let text = `Peso: <strong>${Math.round(weightG)} g</strong>`;
+        const weightG = weightInput ? parseFloat(weightInput.value) : NaN;
+        const weightStr = (!isNaN(weightG) && weightG > 0) ? `${Math.round(weightG)} g` : "—";
+        let text = `Peso: <strong>${weightStr}</strong>`;
         if (dol !== null && dol !== "") {
             text += ` &nbsp;|&nbsp; Edad Posnatal: <strong>${dol} ${parseInt(dol) === 1 ? 'día' : 'días'}</strong>`;
         } else {
